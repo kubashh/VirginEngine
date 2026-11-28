@@ -12,14 +12,8 @@ export function AudioGrabber({ srcSignal, name }: ImageGrabberProps) {
       // "Select Audio" // TODO change audio icon to audio element so user can play
       onFile={async (file) => {
         const bytes = await file.bytes();
-        srcSignal.set(`data:audio/${file.type};base64,${bufferToBase64(bytes)}`);
+        srcSignal.set(`data:audio/${file.type};base64,${bytes.toBase64()}`);
       }}
     />
   );
-}
-
-function bufferToBase64(bytes: Uint8Array) {
-  const buf = [];
-  for (const b of bytes) buf.push(String.fromCharCode(b));
-  return btoa(buf.join(``));
 }

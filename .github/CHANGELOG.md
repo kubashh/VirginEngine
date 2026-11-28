@@ -30,8 +30,9 @@ Tags using in this changelog:
 - use number (id) as identifier, not string name, complitly strip string names.
   so compile sth.parent.name to id or reference or sth[parent_id][name_id]
 - make scenes, sprites and audio independent values instead 3 collections. like `const sprite_1 = "src"`
+- **codespace** merge buildCoreBuild and coreBuildFn
 
-### Editor (src)
+### Editor
 
 <!-- - jsCode.Image.quality: number (0-1) -->
 <!-- - jsCode.Audio.quality: number (0-1) -->
@@ -65,6 +66,7 @@ Tags using in this changelog:
 - **fixed** `Enum<number>.selected`
 - **codespace** reorganize codespace `core` `src` => `build` `core` `editor`
 - **improve** coreBuild uses terser.minify instead of minify_sync (-0.1kB)
+- **improve** in AudioInput use native `Uint8Array.toBase64()` instead of custom function
 
 ## 0.26.0 (22 Nov 2022) (https://github.com/kubashh/VirginEngine/commit/df3a7065c303929959f42d3d5afe271b3a8574a3, compiled 813.444 kB, 812.891 kB (0.439 kB (html) 16.269 kB (css) 760.667 kB (js) 35.516 kB (media)))
 
