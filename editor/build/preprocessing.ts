@@ -1,4 +1,4 @@
-import { type BuildObject } from "./coreBuild";
+import { type BuildObject } from "./buildProject";
 
 let assetsPathsI: number;
 let build!: BuildObject;

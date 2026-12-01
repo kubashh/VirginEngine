@@ -1,7 +1,7 @@
 import fs from "fs";
-import { minify, type MinifyOptions } from "terser";
 import { version as virginEngineVersion } from "../../package.json";
 import { minifyCss } from "./minifyCss";
+import { minifyJs } from "./minifyJs";
 
 export async function buildEditor() {
   const plugin = (await import("bun-plugin-tailwind")).default;
@@ -35,15 +35,7 @@ export async function buildEditor() {
   const htmlArtifact = outputs.find((a) => a.path.endsWith(`.html`))!;
 
   let html = await htmlArtifact.text();
-
-  // bun makes empty script tag and left comments, so it can be removed to reduce the size of the output file
-  html = removeScriptsAndComments(html);
-
-  // bun add crossorigin attribute
-  html = removeCrossorgin(html);
-
-  // bun minify css and js but not html, so we need to minify it manually
-  html = minifyHtmlSyntax(html);
+  html = minifyHtml(html);
 
   if (config.compile !== true) {
     // bundle css, because with html is steel small. in 2G (EDGE) is theoretically under one second
@@ -88,50 +80,60 @@ export async function buildEditor() {
   printSize(printPaths);
 }
 
-async function minifyJs(code: string): Promise<string> {
-  // remove stupid __REACT_DEVTOOLS_GLOBAL_HOOK__
-  code = code
-    .replaceAll(/__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE\(.+?\)/g, ``)
-    .replaceAll(`typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE`, `undefined`)
-    .replaceAll(`typeof __REACT_DEVTOOLS_GLOBAL_HOOK__`, `undefined`)
-    .replaceAll(`"__REACT_DEVTOOLS_GLOBAL_HOOK__",`, ``);
+function minifyHtml(html: string): string {
+  // bun makes empty script tag and left comments, so it can be removed to reduce the size of the output file
+  html = removeScriptsAndComments(html);
 
-  // minify with terser. this is another optimalization (first was bun)
-  const minifyOptions: MinifyOptions = {
-    module: true,
-    ecma: 2025,
-    // compress: true,
-    compress: {
-      passes: 10,
-      toplevel: true,
+  // bun add crossorigin attribute
+  html = removeCrossorgin(html);
 
-      // remove debugging code
-      drop_console: false,
-      drop_debugger: true,
+  // bun minify css and js but not html, so we need to minify it manually
+  html = minifyHtmlSyntax(html);
+  return html;
+}
 
-      // more aggressive transformations
-      unsafe: true,
-      unsafe_arrows: true,
-      unsafe_comps: true,
-      pure_getters: true,
+function removeScriptsAndComments(text: string): string {
+  return text
+    .replaceAll(`<script></script>`, ``) // remove empty script
+    .replaceAll(`<script type="module"></script>`, ``) // remove empty script
+    .replaceAll(/<!--[\s\S]*?-->/g, ``);
+}
 
-      // optional extra optimizations
-      hoist_props: true,
-      reduce_funcs: true,
-      reduce_vars: true,
-      collapse_vars: true,
-      inline: 3,
-    },
-    mangle: true,
-    format: {
-      comments: false,
-    },
-  };
+// function minified html skipping <script> tag content
+function minifyHtmlSyntax(text: string) {
+  const scripts: string[] = [];
+  const token = (i: number) => `__SCRIPT_BLOCK_${i}__`;
 
-  const newCode = (await minify(code, minifyOptions)).code;
-  if (!newCode) throw new Error(`Error minifing js with terser!`);
-  if (code.length < newCode.length) throw new Error(`Minified code is larger!`);
-  return newCode;
+  // extract all script blocks (handles attributes too)
+  const withoutScripts = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => {
+    const i = scripts.length;
+    scripts.push(m); // keep original
+    return token(i);
+  });
+
+  // minify html
+  const minified = withoutScripts
+    .replaceAll(`\n`, ` `)
+    .replaceAll(/\s{2,}/g, ` `)
+    .replaceAll(/ > | >|> /g, `>`)
+    .replaceAll(/ < | <|< /g, `<`)
+    .replaceAll(/ ; | ;|; /g, `;`)
+    .replaceAll(/ { | {|{ /g, `{`)
+    .replaceAll(/ } | }|} /g, `}`)
+    .replaceAll(/ " | "|" /g, `"`)
+    .replaceAll(/ , | ,|, /g, `,`);
+  // .replaceAll(`: `, `:`); // color: red; => color:red;
+
+  // restore script blocks
+  return minified
+    .replace(/__SCRIPT_BLOCK_(\d+)__/g, (_, n) => scripts[n])
+    .replace(/;\n<\/script|;<\/script|\n<\/script/, `</script`); // remove ';' if exists and '\n'
+}
+
+// it may brake scripts
+// TODO make it works only in <tag art1 crossorigin />
+function removeCrossorgin(text: string): string {
+  return text.replaceAll(/\s+crossorigin/g, ``);
 }
 
 async function printSize(paths: string[]) {
@@ -230,48 +232,4 @@ function stringBytesLength(str: string): number {
 function printOutputSize(label: string, bytes: number) {
   const space = bytes < 10000 ? `  ` : bytes < 100000 ? ` ` : ``;
   console.log(`${label}   ${space}${(bytes / 1000).toFixed(3)} kB`);
-}
-
-function removeScriptsAndComments(text: string): string {
-  return text
-    .replaceAll(`<script></script>`, ``) // remove empty script
-    .replaceAll(`<script type="module"></script>`, ``) // remove empty script
-    .replaceAll(/<!--[\s\S]*?-->/g, ``);
-}
-
-// function minified html skipping <script> tag content
-function minifyHtmlSyntax(text: string) {
-  const scripts: string[] = [];
-  const token = (i: number) => `__SCRIPT_BLOCK_${i}__`;
-
-  // extract all script blocks (handles attributes too)
-  const withoutScripts = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => {
-    const i = scripts.length;
-    scripts.push(m); // keep original
-    return token(i);
-  });
-
-  // minify html
-  const minified = withoutScripts
-    .replaceAll(`\n`, ` `)
-    .replaceAll(/\s{2,}/g, ` `)
-    .replaceAll(/ > | >|> /g, `>`)
-    .replaceAll(/ < | <|< /g, `<`)
-    .replaceAll(/ ; | ;|; /g, `;`)
-    .replaceAll(/ { | {|{ /g, `{`)
-    .replaceAll(/ } | }|} /g, `}`)
-    .replaceAll(/ " | "|" /g, `"`)
-    .replaceAll(/ , | ,|, /g, `,`);
-  // .replaceAll(`: `, `:`); // color: red; => color:red;
-
-  // restore script blocks
-  return minified
-    .replace(/__SCRIPT_BLOCK_(\d+)__/g, (_, n) => scripts[n])
-    .replace(/;\n<\/script|;<\/script|\n<\/script/, `</script`); // remove ';' if exists and '\n'
-}
-
-// it may brake scripts
-// TODO make it works only in <tag art1 crossorigin />
-function removeCrossorgin(text: string): string {
-  return text.replaceAll(/\s+crossorigin/g, ``);
 }

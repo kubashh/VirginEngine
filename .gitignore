@@ -2,4 +2,4 @@
 /bun.lock
 /dist
 /editor/app/indexUpdated.html
-/editor/lib/core.js
+/editor/build/core.js

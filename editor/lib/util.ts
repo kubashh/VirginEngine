@@ -1,4 +1,4 @@
-import { coreBuild, type BuildOptions } from "./core";
+import { buildProject, type BuildOptions } from "../build/buildProject";
 import { files, keywords, type TFile, config } from "./consts";
 
 export function deepCopy<T>(obj: T): T {
@@ -67,7 +67,7 @@ export function fileFromPath(path: string): TFile {
 }
 
 // build/test project
-export async function buildProject(): Promise<void> {
+export async function buildProjectToFile(): Promise<void> {
   downloadFile(`${config.gameName}.${config.hydrateCanvasId ? `js` : `html`}`, await buildSafely(true));
 }
 
@@ -85,7 +85,7 @@ export async function buildSafely(production: boolean): Promise<string> {
     hydrate: production ? config.hydrateCanvasId : ``,
   };
 
-  const html = await coreBuild(validConfig);
+  const html = await buildProject(validConfig);
   if (!html) throw new Error(`Build faild!`);
   return html;
 }

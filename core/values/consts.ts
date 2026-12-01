@@ -1,5 +1,8 @@
 import type { Node } from "../components/Node";
 
+// @ts-ignore
+DECLARATIONS;
+
 declare const REPLACE_SCENES: TObj<any>;
 declare const REPLACE_IMAGES: TObj<any>;
 declare const REPLACE_AUDIO: TObj<any>;

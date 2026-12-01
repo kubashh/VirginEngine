@@ -1,6 +1,6 @@
 import { createSignal } from "../lib/signal";
 import { config } from "../lib/consts";
-import { buildProject } from "../lib/util";
+import { buildProjectToFile } from "../lib/util";
 import { Window } from "../lib/components/Window";
 import { InspectorSection } from "./InspectorSection";
 import { showDocs } from "../ui/Docs";
@@ -16,7 +16,7 @@ const editorOpctions = {
   File: {
     Save: () => saveProject(),
     SaveToFile: () => saveProjectFile(),
-    Build: buildProject,
+    Build: buildProjectToFile,
     Load: () => setSetUp(false),
   },
 };

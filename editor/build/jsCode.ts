@@ -1,9 +1,8 @@
 import { minify, type MinifyOptions } from "terser";
 import { keywords, optymalizeImageSrc } from "./util";
-import { type BuildObject } from "./coreBuild";
+import { core } from "./core";
+import { type BuildObject } from "./buildProject";
 import { preprocessing } from "./preprocessing";
-
-declare const REPLACE_CORE: string;
 
 const declarations: string[] = [];
 
@@ -57,13 +56,14 @@ async function buildValidCore(options: BuildObject): Promise<string> {
   const audio = await Array.fromAsync(filesToString(options.audio, ``, ``));
   const scenes = await Array.fromAsync(filesToString(options.scenes, ``, ``));
 
-  const validCore = REPLACE_CORE.split(`\n`)
+  const validCore = core
+    .split(`\n`)
     // remove fullscreen if not needed
     .filter((line) => options.fullScreen || !line.startsWith(`!document.fullscreenElement ?`))
     .join(`\n`)
     .replace(`REPLACE_IMAGES`, images.join(``))
     .replace(`REPLACE_AUDIO`, audio.join(``))
-    .replace(`var scene`, declarations.join(``) + `var scene`)
+    .replace(`DECLARATIONS`, declarations.join(``) + `var scene`)
     .replace(`REPLACE_SCENES`, scenes.join(``))
     .replace(`REPLACE_STARTING_SCENE_NAME`, options.startingSceneName)
     .replace(`REPLACE_CANVAS_ID`, options.hydrate || `canvas`)

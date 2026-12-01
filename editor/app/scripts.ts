@@ -1,11 +1,11 @@
 import fs from "fs";
 import { version as virginEngineVersion } from "../../package.json";
-import { buildCoreBuild } from "../../build/buildCoreBuild/buildCoreBuild";
+import { buildCore } from "../../build/buildCore/buildCore";
 import { buildEditor } from "../../build/buildEditor/buildEditor";
 
 await Bun.$`bun check build core editor`;
 await Bun.$`bun fmt build core editor package.json`;
-await buildCoreBuild();
+await buildCore();
 await updateVEVersionHtml();
 
 if (process.argv.includes(`--dev`)) {
@@ -31,7 +31,7 @@ async function dev() {
 
   fs.watch(`core`, { recursive: true }, async () => {
     await Bun.$`bun fmt core`;
-    await buildCoreBuild();
+    await buildCore();
   });
 
   Bun.serve({
