@@ -44,3 +44,5 @@ export const Camera = {
 
 // types
 type TLog = { updates: number; updatesTemp: number; frames: number; framesTemp: number; timer: number };
+
+export type TObj<T> = Record<string, T>;

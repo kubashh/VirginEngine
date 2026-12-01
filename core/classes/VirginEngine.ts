@@ -1,7 +1,8 @@
 import { Timer } from "./Timer";
 import { ctx, events, nodes, Log, performanceInfo, images } from "../values/consts";
-import { clearObject, wait } from "../util/basicFunctions";
+import { clearObject } from "../util/basicFunctions";
 import { Scene } from "./Scene";
+import { wait } from "../core";
 
 export class VirginEngine {
   private static running: boolean = false;

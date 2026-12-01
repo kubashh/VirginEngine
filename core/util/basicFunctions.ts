@@ -1,10 +1,5 @@
 import { Camera, ctx, nodes } from "../values/consts";
 
-// time
-export async function wait(ms: number) {
-  await new Promise((r) => setTimeout(r, ms));
-}
-
 // is child
 export function isChildKey(text: string) {
   return text[0].toUpperCase() === text[0];
@@ -65,21 +60,6 @@ export function onresize() {
 
   // resize sprites staticDrawProps
   for (const node of nodes) node.sprite?.resize();
-}
-
-export function random(min: number, max: number) {
-  return max ? Math.random() * (max - min) + min : Math.random() * min;
-}
-
-export function randomInt(min: number, max: number) {
-  return Math.floor(random(min, max));
-}
-
-export function lerp(a: { x: number; y: number }, b: { x: number; y: number }, t: number) {
-  return {
-    x: a.x + (b.x - a.x) * t,
-    y: a.y + (b.y - a.y) * t,
-  };
 }
 
 export function clearObject(obj: any) {

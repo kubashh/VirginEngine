@@ -4,14 +4,14 @@ import { minifyCss } from "./minifyCss";
 import { minifyJs } from "./minifyJs";
 
 export async function buildEditor() {
-  const plugin = (await import("bun-plugin-tailwind")).default;
+  const twPlugin = (await import("bun-plugin-tailwind")).default;
   const mdStylesPlugin = (await import("../plugins/mdStylesPlugin")).default;
 
   const config: Bun.BuildConfig = {
     entrypoints: [`./editor/app/indexUpdated.html`],
     outdir: `dist`,
     naming: `index.html`,
-    plugins: [plugin, mdStylesPlugin],
+    plugins: [twPlugin, mdStylesPlugin],
     minify: true,
     target: `browser`,
     define: {

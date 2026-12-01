@@ -1,12 +1,7 @@
 import { minify, type MinifyOptions } from "terser";
 
 export async function minifyJs(code: string): Promise<string> {
-  // remove stupid __REACT_DEVTOOLS_GLOBAL_HOOK__
-  code = code
-    .replaceAll(/__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE\(.+?\)/g, ``)
-    .replaceAll(`typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE`, `undefined`)
-    .replaceAll(`typeof __REACT_DEVTOOLS_GLOBAL_HOOK__`, `undefined`)
-    .replaceAll(`"__REACT_DEVTOOLS_GLOBAL_HOOK__",`, ``);
+  code = removeReactDevtoolsThings(code);
 
   // minify with terser. this is another optimalization (first was bun)
   const minifyOptions: MinifyOptions = {
@@ -44,4 +39,13 @@ export async function minifyJs(code: string): Promise<string> {
   if (!newCode) throw new Error(`Error minifing js with terser!`);
   if (code.length < newCode.length) throw new Error(`Minified code is larger!`);
   return (await minify(newCode)).code!;
+}
+
+// remove stupid __REACT_DEVTOOLS_GLOBAL_HOOK__
+function removeReactDevtoolsThings(code: string): string {
+  return code
+    .replaceAll(/__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE\(.+?\)/g, ``)
+    .replaceAll(`typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE`, `undefined`)
+    .replaceAll(`typeof __REACT_DEVTOOLS_GLOBAL_HOOK__`, `undefined`)
+    .replaceAll(`"__REACT_DEVTOOLS_GLOBAL_HOOK__",`, ``);
 }

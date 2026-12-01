@@ -1,5 +1,6 @@
-import { events, eventsHover } from "./values/consts";
-import { onresize, randomInt } from "./util/basicFunctions";
+import { Camera, events, eventsHover } from "./values/consts";
+import { onresize } from "./util/basicFunctions";
+import { lerp, random, randomInt, wait } from "./util/api";
 import { VirginEngine } from "./classes/VirginEngine";
 
 // window events
@@ -24,7 +25,7 @@ onresize();
 window.addEventListener(`close`, VirginEngine.quit);
 
 // run
-
-console.log(`Engine: ${randomInt}`);
-
 VirginEngine.run();
+
+// this prevent removing API by Bun build
+export { Camera, lerp, random, randomInt, wait, VirginEngine };

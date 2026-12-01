@@ -72,10 +72,12 @@
 - **add** Text.textAlign and Text.textBaseline
 - **fixed** `Enum<number>.selected`
 - **codespace** reorganize codespace `core` `src` => `build` `core` `editor`
-- **improve** coreBuild uses terser.minify instead of minify_sync (-0.1kB)
+- **improve** coreBuild uses terser.minify instead of minify_sync (-0.1 kB)
 - **improve** in AudioInput use native `Uint8Array.toBase64()` instead of custom function
 - **codespace** bundle coreBuild into `editor/build` (building project is part of editor)
-- **optymalize** reduce js size by 3.5 kB using terser building core
+- **optymalize** reduce js size using terser building core (-3.5 kB)
+- **improve** in core move api functions into seperate file
+- **optimize** core string is smaller with more agressive terser optimalizations by 0.9 kB
 
 ## 0.26.0 (22 Nov 2022) (https://github.com/kubashh/VirginEngine/commit/df3a7065c303929959f42d3d5afe271b3a8574a3, compiled 813.444 kB, 812.891 kB (0.439 kB (html) 16.269 kB (css) 760.667 kB (js) 35.516 kB (media)))
 
@@ -134,7 +136,7 @@
 
 ## 0.24.0 (10 Nov 2026) (https://github.com/kubashh/VirginEngine/commit/e4c0d2a5d71dd14c3a78ef484c949e49c15ae1d0, compiled 807.061 kB, 806.557 kB (0.445 kB (html) 20.753 kB (css) 783.44 kB (js) 1.919 kB (media)))
 
-- **optimize** remove `localforage` and use `safeidb` (kubashh lib) (compiled -28kB)
+- **optimize** remove `localforage` and use `safeidb` (kubashh lib) (compiled -28 kB)
 - **fixed** fixed build --compile file name (remove string quotes)
 - **codespace** core and src passed bun ckeck
 - **codespace** **fixed** fixed dev script: editing files in core do not trigger reload

@@ -1,5 +1,5 @@
 import { drawText } from "../util/basicFunctions";
-import { Log, nodes, performanceInfo } from "../values/consts";
+import { Log, nodes, performanceInfo, type TObj } from "../values/consts";
 
 export class Timer {
   static timers: Timer[] = [];

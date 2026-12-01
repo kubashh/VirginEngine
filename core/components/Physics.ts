@@ -1,4 +1,4 @@
-import { lerp } from "../util/basicFunctions";
+import { lerp } from "../util/api";
 import type { Node } from "./Node";
 
 export class Physics {

@@ -198,7 +198,7 @@ function Project({ project }: { project: LDProject }) {
         })
       }
     >
-      <div className="w-32 border-none sm:w-52">{name}</div>
+      <div className="w-32 border-0 sm:w-52">{name}</div>
       <div className="w-30">
         <ModifiedDate modifiedDateSignal={project.modifiedDateSignal} />
       </div>

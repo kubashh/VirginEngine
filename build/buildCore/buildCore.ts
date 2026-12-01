@@ -10,8 +10,8 @@ export async function buildCore() {
   });
 
   let text = await outputs[0].text();
-  text = text.replace(/^.*console\.log\(`Engine:.*\n?/gm, ``);
   text = await minifyJs(text);
+  text = text.replace(/export\s*\{([^}]*)\};/g, ``);
   text = JSON.stringify(text);
   await Bun.write(`./editor/build/core.js`, `export const core = ${text}`);
 }
@@ -19,37 +19,29 @@ export async function buildCore() {
 async function minifyJs(js: string): Promise<string> {
   const newJs = (
     await minify(js, {
-      module: false,
+      module: true,
       ecma: 2025,
-      // compress: true,
-      compress: {},
-      // {
-      //   passes: 10,
-      //   toplevel: false,
-
-      //   // remove debugging code
-      //   drop_console: false,
-      //   drop_debugger: true,
-
-      //   // more aggressive transformations
-      //   unsafe: false,
-      //   unsafe_arrows: false,
-      //   unsafe_comps: false,
-      //   pure_getters: false,
-
-      //   // optional extra optimizations
-      //   hoist_props: false,
-      //   reduce_funcs: false,
-      //   reduce_vars: false,
-      //   collapse_vars: false,
-      //   inline: false,
-      // },
+      compress: {
+        passes: 5,
+        toplevel: true,
+        // remove debugging code
+        drop_console: true,
+        drop_debugger: true,
+        // more aggressive transformations
+        unsafe: true,
+        unsafe_arrows: true,
+        unsafe_comps: true,
+        pure_getters: true,
+        // optional extra optimizations
+        hoist_props: true,
+        reduce_funcs: true,
+        reduce_vars: true,
+        collapse_vars: true,
+        inline: false,
+      },
       mangle: {
         keep_classnames: true,
-        reserved: ["Node", `VirginEngine`],
-      },
-      format: {
-        comments: false,
+        reserved: [`Node`, `VirginEngine`, `Camera`, `wait`, `random`, `randomInt`, `lerp`],
       },
     })
   ).code;

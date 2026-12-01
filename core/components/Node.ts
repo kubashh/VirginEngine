@@ -4,7 +4,7 @@ import { Collider, type ColliderProps } from "./Collider";
 import { Physics, type PhysicsProps } from "./Physics";
 import { Animation, type AnimationProps } from "./Animation";
 import { AudioVE, type AudioProps } from "./AudioVE";
-import { nodes } from "../values/consts";
+import { nodes, type TObj } from "../values/consts";
 import { deepCopy, isChildKey } from "../util/basicFunctions";
 
 const keywords = [`parent`, `position`, `rotation`, `scale`, `scriptChild`];
