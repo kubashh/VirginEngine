@@ -21,9 +21,7 @@ export function isValidName(name: string): boolean {
 }
 
 export function camelToTitleCase(text: string): string {
-  return capitalize(
-    text.replace(/([a-z])([A-Z])/g, `$1 $2`), // "someUglyText" => "Some Ugly Text"
-  );
+  return capitalize(text.replace(/([a-z])([A-Z])/g, `$1 $2`));
 }
 
 export function isCustomProp(text: string): boolean {
@@ -39,11 +37,6 @@ export function capitalize(str: string): string {
 }
 export function decapitalize(str: string): string {
   return str.replace(/^./, (char) => char.toLowerCase());
-}
-
-export function isOccupied(obj: TFile, name: string): boolean {
-  for (const key in obj) if (key === name) return true;
-  return false;
 }
 
 // type

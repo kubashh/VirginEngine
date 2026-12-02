@@ -1,19 +1,9 @@
 import { useEffect, useRef } from "react";
 import { createSignal } from "../lib/signal";
 
-const contextMenuSignal = createSignal<{
-  [key: string]: (() => void) | number | false;
-  x: number;
-  y: number;
-} | null>(null);
+const contextMenuSignal = createSignal<TContextMenu | null>(null);
 
-export function setContextMenu(
-  props: {
-    [key: string]: (() => void) | number | false;
-    x: number;
-    y: number;
-  } | null,
-) {
+export function setContextMenu(props: TContextMenu | null) {
   contextMenuSignal.set(props);
 }
 
@@ -57,3 +47,9 @@ export function ContextMenu() {
     </div>
   );
 }
+
+type TContextMenu = {
+  [key: string]: (() => void) | number | boolean;
+  x: number;
+  y: number;
+};

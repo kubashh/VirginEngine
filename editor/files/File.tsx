@@ -1,7 +1,7 @@
 import { audioIconSrc, defaultAssets } from "../lib/assets/assets";
 import { type TFile } from "../lib/consts";
+import { deepCopy } from "../lib/util";
 import { useArrow } from "../lib/hooks";
-import { isCapitalized, deepCopy } from "../lib/util";
 import { FileElement } from "../lib/components/FileElement";
 import { refreshHierarchy, setHierarchy } from "../hierarchy/Hierarchy";
 import { refreshFiles } from "./Files";
@@ -13,6 +13,7 @@ import { setContextMenu } from "../ui/ContextMenu";
 
 export function File({ parent, file, name, deep, path = `files` }: FileProps) {
   const isMain = deep === 0;
+  const isScenes = name === `Scenes`;
   if (!isMain) path += `.${name}`;
   const isFolder = file.type === `folder`;
   const arrowSignal = useArrow(isMain, isFolder, getSrcFromFile(file));
@@ -35,10 +36,10 @@ export function File({ parent, file, name, deep, path = `files` }: FileProps) {
   function ChildsElement() {
     return (
       file.type !== `scene` &&
-      Object.entries(file).map(
-        ([key, value]) =>
-          isCapitalized(key) && (
-            <File parent={file} file={value} name={key} key={key} deep={deep + 1} path={path} />
+      Object.keys(file).map(
+        (key) =>
+          key !== `type` && (
+            <File parent={file} file={file[key]} name={key} key={key} deep={deep + 1} path={path} />
           ),
       )
     );
@@ -70,12 +71,13 @@ export function File({ parent, file, name, deep, path = `files` }: FileProps) {
       setContextMenu({
         x: pageX,
         y: pageY,
-        "New File": newArrElement(`txt`, {}),
-        "New Image": newArrElement(`img`, deepCopy(defaultAssets.boxImg)),
-        "New Audio": newArrElement(`audio`, deepCopy(defaultAssets.audio)),
-        "New Folder": newArrElement(`folder`, {}),
+        "New File": !isScenes && newArrElement(`txt`, {}),
+        "New Image": !isScenes && newArrElement(`img`, deepCopy(defaultAssets.boxImg)),
+        "New Audio": !isScenes && newArrElement(`audio`, deepCopy(defaultAssets.audio)),
+        "New Folder": !isScenes && newArrElement(`folder`, {}),
         "New Scene":
           isFolder &&
+          isScenes &&
           (() =>
             setNameInput({
               cb: (newName: string) => {
@@ -88,6 +90,7 @@ export function File({ parent, file, name, deep, path = `files` }: FileProps) {
         "Copy Path": file.type !== `folder` && (() => navigator.clipboard.writeText(path)),
         Rename:
           !isMain &&
+          !isScenes &&
           (() =>
             setNameInput({
               cb: (newName: string) => {
@@ -105,6 +108,7 @@ export function File({ parent, file, name, deep, path = `files` }: FileProps) {
             })),
         Delete:
           !isMain &&
+          !isScenes &&
           (() => {
             delete parent[name];
             refreshFiles();
