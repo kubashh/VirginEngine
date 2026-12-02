@@ -7,13 +7,13 @@ import { AudioVE, type AudioProps } from "./AudioVE";
 import { nodes, type TObj, type Vector2 } from "../values/consts";
 import { deepCopy, isChildKey } from "../util/basicFunctions";
 
-const keywords = [`parent`, `position`, `rotation`, `scale`, `scriptChild`];
+const keywords: string[] = [`parent`, `position`, `rotation`, `scale`, `scriptChild`];
 
-let nodeCounter = 0;
+let nodeCounter: number = 0;
 
 // creating scene node. temp solution
 export function createRootNode(props: NodeProps, name: string) {
-  const node = new Node();
+  const node: Node = new Node();
   node.name = name;
   node.parent = props.parent;
 
@@ -33,7 +33,7 @@ export function createRootNode(props: NodeProps, name: string) {
 }
 
 export function createNode(props: NodeProps, name: string) {
-  const node = new Node();
+  const node: Node = new Node();
   node.name = name;
   node.parent = props.parent;
   if (props.parent) node.parent[node.name] = node;
@@ -98,8 +98,6 @@ export class Node implements TNode {
 
   script?: any;
   scriptChild?: TScriptChild; // temp solution
-
-  constructor() {}
 
   getChilds(): Node[] {
     return Object.keys(this).reduce(
@@ -200,14 +198,14 @@ class GSXY {
     this.vy = props.y;
   }
 
-  get x() {
+  get x(): number {
     return this.vx;
   }
   set x(v: number) {
     this.vx = v;
   }
 
-  get y() {
+  get y(): number {
     return this.vy;
   }
   set y(v: number) {
@@ -234,7 +232,7 @@ type TNode = {
   script?: {
     node: TNode;
     start?: () => {};
-    update?: () => {};
+    update?: (deltaTime?: number) => {};
     render?: () => {};
   };
   scriptChild?: any; // temp object
@@ -273,6 +271,6 @@ type TransformProps = {
 type TScriptChild = {
   node: TNode;
   start?: () => {};
-  update?: () => {};
+  update?: (deltaTime?: number) => {};
   render?: () => {};
 };

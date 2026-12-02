@@ -16,20 +16,9 @@ export function lerp(a: Vector2, b: Vector2, t: number): Vector2;
 // API static classes
 
 export class VirginEngine {
-  static scene: Scene;
-
-  static run(): Promise<void>;
-
-  static quit() {
-    VirginEngine.running = false;
-    cancelAnimationFrame(VirginEngine.renderFrameId);
-    VirginEngine.scene.close();
-  }
-
-  static get timeScale(): number;
-  static set timeScale(scale: number): number;
-
+  static timeScale: number;
   static loadScene(name: string): Promise<void>;
+  static quit(): void;
 }
 
 export class Input {

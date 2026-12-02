@@ -10,6 +10,7 @@ export class VirginEngine {
 
   static scene: Scene;
 
+  private static updateDelta: number = 1 / 60;
   private static vtimeScale: number = 1;
   private static msdiv: number = 1;
   private static lastTime: number = 0;
@@ -100,7 +101,7 @@ export class VirginEngine {
   }
 
   private static updateNodes() {
-    for (const node of nodes) node.scriptChild?.update?.();
+    for (const node of nodes) node.scriptChild?.update?.(VirginEngine.updateDelta);
   }
 
   private static render() {
@@ -142,20 +143,17 @@ export class VirginEngine {
     for (const node of nodes) node.scriptChild?.render?.();
   }
 
-  static quit() {
-    VirginEngine.running = false;
-    cancelAnimationFrame(VirginEngine.renderFrameId);
-    VirginEngine.scene.close();
-  }
-
   // time
+
+  // static readonly renderDelta: number = 1 / 60; TODO make actual value here
   static get timeScale() {
     return VirginEngine.vtimeScale;
   }
 
   static set timeScale(scale: number) {
     VirginEngine.vtimeScale = scale;
-    const ms = 1000 / (60 * VirginEngine.vtimeScale);
+    VirginEngine.updateDelta = 1 / (60 * VirginEngine.vtimeScale);
+    const ms = 1000 * VirginEngine.updateDelta;
     VirginEngine.msdiv = 1 / ms;
     VirginEngine.lastTime = performance.now();
   }
@@ -164,5 +162,11 @@ export class VirginEngine {
   static async loadScene(name: string) {
     VirginEngine.scene?.close();
     VirginEngine.scene = new Scene(name);
+  }
+
+  static quit() {
+    VirginEngine.running = false;
+    cancelAnimationFrame(VirginEngine.renderFrameId);
+    VirginEngine.scene.close();
   }
 }

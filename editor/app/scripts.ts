@@ -29,12 +29,20 @@ async function updateVEVersionHtml() {
 async function dev() {
   const html = await import("./indexUpdated.html");
 
-  fs.watch(`core`, { recursive: true }, async () => {
+  const buildListener = fs.watch(`build`, { recursive: true }, async () => {
+    await Bun.$`bun fmt build`;
+    server.stop(true);
+    buildListener.close();
+    coreListener.close();
+    dev();
+  });
+
+  const coreListener = fs.watch(`core`, { recursive: true }, async () => {
     await Bun.$`bun fmt core`;
     await buildCore();
   });
 
-  Bun.serve({
+  const server = Bun.serve({
     routes: {
       "/": html.default,
     },

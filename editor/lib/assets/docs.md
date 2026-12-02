@@ -22,15 +22,16 @@ class MoveRight {
     this.speed = 120; // pixels per second
   }
 
-  update() {
+  update(deltaTime) {
     // Sprites currently use inverted screen coordinates.
-    this.node.position.x -= this.speed / 60;
+    this.node.position.x -= this.speed * deltaTime;
   }
 }
 ```
 
-- `start()` runs after scene nodes have been created, and when a scripted node is cloned.
-- `update()` runs on a fixed-step loop targeting 60 updates per second at `timeScale = 1`. It receives no delta-time argument. Physics updates run before script updates.
+- `start()` runs after scene nodes have been created, and when a scripted node is cloned.Replace the `update()` bullet under **Scripts and game loop** with:
+- `update(deltaTime)` runs on a fixed-step loop targeting 60 updates per second at `timeScale = 1`. The engine passes `deltaTime` to every script’s `update()` method; scripts may use it or ignore it. Physics updates run before script updates.
+  The existing examples can stay unchanged: an `update()` method with no parameter still works. The `deltaTime` unit isn’t specified in the information provided, so I haven’t documented one.
 - `render()` runs on animation frames, after the engine draws sprites and text. It receives no rendering context argument.
 - All three methods are optional. Keep drawing in `render()` and game logic in `update()`.
 - There is no script cleanup hook yet. Remove any browser listeners, intervals or timers you create before destroying their owner or switching scenes.

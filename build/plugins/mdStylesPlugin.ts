@@ -36,10 +36,11 @@ function addHtmlScriptStyles(html: string) {
   const lines: string[] = [];
 
   for (let i = 0; i < html.length; i++) {
-    if (html.indexOf(`<pre><code class="language-ts">`, i) === i) {
+    const isTs: boolean = html.indexOf(`<pre><code class="language-ts">`, i) === i;
+    if (isTs || html.indexOf(`<pre><code class="language-js">`, i) === i) {
       const end = html.indexOf(`</code></pre>`, i) + `</code></pre>`.length;
       const codeToStyle = html.slice(i, end);
-      lines.push(styleCode(codeToStyle));
+      lines.push(styleCode(codeToStyle, isTs));
       i += codeToStyle.length - 1;
     } else {
       lines.push(html[i]);
@@ -49,7 +50,8 @@ function addHtmlScriptStyles(html: string) {
   return lines.join(``);
 }
 
-function styleCode(html: string) {
+function styleCode(html: string, isTs: boolean) {
+  // length is same for js and ts element
   const code = html.slice(`<pre><code class="language-ts">`.length, -`</code></pre>`.length);
 
   const lines = code.split(`\n`).map((line) => {
@@ -70,13 +72,13 @@ function styleCode(html: string) {
     line = line.replaceAll(keywordsReqex, (keyword) => addColor(keyword, keywordColor));
 
     // types
-    line = line.replaceAll(typesRegex, (type) => addColor(type, typeColor));
+    if (isTs) line = line.replaceAll(typesRegex, (type) => addColor(type, typeColor));
 
     const lineCommentIndex = line.indexOf(`//`);
     return lineCommentIndex >= 0 ? addColor(line, commentColor, lineCommentIndex) : line;
   });
 
-  return [`<pre><code class="language-ts">`, lines.join(`\n`), `</code></pre>`].join(``);
+  return [`<pre><code class="lang">`, lines.join(`\n`), `</code></pre>`].join(``);
 }
 
 function addColor(str: string, color: string, spliceIndex = 0) {

@@ -10,11 +10,8 @@ export function Docs() {
       style={{ display: `none` }}
       headerOptions={{ Exit: hideDocs }}
     >
-      <div className="scrollbar-y flex justify-center bg-zinc-950">
-        <div
-          className="docs-content px-2 py-2 select-text"
-          dangerouslySetInnerHTML={{ __html: docs }}
-        ></div>
+      <div className="docs scrollbar-y">
+        <div className="markdown" dangerouslySetInnerHTML={{ __html: docs }}></div>
       </div>
     </Window>
   );
