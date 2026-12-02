@@ -1,4 +1,4 @@
-import { Camera, ctx, nodes } from "../values/consts";
+import { Camera, ctx, nodes, type Vector2 } from "../values/consts";
 
 // is child
 export function isChildKey(text: string) {
@@ -70,7 +70,7 @@ type TdrawTextProps = {
   w?: number;
   fontSize: number;
   font?: string;
-  rect?: { x: number; y: number };
+  rect?: Vector2;
   textAlign?: `left` | `center` | `right` | string;
   textBaseline?: `bottom` | `middle` | `top` | string;
 };

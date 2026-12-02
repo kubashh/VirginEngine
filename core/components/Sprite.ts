@@ -1,5 +1,5 @@
-import { Camera, ctx, images } from "../values/consts";
-import type { Node } from "./Node";
+import { Camera, ctx, images, type Vector2 } from "../values/consts";
+import { type Node } from "./Node";
 
 export class Sprite {
   private node: Node;
@@ -56,7 +56,7 @@ export class Sprite {
 
 let resizeImageCtx = document.createElement(`canvas`).getContext(`2d`)!;
 resizeImageCtx.canvas.style.display = `none`;
-function resizeImage(image: HTMLImageElement, { x, y }: { x: number; y: number }) {
+function resizeImage(image: HTMLImageElement, { x, y }: Vector2) {
   const newWidth = image.width * x;
   const newHeight = image.height * y;
 

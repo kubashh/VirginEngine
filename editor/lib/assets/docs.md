@@ -1,3 +1,5 @@
+<!-- before writing documentation see `/core/api.d.ts` to see real public API functions and classes methods -->
+
 # VirginEngine Docs
 
 ## Quick start

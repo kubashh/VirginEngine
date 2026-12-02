@@ -4,7 +4,7 @@ import { Collider, type ColliderProps } from "./Collider";
 import { Physics, type PhysicsProps } from "./Physics";
 import { Animation, type AnimationProps } from "./Animation";
 import { AudioVE, type AudioProps } from "./AudioVE";
-import { nodes, type TObj } from "../values/consts";
+import { nodes, type TObj, type Vector2 } from "../values/consts";
 import { deepCopy, isChildKey } from "../util/basicFunctions";
 
 const keywords = [`parent`, `position`, `rotation`, `scale`, `scriptChild`];
@@ -81,12 +81,12 @@ export class Node implements TNode {
   parent!: TNode;
 
   transform = {
-    p: {} as { x: number; y: number },
+    p: {} as Vector2,
     rz: 0,
-    s: {} as { x: number; y: number },
+    s: {} as Vector2,
   };
 
-  rect?: { x: number; y: number };
+  rect?: Vector2;
 
   text?: Text;
   sprite?: Sprite;
@@ -108,7 +108,7 @@ export class Node implements TNode {
     );
   }
 
-  get position(): { x: number; y: number } {
+  get position(): Vector2 {
     return this.transform.p;
   }
   set position({ x, y }) {
@@ -121,7 +121,7 @@ export class Node implements TNode {
     this.transform.p.y = y;
   }
 
-  get rotation() {
+  get rotation(): number {
     return this.transform.rz;
   }
   set rotation(z: number) {
@@ -135,7 +135,7 @@ export class Node implements TNode {
     this.transform.rz = z;
   }
 
-  get scale(): { x: number; y: number } {
+  get scale(): Vector2 {
     return this.transform.s;
   }
   set scale({ x, y }) {
@@ -195,7 +195,7 @@ class GSXY {
   private vx;
   private vy;
 
-  constructor(props: { x: number; y: number }) {
+  constructor(props: Vector2) {
     this.vx = props.x;
     this.vy = props.y;
   }
@@ -220,10 +220,10 @@ type TNode = {
   id: number;
   parent: TNode;
 
-  position: { x: number; y: number };
+  position: Vector2;
   rotation: number;
-  scale: { x: number; y: number };
-  rect?: { x: number; y: number };
+  scale: Vector2;
+  rect?: Vector2;
 
   text?: Text;
   sprite?: Sprite;
@@ -247,7 +247,7 @@ type TNode = {
 };
 
 type NodeProps = {
-  rect?: { x: number; y: number };
+  rect?: Vector2;
   parent: TNode;
   transform?: TransformProps;
 
@@ -265,9 +265,9 @@ type NodeProps = {
 };
 
 type TransformProps = {
-  position: { x: number; y: number };
+  position: Vector2;
   rotation: number;
-  scale: { x: number; y: number };
+  scale: Vector2;
 };
 
 type TScriptChild = {

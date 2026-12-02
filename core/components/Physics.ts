@@ -1,5 +1,6 @@
+import { type Vector2 } from "../values/consts";
 import { lerp } from "../util/api";
-import type { Node } from "./Node";
+import { type Node } from "./Node";
 
 export class Physics {
   static gravitySpeed: number = 0.6;
@@ -7,7 +8,7 @@ export class Physics {
   private node: Node;
 
   velocity: number = 0;
-  target = {} as { x: number; y: number };
+  target = {} as Vector2;
   gravity: boolean;
 
   constructor({ gravity }: PhysicsProps, node: Node) {
@@ -32,7 +33,7 @@ export class Physics {
     this.node.position = lerp(this.node.position, this.target, 0.5);
   }
 
-  addForce({ x, y }: { x: number; y: number }) {
+  addForce({ x, y }: Vector2) {
     this.target.x += x;
     this.target.y += y;
   }
