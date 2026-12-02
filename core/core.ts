@@ -18,6 +18,7 @@ window.addEventListener(`mouseup`, (event: MouseEvent) => {
 });
 
 window.addEventListener(`keydown`, (event: KeyboardEvent) => {
+  if (event.ctrlKey && event.key === `s`) event.preventDefault();
   Input.keysPressed.add(event.key);
   Input.keysDown.add(event.key);
 });

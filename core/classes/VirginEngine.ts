@@ -10,7 +10,7 @@ export class VirginEngine {
 
   static scene: Scene;
 
-  private static updateDelta: number = 1 / 60;
+  static updateDelta: number = 1 / 60;
   private static vtimeScale: number = 1;
   private static msdiv: number = 1;
   private static lastTime: number = 0;
@@ -83,7 +83,7 @@ export class VirginEngine {
 
   private static update() {
     if (performanceInfo) {
-      Timer.updateTimer.measure({ Physics: VirginEngine.updatePhysics, Nodes: VirginEngine.updateNodes });
+      Timer.updateTimer.measure({ Nodes: VirginEngine.updateNodes, Physics: VirginEngine.updatePhysics });
     } else {
       VirginEngine.updatePhysics();
       VirginEngine.updateNodes();
@@ -101,7 +101,7 @@ export class VirginEngine {
   }
 
   private static updateNodes() {
-    for (const node of nodes) node.scriptChild?.update?.(VirginEngine.updateDelta);
+    for (const node of nodes) node.scriptChild?.update?.();
   }
 
   private static render() {
@@ -111,16 +111,16 @@ export class VirginEngine {
 
     if (performanceInfo) {
       Timer.renderTimer.measure({
+        Nodes: VirginEngine.renderNodes,
         Sprite: VirginEngine.renderSprite,
         Text: VirginEngine.renderText,
-        Nodes: VirginEngine.renderNodes,
       });
       Timer.renderPerformanceInfo();
       Log.framesTemp++;
     } else {
+      VirginEngine.renderNodes();
       VirginEngine.renderSprite();
       VirginEngine.renderText();
-      VirginEngine.renderNodes();
     }
 
     // recall render

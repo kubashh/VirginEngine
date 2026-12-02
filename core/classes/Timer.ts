@@ -5,9 +5,9 @@ export class Timer {
   static timers: Timer[] = [];
 
   // @ts-ignore
-  static renderTimer: Timer = performanceInfo && new Timer([`Sprite`, `Text`, `Nodes`]);
+  static renderTimer: Timer = performanceInfo && new Timer([`Nodes`, `Sprite`, `Text`]);
   // @ts-ignore
-  static updateTimer: Timer = performanceInfo && new Timer([`Physics`, `Nodes`]);
+  static updateTimer: Timer = performanceInfo && new Timer([`Nodes`, `Physics`]);
 
   static reset() {
     for (const timer of this.timers) timer.reset();
@@ -33,7 +33,7 @@ export class Timer {
         textAlign: `right`,
       });
 
-      for (const text of Timer.renderTimer.allFormatted) {
+      for (const text of Timer.updateTimer.allFormatted) {
         drawText({ text, ...props });
         props.y += 18;
       }
@@ -41,7 +41,7 @@ export class Timer {
       props.x = 148;
       props.y = 6;
 
-      for (const text of Timer.updateTimer.allFormatted) {
+      for (const text of Timer.renderTimer.allFormatted) {
         drawText({ text, ...props });
         props.y += 18;
       }

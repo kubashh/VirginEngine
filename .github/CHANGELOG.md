@@ -95,6 +95,9 @@
 - **improve** docs styles updates
 - **fixed** docs js blocks of code styles
 - **codespece** add refreshing project on /build/ directory changed
+- **improve** prevent `ctrl+s` default saving in game
+- **improve** call update before engine update, call render before engine render
+- **breaking** remove deltaTime from update functions and move it to `VirginEngine.updateDelta`
 
 ## 0.26.0 (22 Nov 2022) (https://github.com/kubashh/VirginEngine/commit/df3a7065c303929959f42d3d5afe271b3a8574a3, compiled 813.444 kB, 812.891 kB (0.439 kB (html) 16.269 kB (css) 760.667 kB (js) 35.516 kB (media)))
 

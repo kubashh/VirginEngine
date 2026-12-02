@@ -16,6 +16,8 @@ export function lerp(a: Vector2, b: Vector2, t: number): Vector2;
 // API static classes
 
 export class VirginEngine {
+  static updateDelta: number;
+  // TODO static renderDelta: number;
   static timeScale: number;
   static loadScene(name: string): Promise<void>;
   static quit(): void;
@@ -23,15 +25,11 @@ export class VirginEngine {
 
 export class Input {
   static isKeyPressed(key: string): boolean;
-
   static isKeyDown(key: string): boolean;
-
   static isKeyUp(key: string): boolean;
 
   static isMouseClicked(button: number): boolean;
-
   static isMouseDown(button: number): boolean;
-
   static isMouseUp(button: number): boolean;
 }
 

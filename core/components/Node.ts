@@ -232,7 +232,7 @@ type TNode = {
   script?: {
     node: TNode;
     start?: () => {};
-    update?: (deltaTime?: number) => {};
+    update?: () => {};
     render?: () => {};
   };
   scriptChild?: any; // temp object
@@ -271,6 +271,6 @@ type TransformProps = {
 type TScriptChild = {
   node: TNode;
   start?: () => {};
-  update?: (deltaTime?: number) => {};
+  update?: () => {};
   render?: () => {};
 };

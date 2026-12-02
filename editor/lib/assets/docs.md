@@ -22,16 +22,15 @@ class MoveRight {
     this.speed = 120; // pixels per second
   }
 
-  update(deltaTime) {
+  update() {
     // Sprites currently use inverted screen coordinates.
-    this.node.position.x -= this.speed * deltaTime;
+    this.node.position.x -= this.speed * VirginEngine.updateTime;
   }
 }
 ```
 
 - `start()` runs after scene nodes have been created, and when a scripted node is cloned.Replace the `update()` bullet under **Scripts and game loop** with:
-- `update(deltaTime)` runs on a fixed-step loop targeting 60 updates per second at `timeScale = 1`. The engine passes `deltaTime` to every script’s `update()` method; scripts may use it or ignore it. Physics updates run before script updates.
-  The existing examples can stay unchanged: an `update()` method with no parameter still works. The `deltaTime` unit isn’t specified in the information provided, so I haven’t documented one.
+- `update()` runs on a fixed-step loop targeting 60 updates per second at `timeScale = 1`.
 - `render()` runs on animation frames, after the engine draws sprites and text. It receives no rendering context argument.
 - All three methods are optional. Keep drawing in `render()` and game logic in `update()`.
 - There is no script cleanup hook yet. Remove any browser listeners, intervals or timers you create before destroying their owner or switching scenes.
@@ -44,6 +43,7 @@ These names are available in game scripts. TypeScript signatures below describe 
 type Vector2 = { x: number; y: number };
 
 type VirginEngineAPI = {
+  updateTime: number;
   timeScale: number;
   loadScene(name: string): Promise<void>;
   quit(): void;
@@ -55,6 +55,7 @@ type CameraAPI = {
 };
 ```
 
+- `VirginEngine.updateTime`: elapsed time in seconds between update calls. For example, `1 / 60` is about 60 updates per second.
 - `VirginEngine.timeScale`: scales the update rate. Use `0` to pause updates and `1` for normal speed. Rendering and browser events continue while paused. Use a finite, non-negative value.
 - `VirginEngine.loadScene("MainScene")`: closes the current scene and loads another scene by its exact name. Old node references become invalid.
 - `VirginEngine.quit()`: stops the engine and closes the current scene.
