@@ -2,36 +2,34 @@
 
 Simple JS game engine for fast 2D web games
 
-## Engine
+## Documentation
 
-### Components
+[/editor/lib/assets/docs.md](https://github.com/kubashh/VirginEngine/blob/main/editor/lib/assets/docs.md)
 
-- `Node` (GameObject, works)
-- `Animation` (1% done)
-- `AudioVE` (Audio, works)
-- `Collider` (1% done)
-- `Physics` (20% done)
-- `Sprite` (works)
-- `Text` (50% done)
+## Scripting Stardants
 
-## [Documentation](https://github.com/kubashh/VirginEngine/blob/main/editor/lib/assets/docs.md)
+### Before Every Commit
 
-## Scripting stardants
+- read this `README.md`
+- check that code pass `Scripting standarts`
+- run `bun run build`
+- check and update `.github/CHANGELOG.md`
 
-### Basic standarts
+### Basic Standarts
 
 - no `export default`
 - no `import type { X }` (use `import { type X }`)
-- classes | ReactComponents - PascalCase
-- variables | functions | objects - camelCase
+- classes | ReactComponents | types - PascalCase
+- variables | properties | functions | methods | objects - camelCase
 
-### Project structure
+### Project Structure
 
+- /.github/CHANGELOG.md - changelog, devlog and todo
 - /build - build core, build engine, custom plugins
 - /core - engine core
 - /editor - editor
 
-### `editor` import order
+### `editor` Import Order
 
 1. external libs like `react`
 2. enbeded files like `img.png` `package.json`
@@ -45,6 +43,8 @@ Simple JS game engine for fast 2D web games
 10. code from `editor/inspector/`
 11. code from `editor/ui/`
 
-### Only html tags used in project (because of styles oprimization and code consistency)
+### Used Html Tags
+
+Project uses only those html tags, because of styles optimizations and code consistency
 
 - `div` `html` `head` `body` `iframe` `a` `meta` `title` `link` `script` `header` `main` `h1` `h2` `h3` `button` `input` `textarea` `img` `label` `section` `select` `option` `span` `code` `pre` `canvas` `audio`
