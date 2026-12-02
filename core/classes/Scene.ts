@@ -1,7 +1,8 @@
 import { createRootNode, type Node } from "../components/Node";
-import { events, eventsHover, nodes, scenes } from "../values/consts";
-import { clearObject, deepCopy, onresize } from "../util/basicFunctions";
+import { nodes, scenes } from "../values/consts";
+import { deepCopy, onresize } from "../util/basicFunctions";
 import { VirginEngine } from "./VirginEngine";
+import { Input } from "./Input";
 
 export class Scene {
   root: Node;
@@ -25,10 +26,18 @@ export class Scene {
 
     nodes.length = 0;
 
-    clearObject(events);
-    clearObject(eventsHover);
+    // clear Input
+    Input.keysPressed.clear();
+    Input.keysDown.clear();
+    Input.keysUp.clear();
+    Input.mouseButtonsClicked.clear();
+    Input.mouseButtonsDown.clear();
+    Input.mouseButtonsUp.clear();
 
-    clearObject(this); // clear scene
+    // clear scene
+    for (const key in this) {
+      delete this[key];
+    }
   }
 }
 

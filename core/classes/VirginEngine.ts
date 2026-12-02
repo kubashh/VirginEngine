@@ -1,8 +1,8 @@
 import { Timer } from "./Timer";
-import { ctx, events, nodes, Log, performanceInfo, images } from "../values/consts";
-import { clearObject } from "../util/basicFunctions";
+import { ctx, nodes, Log, performanceInfo, images } from "../values/consts";
 import { Scene } from "./Scene";
 import { wait } from "../core";
+import { Input } from "./Input";
 
 export class VirginEngine {
   private static running: boolean = false;
@@ -88,8 +88,11 @@ export class VirginEngine {
       VirginEngine.updateNodes();
     }
 
-    // clear events, not eventsHover
-    clearObject(events);
+    // clear events pressed
+    Input.keysDown.clear();
+    Input.keysUp.clear();
+    Input.mouseButtonsDown.clear();
+    Input.mouseButtonsUp.clear();
   }
 
   private static updatePhysics() {

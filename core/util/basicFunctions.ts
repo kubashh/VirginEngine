@@ -62,12 +62,6 @@ export function onresize() {
   for (const node of nodes) node.sprite?.resize();
 }
 
-export function clearObject(obj: any) {
-  for (const key in obj) {
-    delete obj[key];
-  }
-}
-
 type TdrawTextProps = {
   text: string;
   color: string;

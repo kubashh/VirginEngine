@@ -17,10 +17,6 @@ export const scenes: TObj<any> = REPLACE_SCENES;
 export const images: TObj<any> = REPLACE_IMAGES;
 export const audio: TObj<any> = REPLACE_AUDIO;
 
-// events
-export const events: TObj<boolean> = {};
-export const eventsHover: TObj<boolean> = {};
-
 // nodes
 export const nodes: Node[] = [];
 

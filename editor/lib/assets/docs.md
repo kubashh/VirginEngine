@@ -59,45 +59,45 @@ type CameraAPI = {
 
 ## Input and custom drawing
 
-There is currently no public `Input` or `Draw` API. Internal event maps and the internal canvas context are not stable script globals because the core is bundled and minified. Browser APIs can be used instead.
+Use the `Input` class to check keyboard and mouse state from scripts. It provides static methods; no `Input` component is needed.
 
-Example: attach this script to a node with a Sprite component. Arrow keys move the sprite.
+```ts
+class Input {
+  static isKeyPressed(key: string): boolean;
+  static isKeyDown(key: string): boolean;
+  static isKeyUp(key: string): boolean;
 
-```js
-class KeyboardMovement {
-  start() {
-    this.keys = new Set();
-    this.onDown = (event) => {
-      if (event.key.startsWith("Arrow")) {
-        event.preventDefault();
-        this.keys.add(event.key);
-      }
-    };
-    this.onUp = (event) => this.keys.delete(event.key);
-    this.onBlur = () => this.keys.clear();
-
-    window.addEventListener("keydown", this.onDown);
-    window.addEventListener("keyup", this.onUp);
-    window.addEventListener("blur", this.onBlur);
-  }
-
-  update() {
-    const p = this.node.position;
-    if (this.keys.has("ArrowLeft")) p.x += 3;
-    if (this.keys.has("ArrowRight")) p.x -= 3;
-    if (this.keys.has("ArrowUp")) p.y += 3;
-    if (this.keys.has("ArrowDown")) p.y -= 3;
-  }
-
-  cleanup() {
-    window.removeEventListener("keydown", this.onDown);
-    window.removeEventListener("keyup", this.onUp);
-    window.removeEventListener("blur", this.onBlur);
-  }
+  // Mouse button numbers: 0 = left, 1 = middle, 2 = right
+  static isMouseClicked(button: number): boolean;
+  static isMouseDown(button: number): boolean;
+  static isMouseUp(button: number): boolean;
 }
 ```
 
-`cleanup()` is a custom method, not an engine callback. Call it explicitly before removing the node or changing scenes. In the test view, click inside the game to give it keyboard focus.
+`isKeyPressed()` checks whether a key is currently held. `isKeyDown()` and `isKeyUp()` check whether it was pressed or released during the current frame. The mouse methods provide the corresponding clicked, pressed, and released checks. Pass keyboard keys as strings, such as `"ArrowRight"` or `" "` for the space bar.
+
+Example: attach this script to a node with a Sprite component.
+
+```js
+class KeyboardMovement {
+  update() {
+    const p = this.node.position;
+
+    if (Input.isKeyPressed("ArrowLeft")) p.x += 3;
+    if (Input.isKeyPressed("ArrowRight")) p.x -= 3;
+    if (Input.isKeyPressed("ArrowUp")) p.y += 3;
+    if (Input.isKeyPressed("ArrowDown")) p.y -= 3;
+
+    if (Input.isKeyDown(" ")) {
+      // Space was pressed this frame.
+    }
+
+    if (Input.isMouseClicked(0)) {
+      // The left mouse button was clicked.
+    }
+  }
+}
+```
 
 For custom drawing in a normal HTML build, obtain the context with `document.getElementById("canvas").getContext("2d")` in `render()`. For a hydrated build, use your configured canvas ID. Use `ctx.save()` and `ctx.restore()` around drawing to avoid changing other rendering state. The engine clears the canvas before each frame.
 
@@ -259,4 +259,3 @@ type Config = {
 - Scene fails to load: verify its exact name and that it is stored directly under `Scenes`.
 - Audio does not play: pass `0` to `play()` and click inside the game.
 - Imported project behaves differently: check the editor version before converting an older project.
-

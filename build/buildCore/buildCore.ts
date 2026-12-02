@@ -25,7 +25,7 @@ async function minifyJs(js: string): Promise<string> {
         passes: 5,
         toplevel: true,
         // remove debugging code
-        drop_console: true,
+        drop_console: !process.argv.includes(`--dev`),
         drop_debugger: true,
         // more aggressive transformations
         unsafe: true,
@@ -41,7 +41,7 @@ async function minifyJs(js: string): Promise<string> {
       },
       mangle: {
         keep_classnames: true,
-        reserved: [`Node`, `VirginEngine`, `Camera`, `wait`, `random`, `randomInt`, `lerp`],
+        reserved: [`Node`, `Input`, `VirginEngine`, `Camera`, `wait`, `random`, `randomInt`, `lerp`],
       },
     })
   ).code;
