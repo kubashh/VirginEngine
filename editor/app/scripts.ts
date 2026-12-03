@@ -3,8 +3,8 @@ import { version as virginEngineVersion } from "../../package.json";
 import { buildCore } from "../../build/buildCore/buildCore";
 import { buildEditor } from "../../build/buildEditor/buildEditor";
 
-await Bun.$`bun check build core editor`;
-await Bun.$`bun fmt build core editor package.json`;
+await Bun.$`bun check build core editor package`;
+await Bun.$`bun fmt build core editor package package/package.json package.json`;
 await buildCore();
 await updateVEVersionHtml();
 

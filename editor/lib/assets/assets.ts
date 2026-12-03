@@ -111,8 +111,8 @@ export function emptyProject(): TProject {
     config: {
       gameName: ``,
       version: `0.0.1`,
-      author: `YourNick`,
-      description: `Description`,
+      author: ``,
+      description: ``,
       fullScreen: true,
       startingSceneName: `MainScene`,
       hydrateCanvasId: ``,

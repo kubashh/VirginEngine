@@ -1,5 +1,4 @@
-import { buildProject, type BuildOptions } from "../build/buildProject";
-import { files, keywords, type TFile, config } from "./consts";
+import { files, keywords, type TFile } from "./consts";
 
 export function deepCopy<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
@@ -57,30 +56,6 @@ export function fileFromPath(path: string): TFile {
     .split(`.`)
     .slice(1)
     .reduce((prev, key) => prev[key], files);
-}
-
-// build/test project
-export async function buildProjectToFile(): Promise<void> {
-  downloadFile(`${config.gameName}.${config.hydrateCanvasId ? `js` : `html`}`, await buildSafely(true));
-}
-
-export async function buildSafely(production: boolean): Promise<string> {
-  const validConfig: BuildOptions = {
-    author: config.author,
-    description: config.description,
-    gameName: config.gameName,
-    performanceInfo: !production && config.devPerformanceInfo,
-    startingSceneName: config.startingSceneName,
-    fullScreen: config.fullScreen,
-
-    files: deepCopy(files),
-    production,
-    hydrate: production ? config.hydrateCanvasId : ``,
-  };
-
-  const html = await buildProject(validConfig);
-  if (!html) throw new Error(`Build faild!`);
-  return html;
 }
 
 // zig-like switch

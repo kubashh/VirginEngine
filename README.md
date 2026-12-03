@@ -33,15 +33,16 @@ Simple JS game engine for fast 2D web games
 
 1. external libs like `react`
 2. enbeded files like `img.png` `package.json`
-3. code from `editor/lib/assets/`
-4. code from `editor/lib/` - `core` `idb` `signal` `consts` `util` `hooks`
-5. code from `editor/lib/typeInput/`
-6. code from `editor/lib/components/`
-7. code from `editor/lib/docs/`
-8. code from `editor/hierarchy/`
-9. code from `editor/files/`
-10. code from `editor/inspector/`
-11. code from `editor/ui/`
+3. code from `editor/build/`
+4. code from `editor/lib/assets/`
+5. code from `editor/lib/` - `core` `idb` `signal` `consts` `util` `hooks`
+6. code from `editor/lib/typeInput/`
+7. code from `editor/lib/components/`
+8. code from `editor/lib/docs/`
+9. code from `editor/hierarchy/`
+10. code from `editor/files/`
+11. code from `editor/inspector/`
+12. code from `editor/ui/`
 
 ### Used Html Tags
 

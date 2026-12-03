@@ -21,7 +21,7 @@ const minifyOptions: MinifyOptions = {
     // more aggressive transformations
     unsafe: true,
     unsafe_arrows: true,
-    unsafe_comps: true,
+    unsafe_comps: false,
     pure_getters: true,
 
     // optional extra optimizations

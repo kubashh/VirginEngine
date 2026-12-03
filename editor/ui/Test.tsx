@@ -1,14 +1,8 @@
-import { buildSafely } from "../lib/util";
+import { buildProject } from "../build/buildProject";
+import { project } from "../lib/consts";
 import { Window } from "../lib/components/Window";
 
 const opctions = [`16/9`, `1/1`, `9/16`];
-
-function setAspectRatio(ratio: string) {
-  const iframeElement = document.getElementById(`test-frame`);
-  if (iframeElement instanceof HTMLIFrameElement) {
-    iframeElement.style.aspectRatio = ratio;
-  }
-}
 
 export function setTestSceneSignal(srcdoc: string) {
   const element = document.getElementById(`test`);
@@ -35,6 +29,13 @@ const headerOptions = {
   },
 };
 
+function setAspectRatio(ratio: string) {
+  const iframeElement = document.getElementById(`test-frame`);
+  if (iframeElement instanceof HTMLIFrameElement) {
+    iframeElement.style.aspectRatio = ratio;
+  }
+}
+
 export function Test() {
   return (
     <Window
@@ -57,7 +58,7 @@ export function Test() {
 }
 
 export async function testProject(): Promise<void> {
-  setTestSceneSignal(await buildSafely(false));
+  setTestSceneSignal(await buildProject(project, false));
 }
 
 window.addEventListener(`resize`, () => {

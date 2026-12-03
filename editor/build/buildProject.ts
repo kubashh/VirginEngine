@@ -1,11 +1,26 @@
+import { type TProject } from "../lib/consts";
 import { buildJs } from "./jsCode";
 
 // build project
 
-export async function buildProject(options: BuildOptions): Promise<string> {
+export async function buildProject(project: TProject, production: boolean): Promise<string> {
+  const options: BuildOptions = {
+    author: project.config.author,
+    description: project.config.description,
+    gameName: project.config.gameName,
+    performanceInfo: !production && project.config.devPerformanceInfo,
+    startingSceneName: project.config.startingSceneName,
+    fullScreen: project.config.fullScreen,
+
+    files: JSON.parse(JSON.stringify(project.files)),
+    production,
+    hydrate: production ? project.config.hydrateCanvasId : ``,
+  };
+
   const buildObject = { ...options, scenes: {}, images: {}, audio: {} };
 
   const output: string = await (options.hydrate ? buildJs(buildObject) : buildHtml(buildObject));
+  if (!output) throw new Error(`Build faild!`);
 
   const outputSize: number = new TextEncoder().encode(output).length;
   if (options.hydrate) {

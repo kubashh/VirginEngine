@@ -1,6 +1,7 @@
+import { buildProject } from "../build/buildProject";
 import { createSignal } from "../lib/signal";
-import { config } from "../lib/consts";
-import { buildProjectToFile } from "../lib/util";
+import { config, project } from "../lib/consts";
+import { downloadFile } from "../lib/util";
 import { Window } from "../lib/components/Window";
 import { InspectorSection } from "./InspectorSection";
 import { showDocs } from "../ui/Docs";
@@ -33,6 +34,13 @@ function Config() {
         .filter((key) => key !== `type` && key !== `gameName`)
         .map((key) => ({ text: key, object: config, access: key }))}
     />
+  );
+}
+
+async function buildProjectToFile(): Promise<void> {
+  downloadFile(
+    `${config.gameName}.${config.hydrateCanvasId ? `js` : `html`}`,
+    await buildProject(project, true),
   );
 }
 

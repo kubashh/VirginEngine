@@ -1,10 +1,12 @@
 {
   "name": "virgin-engine",
-  "version": "0.27.0-dev.12",
+  "version": "0.27.0-dev.13",
   "license": "MIT",
   "scripts": {
     "dev": "bun --watch editor/app/scripts.ts --dev",
-    "build": "bun editor/app/scripts.ts --build"
+    "build": "bun editor/app/scripts.ts --build",
+    "deploy": "bun build/scripts/deploy.ts",
+    "build-package": "bun build/buildPackage/buildPackage.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
