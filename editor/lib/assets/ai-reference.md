@@ -4,7 +4,7 @@ For coding agents that generate or modify importable VirginEngine projects. Veri
 
 ## Project format
 
-Deliver a UTF-8 JSON file named *.virginengine, not HTML renamed to that extension. Use JSON.stringify or a proper JSON encoder. No comments, undefined, NaN, functions outside script strings, or trailing commas. A minimal complete project:
+Deliver a UTF-8 JSON file named \*.virginengine, not HTML renamed to that extension. Use JSON.stringify or a proper JSON encoder. No comments, undefined, NaN, functions outside script strings, or trailing commas. A minimal complete project:
 
 ```json
 {
@@ -38,7 +38,11 @@ Deliver a UTF-8 JSON file named *.virginengine, not HTML renamed to that extensi
               "color": "#ffffff",
               "fontSize": 24,
               "textAlign": { "type": "enum", "options": ["left", "center", "right"], "selected": "center" },
-              "textBaseline": { "type": "enum", "options": ["bottom", "middle", "top"], "selected": "middle" }
+              "textBaseline": {
+                "type": "enum",
+                "options": ["bottom", "middle", "top"],
+                "selected": "middle"
+              }
             }
           },
           "script": "class HelloController {\n  start() { this.elapsed = 0; }\n  update() { this.elapsed += VirginEngine.updateDelta; this.node.Label.text.value = 'Time: ' + Math.floor(this.elapsed); }\n}"
@@ -114,30 +118,30 @@ class PlayerController {
 - A script is a JSON string beginning exactly with class and containing a named JavaScript class. No imports, exports, TypeScript syntax, leading comments, or top-level declarations. Use globally unique class names across all scenes; duplicate declarations cause build syntax errors.
 - this.node is assigned before start(). The scene creates all nodes then invokes start(); cloning invokes start() immediately. update() runs on the fixed simulation loop, render() on animation frames with no arguments. All are optional.
 - Actual delta API is VirginEngine.updateDelta (seconds), NOT updateTime. At timeScale=1 the target is 60 updates/s. Never use updateTime without a finite fallback for older versions.
-- timeScale changes both update frequency and updateDelta=1/(60*scale); these effects mostly cancel for delta-based movement. For gameplay fast-forward use a local speed multiplier or repeated fixed substeps at normal engine speed. For pause use a local flag, since timeScale=0 stops updates and makes delta infinite.
+- timeScale changes both update frequency and updateDelta=1/(60\*scale); these effects mostly cancel for delta-based movement. For gameplay fast-forward use a local speed multiplier or repeated fixed substeps at normal engine speed. For pause use a local flag, since timeScale=0 stops updates and makes delta infinite.
 - Normal render order: clear, script render, sprites, text. Performance-info mode also adds an overlay, and its update ordering differs. No cleanup hook exists: explicitly remove browser listeners, intervals and audio before leaving scenes.
 
 ## Available API
 
-| API | Meaning |
-| --- | --- |
-| VirginEngine.updateDelta | Seconds per simulation update |
-| VirginEngine.timeScale | Scheduling scale; see caveat above |
-| VirginEngine.loadScene(name) | Promise<void>; closes old scene, loads exact scene key |
-| VirginEngine.quit() | Stops simulation/rendering and closes scene |
-| Camera.xOffset, Camera.yOffset | Half canvas width/height; updated on resize |
-| Input.isKeyPressed(key) | Currently held |
-| Input.isKeyDown(key), Input.isKeyUp(key) | Press/release since last update |
-| Input.isMouseClicked(button) | Currently held (despite its name) |
-| Input.isMouseDown(button), Input.isMouseUp(button) | Press/release edge |
-| wait(ms) | Real-time delay, Promise<void> |
-| random(min,max) | Random float [min,max), if max is nonzero |
-| randomInt(min,max) | Floor of random; max exclusive for integer bounds |
-| lerp(a,b,t) | New {x,y}, t not clamped |
+| API                                                | Meaning                                                |
+| -------------------------------------------------- | ------------------------------------------------------ |
+| VirginEngine.updateDelta                           | Seconds per simulation update                          |
+| VirginEngine.timeScale                             | Scheduling scale; see caveat above                     |
+| VirginEngine.loadScene(name)                       | Promise<void>; closes old scene, loads exact scene key |
+| VirginEngine.quit()                                | Stops simulation/rendering and closes scene            |
+| Camera.xOffset, Camera.yOffset                     | Half canvas width/height; updated on resize            |
+| Input.isKeyPressed(key)                            | Currently held                                         |
+| Input.isKeyDown(key), Input.isKeyUp(key)           | Press/release since last update                        |
+| Input.isMouseClicked(button)                       | Currently held (despite its name)                      |
+| Input.isMouseDown(button), Input.isMouseUp(button) | Press/release edge                                     |
+| wait(ms)                                           | Real-time delay, Promise<void>                         |
+| random(min,max)                                    | Random float [min,max), if max is nonzero              |
+| randomInt(min,max)                                 | Floor of random; max exclusive for integer bounds      |
+| lerp(a,b,t)                                        | New {x,y}, t not clamped                               |
 
 random(max) and randomInt(max) also work with implicit zero lower bound. Two-argument calls with max=0 are broken by the truthiness check; use min + random(-min) for a negative-to-zero interval. API identifiers are lexical globals in generated scripts, not necessarily window properties.
 
-Keys are KeyboardEvent.key strings (ArrowLeft, Enter, a, A, a space for Space); mouse 0=left, 1=middle, 2=right. Input edges are cleared after every update. Key repeat can cause repeated down edges. No pointer-position API exists: use a canvas pointer listener and convert client coordinates via bounding rect and canvas dimensions. For a scaled canvas, x=(clientX-rect.left)*canvas.width/rect.width; similarly for y. Use one listener, remove it before scene changes. Right click can trigger the engine fullscreen contextmenu handler; intercept in capture phase for games needing right-click controls. requestFullscreen must run within a user gesture and handle rejection; editor iframe may not permit it.
+Keys are KeyboardEvent.key strings (ArrowLeft, Enter, a, A, a space for Space); mouse 0=left, 1=middle, 2=right. Input edges are cleared after every update. Key repeat can cause repeated down edges. No pointer-position API exists: use a canvas pointer listener and convert client coordinates via bounding rect and canvas dimensions. For a scaled canvas, x=(clientX-rect.left)\*canvas.width/rect.width; similarly for y. Use one listener, remove it before scene changes. Right click can trigger the engine fullscreen contextmenu handler; intercept in capture phase for games needing right-click controls. requestFullscreen must run within a user gesture and handle rejection; editor iframe may not permit it.
 
 ## Nodes and components
 
@@ -172,6 +176,7 @@ Use document.getElementById("canvas").getContext("2d") for default export; confi
 The compiler in editor/build/jsCode.ts serializes node trees into JS, strips type fields, resolves enum values and collects script class declarations. It uses String.replace(marker, replacementString), NOT a function replacer. The sequences dollar-dollar, dollar-ampersand, dollar-backtick and dollar-apostrophe in injected source are special replacement tokens. They can mutate source or cause SyntaxError: missing ) after argument list. A currency symbol directly before a quote is a common trigger. Use String.fromCharCode(36) to produce a dollar sign at runtime, or a JS escape such as backslash-u0024 in script source. Check all injected strings, not just class syntax. Avoid literal closing script tags in source because HTML export embeds it in a script tag. Keep identifiers valid, class names unique, paths resolved, and metadata compatible. Use finite numbers; avoid null in nested file trees because preprocessing assumes objects.
 
 Validation order:
+
 1. Parse project JSON, check required fields, scene names, component shapes, unique declarations and reference paths.
 2. Decode every referenced data URL and check actual PNG/audio encoding. Do not retain unused resources solely by script paths.
 3. Syntax-check script classes AND the post-preprocessing generated JS, including actual String.replace substitutions. Check both Test and production Build paths if available.

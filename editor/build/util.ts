@@ -14,7 +14,10 @@ export const keywords = [
 export function optymalizeImageSrc(src: string, quality: number) {
   const { resolve, promise } = Promise.withResolvers<string>();
 
-  if (quality === 1) resolve(src);
+  // runtime do not supports Image class
+  if (typeof process !== `undefined` || quality === 1) {
+    return Promise.resolve(src);
+  }
 
   const img = new Image();
 

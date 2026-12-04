@@ -28,6 +28,7 @@ Simple JS game engine for fast 2D web games
 - /build - build core, build engine, custom plugins
 - /core - engine core
 - /editor - editor
+- /package - npm package for building with runtime (no browser)
 
 ### `editor` Import Order
 
