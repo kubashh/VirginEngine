@@ -57,10 +57,6 @@ async function buildValidCore(options: BuildObject): Promise<string> {
   const scenes = await Array.fromAsync(filesToString(options.scenes, ``, ``));
 
   const validCore = core
-    .split(`\n`)
-    // remove fullscreen if not needed
-    .filter((line) => options.fullScreen || !line.startsWith(`!document.fullscreenElement ?`))
-    .join(`\n`)
     .replace(`REPLACE_IMAGES`, images.join(``))
     .replace(`REPLACE_AUDIO`, audio.join(``))
     .replace(`DECLARATIONS`, declarations.join(``) + `var scene`)

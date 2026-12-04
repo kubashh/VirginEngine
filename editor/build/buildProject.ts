@@ -10,7 +10,6 @@ export async function buildProject(project: TProject, production: boolean): Prom
     gameName: project.config.gameName,
     performanceInfo: !production && project.config.devPerformanceInfo,
     startingSceneName: project.config.startingSceneName,
-    fullScreen: project.config.fullScreen,
 
     files: JSON.parse(JSON.stringify(project.files)),
     production,
@@ -71,7 +70,6 @@ export type BuildOptions = {
   gameName: string;
   performanceInfo: boolean;
   startingSceneName: string;
-  fullScreen: boolean;
 
   production: boolean;
   hydrate: string;

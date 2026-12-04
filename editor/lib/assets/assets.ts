@@ -113,7 +113,6 @@ export function emptyProject(): TProject {
       version: `0.0.1`,
       author: ``,
       description: ``,
-      fullScreen: true,
       startingSceneName: `MainScene`,
       hydrateCanvasId: ``,
       devPerformanceInfo: false,

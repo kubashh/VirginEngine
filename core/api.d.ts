@@ -19,6 +19,8 @@ export class VirginEngine {
   static updateDelta: number;
   // TODO static renderDelta: number;
   static timeScale: number;
+  static fullScreen: boolean;
+  static setFullScreen(): void;
   static loadScene(name: string): Promise<void>;
   static quit(): void;
 }

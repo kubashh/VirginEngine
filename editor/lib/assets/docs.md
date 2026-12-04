@@ -45,6 +45,8 @@ type Vector2 = { x: number; y: number };
 type VirginEngineAPI = {
   updateTime: number;
   timeScale: number;
+  fullScreen: boolean;
+  setFullScreen(): void;
   loadScene(name: string): Promise<void>;
   quit(): void;
 };
@@ -242,7 +244,6 @@ type Config = {
   version: string;
   author: string;
   description: string;
-  fullScreen: boolean;
   startingSceneName: string;
   hydrateCanvasId: string;
   devPerformanceInfo: boolean;
@@ -250,7 +251,6 @@ type Config = {
 ```
 
 - `gameName`, `version`, `author`, `description`: project metadata.
-- `fullScreen`: fullscreen-related build option. The current runtime toggles fullscreen on right-click rather than automatically entering fullscreen.
 - `startingSceneName`: exact name of the first scene.
 - `hydrateCanvasId`: leave empty for a standalone HTML export. Otherwise the export is JavaScript and expects an existing canvas with this ID.
 - `devPerformanceInfo`: enables performance information in development/test builds only.

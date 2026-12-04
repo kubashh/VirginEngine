@@ -38,8 +38,6 @@ window.addEventListener(`keyup`, (event: KeyboardEvent) => {
 
 window.addEventListener(`contextmenu`, (e) => {
   e.preventDefault();
-
-  !document.fullscreenElement ? document.documentElement.requestFullscreen() : document.exitFullscreen();
 });
 
 window.addEventListener(`resize`, onresize);

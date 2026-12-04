@@ -32,7 +32,6 @@ type TConfig = {
   version: string;
   author: string;
   description: string;
-  fullScreen: boolean;
   startingSceneName: string;
   hydrateCanvasId: string;
   devPerformanceInfo: boolean;

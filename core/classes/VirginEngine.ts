@@ -143,8 +143,7 @@ export class VirginEngine {
     for (const node of nodes) node.scriptChild?.render?.();
   }
 
-  // time
-
+  // API time
   // static readonly renderDelta: number = 1 / 60; TODO make actual value here
   static get timeScale() {
     return VirginEngine.vtimeScale;
@@ -158,12 +157,22 @@ export class VirginEngine {
     VirginEngine.lastTime = performance.now();
   }
 
-  // load scene
-  static async loadScene(name: string) {
+  // API full screen
+  static get fullScreen(): boolean {
+    return !!document.fullscreenElement;
+  }
+
+  static async setFullScreen(show: boolean) {
+    show ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+  }
+
+  // API load scene
+  static async loadScene(name: string): Promise<void> {
     VirginEngine.scene?.close();
     VirginEngine.scene = new Scene(name);
   }
 
+  // API quit game
   static quit() {
     VirginEngine.running = false;
     cancelAnimationFrame(VirginEngine.renderFrameId);

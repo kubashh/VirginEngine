@@ -60,7 +60,6 @@ Deliver a UTF-8 JSON file named \*.virginengine, not HTML renamed to that extens
     "version": "1.0.0",
     "author": "YourNick",
     "description": "Minimal native project",
-    "fullScreen": true,
     "startingSceneName": "MainScene",
     "hydrateCanvasId": "",
     "devPerformanceInfo": false
@@ -123,21 +122,23 @@ class PlayerController {
 
 ## Available API
 
-| API                                                | Meaning                                                |
-| -------------------------------------------------- | ------------------------------------------------------ |
-| VirginEngine.updateDelta                           | Seconds per simulation update                          |
-| VirginEngine.timeScale                             | Scheduling scale; see caveat above                     |
-| VirginEngine.loadScene(name)                       | Promise<void>; closes old scene, loads exact scene key |
-| VirginEngine.quit()                                | Stops simulation/rendering and closes scene            |
-| Camera.xOffset, Camera.yOffset                     | Half canvas width/height; updated on resize            |
-| Input.isKeyPressed(key)                            | Currently held                                         |
-| Input.isKeyDown(key), Input.isKeyUp(key)           | Press/release since last update                        |
-| Input.isMouseClicked(button)                       | Currently held (despite its name)                      |
-| Input.isMouseDown(button), Input.isMouseUp(button) | Press/release edge                                     |
-| wait(ms)                                           | Real-time delay, Promise<void>                         |
-| random(min,max)                                    | Random float [min,max), if max is nonzero              |
-| randomInt(min,max)                                 | Floor of random; max exclusive for integer bounds      |
-| lerp(a,b,t)                                        | New {x,y}, t not clamped                               |
+| API                                                | Meaning                                                 |
+| -------------------------------------------------- | ------------------------------------------------------- |
+| VirginEngine.updateDelta                           | Seconds per simulation update                           |
+| VirginEngine.timeScale                             | Scheduling scale; see caveat above                      |
+| VirginEngine.fullScreen                            | boolean; whether the game is currently in fullscreen    |
+| VirginEngine.setFullScreen()                       | void; sets the game to fullscreen                       |
+| VirginEngine.loadScene(name)                       | Promise\<void>; closes old scene, loads exact scene key |
+| VirginEngine.quit()                                | Stops simulation/rendering and closes scene             |
+| Camera.xOffset, Camera.yOffset                     | Half canvas width/height; updated on resize             |
+| Input.isKeyPressed(key)                            | Currently held                                          |
+| Input.isKeyDown(key), Input.isKeyUp(key)           | Press/release since last update                         |
+| Input.isMouseClicked(button)                       | Currently held (despite its name)                       |
+| Input.isMouseDown(button), Input.isMouseUp(button) | Press/release edge                                      |
+| wait(ms)                                           | Real-time delay, Promise\<void>                         |
+| random(min,max)                                    | Random float [min,max), if max is nonzero               |
+| randomInt(min,max)                                 | Floor of random; max exclusive for integer bounds       |
+| lerp(a,b,t)                                        | New {x,y}, t not clamped                                |
 
 random(max) and randomInt(max) also work with implicit zero lower bound. Two-argument calls with max=0 are broken by the truthiness check; use min + random(-min) for a negative-to-zero interval. API identifiers are lexical globals in generated scripts, not necessarily window properties.
 

@@ -101,6 +101,8 @@
 - **codespace** release npm package `virginengine` for non-browser cli builds
 - **codespace** reorganize buildProject function
 - **fixed** strip image src optimization on runtimes so package should works
+- **breaking** remove config.fullScreen option
+- **add** `VirginEngine.fullScreen` and `VirginEngine.setFullScreen` API's and update docs
 
 ## 0.26.0 (22 Nov 2022) (https://github.com/kubashh/VirginEngine/commit/df3a7065c303929959f42d3d5afe271b3a8574a3, compiled 813.444 kB, 812.891 kB (0.439 kB (html) 16.269 kB (css) 760.667 kB (js) 35.516 kB (media)))
 
