@@ -8,7 +8,6 @@ type Vector2 = { x: number; y: number };
 export function wait(ms: number): Promise<void>;
 
 export function random(min: number, max: number): number;
-
 export function randomInt(min: number, max: number): number;
 
 export function lerp(a: Vector2, b: Vector2, t: number): Vector2;
@@ -26,6 +25,8 @@ export class VirginEngine {
 }
 
 export class Input {
+  static mousePosition: Vector2;
+
   static isKeyPressed(key: string): boolean;
   static isKeyDown(key: string): boolean;
   static isKeyUp(key: string): boolean;
