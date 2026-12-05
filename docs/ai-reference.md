@@ -1,7 +1,6 @@
 # VirginEngine — AI project reference
 
-For coding agents that generate or modify importable VirginEngine projects. Verified against upstream
-`0.27.0-dev.18`. Re-check the implementation when the version changes; runtime and exporter take precedence over outdated declarations. This file is intentionally separate from [human-facing docs](docs.md).
+For coding agents that generate or modify importable VirginEngine projects. This reference describes `0.27.0` as implemented in [commit `fb7a51d`](https://github.com/kubashh/VirginEngine/commit/fb7a51d10e7e6042c0dadf14b490996987a07d4b). Use the runtime and exporter to resolve discrepancies with the declarations. See [VirginEngine Docs](docs.md) for editor and scripting guidance.
 
 ## Project format
 
@@ -20,6 +19,7 @@ Deliver a UTF-8 JSON file named `*.virginengine`, not HTML renamed to that exten
           "type": "node",
           "active": true,
           "visible": true,
+          "zIndex": 0,
           "transform": {
             "position": { "x": 0, "y": 0 },
             "rotation": 0,
@@ -29,6 +29,7 @@ Deliver a UTF-8 JSON file named `*.virginengine`, not HTML renamed to that exten
             "type": "node",
             "active": true,
             "visible": true,
+            "zIndex": 0,
             "transform": {
               "position": { "x": 0, "y": 0 },
               "rotation": 0,
@@ -71,19 +72,21 @@ Deliver a UTF-8 JSON file named `*.virginengine`, not HTML renamed to that exten
   },
   "metadata": {
     "modifiedDate": 1780000000000,
-    "editorVersion": "0.27.0-dev.18"
+    "editorVersion": "0.27.0"
   }
 }
 ```
 
-Replace the timestamp with Date.now() in generated projects. editorVersion is the engine version, not the game's version. Import through Add project from disk; Test uses generated HTML in an iframe. File > Build exports HTML or JS for an existing canvas if hydrateCanvasId is nonempty. Use a unique gameName if the new project should coexist with another one.
+Set `metadata.modifiedDate` to `Date.now()` when generating a project. Set `metadata.editorVersion` to the target editor release and `config.version` to the game's version. `config.startingSceneName` must match a key under `files.Scenes`. Use a unique `config.gameName` for projects that should coexist in the editor's local storage.
+
+Use **Add project from disk** to import, **Test** to preview generated HTML in an iframe, and **File → SaveToFile** to download the project JSON. **File → Build** exports standalone HTML with an empty `hydrateCanvasId`. A nonempty ID produces production JavaScript for a canvas already present in the host page. The engine sizes the canvas to the window. `devPerformanceInfo` applies only to development builds. From Bun, use `bun x virginengine@0.27.0 build MyGame.virginengine MyGame.html`. For hydrated production output use a `.js` path. `--dev` outputs HTML regardless of `hydrateCanvasId`.
 
 ### Tree rules
 
 - Every scene must be directly under files.Scenes; scene key and name should match. Folders use type: "folder"; scenes type: "scene"; nodes type: "node".
 - Nest nodes as named object properties, not arrays or a children list. Use ASCII identifiers starting with an uppercase letter for node names (Player, Enemy_01). Runtime detects children by capitalization. Use identifier-safe names for all keys, including assets; the exporter emits unquoted keys.
-- Include a complete transform and boolean active/visible fields for every node, even controllers. Components and script keys are lowercase. Positions are absolute engine coordinates, not local offsets.
-- Runtime node creation currently ignores serialized active/visible values and initializes both to true. For initial hidden/inactive objects, use node.setVisible(false) or node.setActive(false) in start(). There is no inherited activation or visibility.
+- Include a complete `transform`, boolean `active` and `visible`, and numeric `zIndex` for each node to match the editor schema. Components and script keys are lowercase. Positions use absolute engine coordinates.
+- Runtime nodes initialize `active: true`, `visible: true` and `zIndex: 0` regardless of serialized values. Call `setVisible(false)` or `setActive(false)` in `start()` for an initially hidden or inactive node. Activation and visibility apply per node. The runtime exposes `zIndex`, but setting it does not change order in this release.
 - Put custom runtime data on script instances. Arbitrary serialized node props are not copied to the runtime node; some custom strings are emitted as raw JavaScript.
 - Enum fields have type, options and selected; the exporter emits the selected value. Use the editor's enum shape for rect and text alignment, not plain runtime values.
 
@@ -103,7 +106,7 @@ Node component:
 { "sprite": { "color": "", "path": "files.Assets.Images.PlayerImage" } }
 ```
 
-Audio asset uses type: "audio", src: a data URL, quality: 1. Its referencing node uses audio: { "path": "files.Assets.Audio.Pop", "loop": false }. In this version preprocessing uses if/else-if for sprite/audio: do not combine both on one node. Paths refer to project tree entries, not filesystem URLs. During build used assets are remapped to numeric IDs, unused ones discarded. A script-only string reference does not retain an asset. Use explicit component references on hidden palette nodes for alternate textures. Never assume private numeric asset IDs.
+An audio asset uses `type: "audio"` and a data URL in `src`. The referencing node uses `audio: { "path": "files.Assets.Audio.Pop", "loop": false }`. Put Sprite and Audio on separate nodes. When both paths are set on one node, preprocessing handles only the Sprite path. Paths identify project tree entries. The build assigns numeric IDs to assets referenced by components and drops unused assets. Use explicit component references on hidden palette nodes to retain alternate textures. Treat the assigned IDs as build internals.
 
 ## Runtime scripting
 
@@ -127,9 +130,9 @@ class PlayerController {
 
 - A script is a JSON string beginning exactly with class and containing a named JavaScript class. No imports, exports, TypeScript syntax, leading comments, or top-level declarations. Use globally unique class names across all scenes; duplicate declarations cause build syntax errors.
 - this.node is assigned before start(). The scene creates all nodes then invokes start(); cloning invokes start() on the cloned root. update() runs on the fixed simulation loop, render() on animation frames with no arguments. All lifecycle hooks are optional.
-- Actual delta API is VirginEngine.updateDelta (nominal seconds), NOT updateTime. At timeScale=1 the target is 60 updates/s.
+- Use `VirginEngine.updateDelta` for nominal seconds per simulation step. At `timeScale = 1`, the target is 60 updates per second.
 - timeScale changes both update frequency and updateDelta=1/(60\*scale); these effects mostly cancel for delta-based movement. For gameplay fast-forward use a local speed multiplier or repeated fixed substeps at normal engine speed. For pause use a local flag if controls must remain responsive, since timeScale=0 stops updates and makes delta infinite. Scene loading resets timeScale to 1.
-- Normal render order: clear, script render, sprites, text. Performance-info mode also adds an overlay, and its update ordering differs. Script/physics updates require active; all three render passes require active and visible.
+- Normal update order is physics, then script updates. Performance-info mode runs script updates first. Render order is clear, script render, sprites, text, then the optional performance overlay. Updates require `active`. All three node render passes require `active` and `visible`.
 - onActivate() and onDeactivate() run whenever setActive(true/false) is called, including repeated calls with the same value. Direct assignment bypasses them. setVisible() does not invoke hooks. Neither flag propagates to children.
 - onDestroy() runs during destruction, including scene transitions, after children are destroyed. Remove owned DOM listeners, intervals, timers and pause audio explicitly. Active/visible flags do not automatically pause audio. Avoid queuing audio before the first interaction if its owner might be destroyed.
 
@@ -172,15 +175,18 @@ For centered sprites, engineX=Camera.xOffset-x and engineY=Camera.yOffset-y. Tex
 
 ## Nodes and components
 
-Node exposes name, id, parent, active, visible, position, rotation, scale, optional rect/text/sprite/physics/audio/animation/collider, setActive(boolean), setVisible(boolean), getChildren(), clone(parent?, name?), destroy(). Access child via this.node.ChildName; sibling via this.node.parent.SiblingName. getChildren() returns direct children. IDs are assigned by runtime. Whole-vector position assignment shifts immediate children; individual fields do not propagate. rotation is degrees normalized to [0,360) and propagated to child rotations, but Sprite ignores it. Whole scale assignment reloads sprite and modifies immediate child scale fields. These are not full recursive local transforms.
+Runtime fields include `name`, `id`, `parent`, `active`, `visible`, `zIndex`, `position`, `rotation`, `scale` and the optional components `rect`, `text`, `sprite`, `physics`, `audio`, `animation` and `collider`. Access a child as `this.node.ChildName` or a sibling as `this.node.parent.SiblingName`. `getChildren()` returns direct children. IDs are assigned at runtime. Assign the entire `position` vector to shift immediate children. Mutating a single axis changes only that node. Rotation is normalized to `[0, 360)` degrees and propagates through child rotation setters. Sprite ignores rotation. Whole-vector scale assignment reloads the node's Sprite and changes immediate child scale fields.
 
 active=false skips updates and all native render passes for that node. visible=false skips rendering but allows active nodes to update. Both flags default to true in the runtime regardless of serialized values. Neither propagates to descendants. Use setVisible(false) for hidden object pools, or setActive(false) to suspend updates as well. If a node has to reactivate itself, use an active controller or external event; an inactive node's update() will not run.
 
-clone() returns the new Node; clones reuse names and overwrite the parent's named reference. Keep direct references. Destroying a clone can remove that shared reference. Complex cloning is unreliable because runtime objects are deep-copied; prefer preallocated distinct nodes or simple templates. Only the cloned root's start() is explicitly called. Initial active/visible flags on clones are ignored by createNode(), so set them after cloning or in start(). destroy() recursively destroys children and invokes onDestroy(); do not use destroyed refs. No public factory for arbitrary components; use editor-defined nodes, pools or tested cloning. No automatic audio teardown.
+- `clone(parent?, name?)` returns the new node. It defaults to the source parent and name. Pass a unique uppercase-initial name under that parent, for example `template.clone(template.parent, "Enemy01")`, to keep both named references. Only the clone's root script has `start()` invoked explicitly. Use simple templates or preallocated nodes for complex components and subtrees. Set initial runtime flags after cloning or in `start()`.
+- `destroy()` destroys descendants, calls `onDestroy()`, and deletes the named entry from the parent. Use `destroy()` in scripts. The `destoy` spelling in `core/api.d.ts` is a declaration typo.
+- `Node.create(props, name?)` is the runtime factory. Supply a complete `transform`, a `parent` for scene ownership, and a unique child name. Use plain runtime component props and a class constructor for `props.script`. It constructs the script instance and assigns `this.node`; direct calls after scene initialization leave `start()` to the caller. Prefer scene-defined nodes for media because the factory expects built asset IDs.
+- `zIndex` stores a number. The setter calls `nodes.toSorted(...)` and discards the result. Draw order stays in node-list order within the separate script, Sprite and Text passes. Handle ordered layers in a single `render()` if the project needs them.
 
 ### Sprite
 
-Fields: path, img (HTMLImageElement), w, h; methods reload(), resize(), render(), getProps(). Native draw center: screenX=Camera.xOffset-node.position.x; screenY=Camera.yOffset-node.position.y. Both axes are inverted. Native size at scale (1,1). Sprite does not support rotation, tint, alpha, atlas cropping, or z-index. Draw order follows node list. reload() resizes only if both scale factors differ from 1, and repeated resizing may compound; w/h may differ from actual draw size. Prefer unit scale and pre-sized images.
+Sprite fields are `path`, `img` (`HTMLImageElement`), `w` and `h`. Methods are `reload()`, `resize()`, `render()` and `getProps()`. The draw center is `(Camera.xOffset - node.position.x, Camera.yOffset - node.position.y)`. `reload()` resizes only when both scale factors differ from `1`. Repeated resizing may compound and `w`/`h` can differ from the actual draw size. Use unit scale and pre-sized images for predictable sizing. Implement rotation, tint, alpha and atlas cropping in custom drawing when needed.
 
 Changing sprite.path does not load a new image. Workaround: retain explicit Sprite nodes for each alternate image in a palette, then assign visibleNode.sprite.img=paletteNode.sprite.img and call visibleNode.sprite.resize() at unit scale. This is version-specific direct component access. Hide palette nodes in start() with setVisible(false). For native-only rendering, let Sprite/Text render automatically; do not draw their images manually.
 

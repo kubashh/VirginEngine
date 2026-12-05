@@ -2,15 +2,15 @@
 
 # VirginEngine Docs
 
-For VirginEngine `0.27.0-dev.18`. See [AI project reference](ai-reference.md) for the importable project format.
+For VirginEngine `0.27.0`. See the [AI project reference](https://github.com/kubashh/VirginEngine/blob/main/docs/ai-reference.md) for the importable project format.
 
 ## Quick start
 
-1. Create a project or import a `.virginengine` project file.
+1. In the [VirginEngine editor](https://kubashh.github.io/VirginEngine/), create a project or choose **Add project from disk** to import a `.virginengine` file.
 2. Open a scene in the `Scenes` folder and add a node in the Hierarchy.
 3. Select the node and add a Script component. Paste a named JavaScript class into it.
-4. Test the project. Set `startingSceneName` to the scene you want to run first.
-5. Export the game as HTML, or set `hydrateCanvasId` to export JavaScript for an existing canvas.
+4. In **Config**, set `startingSceneName` to the scene you want to run first. Click **Test** to play it.
+5. Choose **File → SaveToFile** to download the editable project and **File → Build** to export the game.
 
 Scenes must be stored directly in `Scenes` (no nested folders). Import audio using the editor.
 
@@ -33,16 +33,16 @@ class MoveRight {
 
 All lifecycle methods are optional and receive no arguments:
 
-| Method           | When it runs                                                      |
-| ---------------- | ----------------------------------------------------------------- |
-| `start()`        | After scene nodes are created; also on the root of a cloned node. |
-| `update()`       | During simulation updates, while the node is active.              |
-| `render()`       | On animation frames, while the node is active and visible.        |
-| `onActivate()`   | When `node.setActive(true)` is called.                            |
-| `onDeactivate()` | When `node.setActive(false)` is called.                           |
-| `onDestroy()`    | During node destruction, including scene teardown.                |
+| Method           | When it runs                                                     |
+| ---------------- | ---------------------------------------------------------------- |
+| `start()`        | After scene nodes are created, and on the root of a cloned node. |
+| `update()`       | During simulation updates, while the node is active.             |
+| `render()`       | On animation frames, while the node is active and visible.       |
+| `onActivate()`   | When `node.setActive(true)` is called.                           |
+| `onDeactivate()` | When `node.setActive(false)` is called.                          |
+| `onDestroy()`    | During node destruction, including scene teardown.               |
 
-The simulation targets 60 updates per second at `timeScale = 1`. The render order is clear canvas, script rendering, sprites, then text. Keep game logic in `update()` and drawing in `render()`.
+The simulation targets 60 updates per second at `timeScale = 1`. Physics runs before script updates in normal builds. When `devPerformanceInfo` is enabled, the development build runs script updates first. Each frame clears the canvas, then draws script rendering, sprites and text in separate passes. Keep game logic in `update()` and drawing in `render()`.
 
 Use `onDestroy()` to remove browser event listeners, cancel timers and pause audio you own. These resources are not automatically cleaned up by the engine. Children are destroyed before their parent.
 
@@ -68,7 +68,7 @@ type CameraAPI = {
 };
 ```
 
-- `VirginEngine.updateDelta`: nominal simulation time step in seconds (`1 / 60` at normal speed), not measured frame time. This replaces `updateTime`.
+- `VirginEngine.updateDelta` is the nominal simulation step in seconds (`1 / 60` at normal speed). Read it inside `update()`.
 - `VirginEngine.timeScale`: changes update frequency and sets `updateDelta` to `1 / (60 * timeScale)`. The default is `1`; `0` pauses updates and sets the delta to infinity. Delta-based movement is not necessarily sped up by changing this value because the update frequency and delta change inversely. Use finite, non-negative values.
 - `VirginEngine.fullScreen`: whether the document currently has a fullscreen element.
 - `VirginEngine.setFullScreen(true)` requests fullscreen; `false` exits fullscreen. Browser user-gesture and iframe permission requirements apply. The async wrapper does not await the underlying browser request, so check `fullScreen` or listen for `fullscreenchange` to confirm the result.
@@ -151,6 +151,7 @@ type Node = {
   readonly name: string;
   active: boolean;
   visible: boolean;
+  zIndex: number;
   parent: Node;
   position: Vector2;
   rotation: number;
@@ -184,7 +185,7 @@ Access children by their exact names, such as `this.node.Player`, or use `this.n
 - `setActive(value)` sets `active` and invokes `onActivate()` or `onDeactivate()` on every call, even if the value has not changed. Direct assignment to `active` bypasses these hooks.
 - `setVisible(value)` sets `visible` without invoking lifecycle hooks.
 - These properties affect only the node itself, not its children. There is no inherited activation or visibility yet.
-- In this version the editor stores `active` and `visible`, but the runtime constructor initializes both to `true` and does not apply the serialized values. Set them in `start()` when initial state matters. Clones also start with both flags true.
+- In `0.27.0`, nodes and clones start with `active` and `visible` set to `true` regardless of their saved values. Set the desired initial state in `start()`.
 
 ```js
 class ToggleEnemy {
@@ -204,8 +205,18 @@ class ToggleEnemy {
 - `rotation` is stored in degrees and normalized to `[0, 360)`. It propagates to child rotations, but sprite rotation is not rendered yet.
 - `scale` uses multipliers (`1` = original size). Assigning the entire vector updates immediate child scale fields and reloads the node's sprite. Changing one field directly does not trigger a reload.
 - `getChildren()` returns immediate children, not all descendants.
-- `clone()` returns the new node and calls its script's `start()`. The optional parent defaults to the original parent. Clones currently reuse the original name and can overwrite the parent's named child reference; retain the returned reference and avoid relying on name lookup for clones. Complex component/subtree cloning is not reliable yet.
-- `destroy()` removes a node and its descendants and calls their `onDestroy()` hooks. Do not use the removed node afterwards. Destroying a clone may remove the shared named reference.
+- `Node.create(props, name?)` creates a node from runtime properties. Supply its parent, a unique child name and a complete transform. For scripted nodes it creates the instance and assigns `this.node`. If you create a node after scene startup, call any initialization your script needs explicitly.
+- `clone(parent?, name?)` returns the new node and calls `start()` on the clone's root script. The default parent and name come from the source node. Pass a unique name under the destination parent to preserve the original child reference. Complex subtrees and components are case-dependent, so test the template you clone.
+- `destroy()` removes a node and its descendants, calls their `onDestroy()` hooks and removes the named entry from the parent. Use a unique sibling name for each clone so deleting it leaves the source entry intact.
+
+```js
+const label = this.node.ScoreLabel.clone(this.node, "BonusLabel");
+label.text.value = "Bonus!";
+```
+
+### Draw order
+
+`zIndex` is editable in the Inspector and available on runtime nodes. In `0.27.0`, new nodes initialize it to `0` regardless of the saved value. Assigning `node.zIndex` stores a number, but the setter discards the sorted copy of the node list. The runtime keeps its existing node-list order in each render pass. For explicit layering, draw the relevant objects in one script's `render()` in the order you want them to appear.
 
 ## Components
 
@@ -258,7 +269,7 @@ type Sprite = {
 };
 ```
 
-Choose an imported image in the Sprite component. `path` is resolved during the build. `reload()` refreshes the sprite's sizing and `resize()` recalculates its screen offset and size; neither loads a new asset from a changed path. The current sprite renderer subtracts the node position from the centered screen position, unlike Text which adds its position to the anchor. Rotation and non-uniform scaling are not fully supported. Sprites render in runtime node-list order.
+Choose an imported image in the Sprite component. The build resolves `path` to an embedded asset. `reload()` refreshes sizing and `resize()` recalculates the screen offset and size using the current image. The sprite center is `(Camera.xOffset - position.x, Camera.yOffset - position.y)`. Rotation has no effect on Sprite, and scaling has limitations. Native size at scale `{ x: 1, y: 1 }` is the reliable baseline.
 
 ### Audio
 
@@ -288,7 +299,7 @@ class SoundPlayer {
 }
 ```
 
-Pass the playback position in seconds to `play()` (`0` starts from the beginning). Playback is queued until the first mouse-down event, due to browser autoplay restrictions. A queued playback is not canceled by `pause()`; avoid queuing audio for nodes that may be destroyed before the first click. There is no automatic scene audio cleanup, volume control or audio mixer API. Test imported audio in the target browsers.
+Pass the playback position in seconds to `play()` (`0` starts from the beginning). Playback is queued until the first mouse-down event. `pause()` stops ongoing playback and leaves queued requests pending. Pause owned sounds during scene teardown, and test assets in your target browser. Firefox passes the stored data URL to the browser. The other runtime path wraps decoded bytes in a WAV header, assuming 32 kHz stereo 16-bit PCM, so regular compressed uploads can fail. The [AI project reference](https://github.com/kubashh/VirginEngine/blob/main/docs/ai-reference.md#embedded-resources) describes the asset format.
 
 ### Experimental components
 
@@ -326,17 +337,27 @@ type Config = {
 };
 ```
 
-- `gameName`, `version`, `author`, `description`: project metadata.
+- `gameName` names the project and exported file. `author` and `description` are included in standalone HTML metadata. `version` is the game's own version, separate from the editor version.
 - `startingSceneName`: exact name of the first scene.
 - `hydrateCanvasId`: leave empty for a standalone HTML export. Otherwise the production export is JavaScript and expects an existing canvas with this ID. Editor Test always generates HTML.
 - `devPerformanceInfo`: enables performance information in development/test builds only.
+
+## Export from the command line
+
+With Bun installed, the `virginengine` package can build a saved project outside the browser.
+
+```sh
+bun x virginengine@0.27.0 build MyGame.virginengine MyGame.html
+```
+
+For a production build with `hydrateCanvasId` configured, use a `.js` output path. Include the matching `<canvas>` before loading the generated script. The engine sizes the canvas to the window. Add `--dev` for unminified HTML and development settings. The project configuration and build mode determine the output format.
 
 ## Troubleshooting
 
 - Script does not run: check that it starts with a named `class`, uses valid JavaScript and has a unique class name.
 - Component is undefined: add the required component to that node in the Inspector.
 - Nothing moves: check `active`, `timeScale`, keyboard focus and the current sprite coordinate convention.
-- Object is not visible: check both `active` and `visible`.
+- Object is not visible: check both `active` and `visible`. For a Sprite, also check the image path and its screen coordinates.
 - Scene fails to load: verify its exact name and that it is stored directly under `Scenes`.
 - Audio does not play: pass `0` to `play()` and click inside the game.
 - Imported project behaves differently: check the editor version before converting an older project.

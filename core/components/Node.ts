@@ -72,7 +72,6 @@ export class Node implements TNode {
     }
 
     node.id = nodeCounter++;
-    console.log(node.visible, props.visible);
 
     return node;
   }
