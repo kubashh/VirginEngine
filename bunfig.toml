@@ -1,5 +1,5 @@
 [serve.static]
-plugins = ["bun-plugin-tailwind", "./build/plugins/mdStylesPlugin.ts"]
+plugins = ["bun-plugin-tailwind", "./scripts/plugins/mdStylesPlugin.ts"]
 env = "BUN_PUBLIC_*"
 
 [fmt]

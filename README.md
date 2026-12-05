@@ -25,10 +25,10 @@ Simple JS game engine for fast 2D web games
 ### Project Structure
 
 - /.github/CHANGELOG.md - changelog, devlog and todo
-- /build - build core, build engine, custom plugins
 - /core - engine core
 - /editor - editor
 - /package - npm package for building with runtime (no browser)
+- /scripts - build core, build editor (with core), custom plugins, scripts (dev, build, deploy)
 
 ### `editor` Import Order
 
