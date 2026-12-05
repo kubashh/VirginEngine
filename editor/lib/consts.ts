@@ -8,6 +8,7 @@ export const keywords = [
   `scale`,
   `active`,
   `visible`,
+  `zIndex`,
   `rect`,
   `text`,
   `sprite`,

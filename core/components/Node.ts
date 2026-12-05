@@ -24,50 +24,7 @@ export function createRootNode(props: NodeProps, name: string) {
   }
 
   for (const key in props) {
-    if (isChildKey(key)) createNode({ ...props[key], parent: node }, key);
-  }
-
-  node.id = nodeCounter++;
-
-  return node;
-}
-
-export function createNode(props: NodeProps, name: string) {
-  const node: Node = new Node();
-  node.name = name;
-  node.parent = props.parent;
-  if (props.parent) node.parent[node.name] = node;
-  nodes.push(node);
-
-  if (props.transform) {
-    node.transform.p = new GSXY(props.transform.position);
-    node.rotation = props.transform.rotation;
-    node.transform.s = new GSXY(props.transform.scale);
-  }
-
-  if (props.rect) node.rect = props.rect;
-  if (props.text) node.text = new Text(props.text, node);
-  if (props.sprite) node.sprite = new Sprite(props.sprite, node);
-  if (props.physics) node.physics = new Physics(props.physics, node);
-
-  if (props.collider) node.collider = new Collider();
-  if (props.animation) node.animation = new Animation(props.animation);
-  if (props.audio) node.audio = new AudioVE(props.audio);
-
-  if (props.script) {
-    node.script = props.script;
-    node.scriptInstance = new props.script();
-    node.scriptInstance!.node = node;
-  }
-
-  // future solution
-  if (props.childern)
-    for (const key in props.childern) {
-      createNode({ ...props.childern[key], parent: node }, key);
-    }
-  // temp solution
-  for (const key in props) {
-    if (isChildKey(key)) createNode({ ...props[key], parent: node }, key);
+    if (isChildKey(key)) Node.create({ ...props[key], parent: node }, key);
   }
 
   node.id = nodeCounter++;
@@ -76,11 +33,56 @@ export function createNode(props: NodeProps, name: string) {
 }
 
 export class Node implements TNode {
+  static create(props: NodeProps, name?: string): Node {
+    const node: Node = new Node();
+    node.name = name || ``;
+    node.parent = props.parent;
+    if (props.parent) node.parent[node.name] = node;
+    nodes.push(node);
+
+    if (props.transform) {
+      node.transform.p = new GSXY(props.transform.position);
+      node.rotation = props.transform.rotation;
+      node.transform.s = new GSXY(props.transform.scale);
+    }
+
+    if (props.rect) node.rect = props.rect;
+    if (props.text) node.text = new Text(props.text, node);
+    if (props.sprite) node.sprite = new Sprite(props.sprite, node);
+    if (props.physics) node.physics = new Physics(props.physics, node);
+
+    if (props.collider) node.collider = new Collider();
+    if (props.animation) node.animation = new Animation(props.animation);
+    if (props.audio) node.audio = new AudioVE(props.audio);
+
+    if (props.script) {
+      node.script = props.script;
+      node.scriptInstance = new props.script();
+      node.scriptInstance!.node = node;
+    }
+
+    // future solution
+    if (props.children)
+      for (const key in props.children) {
+        Node.create({ ...props.children[key], parent: node }, key);
+      }
+    // temp solution
+    for (const key in props) {
+      if (isChildKey(key)) Node.create({ ...props[key], parent: node }, key);
+    }
+
+    node.id = nodeCounter++;
+    console.log(node.visible, props.visible);
+
+    return node;
+  }
+
   name!: string;
   id!: number;
   parent!: TNode;
   active: boolean = true;
   visible: boolean = true;
+  private vzIndex: number = 0;
 
   transform = {
     p: {} as Vector2,
@@ -100,6 +102,17 @@ export class Node implements TNode {
 
   script?: any;
   scriptInstance?: TScriptChild; // temp solution
+
+  get zIndex(): number {
+    return this.vzIndex;
+  }
+
+  set zIndex(value: number) {
+    if (this.vzIndex === value) return;
+
+    this.vzIndex = value;
+    nodes.toSorted((a, b) => a.zIndex - b.zIndex);
+  }
 
   get position(): Vector2 {
     return this.transform.p;
@@ -159,12 +172,13 @@ export class Node implements TNode {
     );
   }
 
-  clone(parent = this.parent): TNode {
-    const newObj: NodeProps = {
+  clone(parent = this.parent, name?: string): TNode {
+    const newProps: NodeProps = {
       // @ts-ignore
       parent: null,
       active: this.active,
       visible: this.visible,
+      zIndex: this.zIndex,
       transform: {
         position: {
           x: this.position.x,
@@ -182,12 +196,12 @@ export class Node implements TNode {
     };
 
     for (const key in this) {
-      if (!(key in newObj) && !keywords.includes(key)) newObj[key] = this[key];
+      if (!(key in newProps) && !keywords.includes(key)) newProps[key] = this[key];
     }
 
-    const props = deepCopy(newObj) as NodeProps;
+    const props: NodeProps = deepCopy(newProps);
 
-    const newNode = createNode(Object.assign(props, { parent, script: this.script }), this.name);
+    const newNode = Node.create(Object.assign(props, { parent, script: this.script }), name || this.name);
     newNode.scriptInstance?.start?.();
 
     return newNode;
@@ -255,7 +269,7 @@ type TNode = {
   setActive(active: boolean): void;
   setVisible(visible: boolean): void;
   getChildren: () => TNode[];
-  clone: () => TNode;
+  clone: (parent?: Node, name?: string) => TNode;
   destroy: () => void;
 
   [key: string]: any; // TNode
@@ -264,6 +278,9 @@ type TNode = {
 type NodeProps = {
   rect?: Vector2;
   parent: TNode;
+  active: boolean;
+  visible: boolean;
+  zIndex: number;
   transform?: TransformProps;
 
   text?: TextProps;
@@ -274,7 +291,7 @@ type NodeProps = {
   collider?: ColliderProps;
   animation?: AnimationProps;
 
-  childern?: NodeProps[];
+  children?: NodeProps[]; // future
 
   [key: string]: any; // NodeProps
 };

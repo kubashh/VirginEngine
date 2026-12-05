@@ -43,11 +43,14 @@ export class Enbeded {
 // API components
 
 export class Node {
+  static create: (props: NodeProps, name?: string) => Node;
+
   name: string;
   id: number;
   parent: Node;
   active: boolean;
   visible: boolean;
+  zIndex: number;
 
   position: Vector2;
   rotation: number;
@@ -63,11 +66,13 @@ export class Node {
   script?: TScriptChild;
   scriptChild?: TScriptChild; // temp object
 
-  getChildren: () => Node[];
-  clone: () => Node;
-  destroy: () => void;
+  setActive: (active: boolean) => void;
+  setVisible: (visible: boolean) => void;
+  getChildren: () => TNode[];
+  clone: (parent?: Node, name?: string) => TNode;
+  destoy: () => void;
 
-  [key: string]: any; // Node
+  [key: string]: Node;
 }
 
 type TScriptChild = {

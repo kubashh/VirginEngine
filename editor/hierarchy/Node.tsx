@@ -108,6 +108,7 @@ function defaultNode() {
     type: `node`,
     active: true,
     visible: true,
+    zIndex: 0,
     transform: {
       position: { x: 0, y: 0 },
       rotation: 0,

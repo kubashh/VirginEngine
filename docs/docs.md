@@ -165,7 +165,7 @@ type Node = {
   setActive(active: boolean): void;
   setVisible(visible: boolean): void;
   getChildren(): Node[];
-  clone(parent?: Node): Node;
+  clone(parent?: Node, name?: string): Node;
   destroy(): void;
 };
 ```

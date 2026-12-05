@@ -71,7 +71,9 @@
 
 <br />
 
-## 0.27.0 (in development)
+## 0.27.1 (in development)
+
+## 0.27.0 (5 Dec 2026) (https://github.com/kubashh/VirginEngine/commit/df3a7065c303929959f42d3d5afe271b3a8574a3, compiled 831.587 kB, 831.152 kB (0.439 kB (html) 18.754 kB (css) 776.443 kB (js) 35.516 kB (media)))
 
 - **fixed** change editor version errors of components missing property & remove legacy properties
 - **add** Audio.loop
@@ -113,6 +115,8 @@
 - **add** `Node.setActive` `Node.active` `Node.visible` if visible render node and editor `Node.active` `Node.visible`
 - **add** `Script.onActivate` `Script.onDeactivate` `Script.onDestroy` if visible render node
 - **add** `Enbeded.ctx` API
+- **add** name arg to `Node.clone`
+- **add** API `Node.zIndex`
 
 ## 0.26.0 (22 Nov 2022) (https://github.com/kubashh/VirginEngine/commit/df3a7065c303929959f42d3d5afe271b3a8574a3, compiled 813.444 kB, 812.891 kB (0.439 kB (html) 16.269 kB (css) 760.667 kB (js) 35.516 kB (media)))
 

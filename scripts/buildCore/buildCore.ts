@@ -25,7 +25,7 @@ async function minifyJs(js: string): Promise<string> {
         passes: 5,
         toplevel: true,
         // remove debugging code
-        drop_console: !process.argv.includes(`--dev`),
+        drop_console: !process.argv.includes(`dev`),
         drop_debugger: true,
         // more aggressive transformations
         unsafe: true,

@@ -38,6 +38,7 @@ function Components(props: ComponentsProps) {
       <h2 className="mb-3 ml-3 text-xl font-bold">{props.name}</h2>
       <TypeInput object={props.object} access="active" type="boolean" />
       <TypeInput object={props.object} access="visible" type="boolean" />
+      <TypeInput object={props.object} access="zIndex" type="number" />
       <Transform transform={props.object.transform} />
       {Object.keys(components)
         .toSorted((a, b) => Number(!!props.object[b]) - Number(!!props.object[a]))
