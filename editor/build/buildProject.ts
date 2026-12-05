@@ -1,28 +1,28 @@
-import { type TProject } from "../lib/consts";
+import { type TConfig, type TProject } from "../lib/consts";
 import { buildJs } from "./jsCode";
 
 // build project
 
 export async function buildProject(project: TProject, production: boolean): Promise<string> {
-  const options: BuildOptions = {
-    author: project.config.author,
-    description: project.config.description,
-    gameName: project.config.gameName,
+  const object: BuildObject = {
     performanceInfo: !production && project.config.devPerformanceInfo,
     startingSceneName: project.config.startingSceneName,
 
-    files: JSON.parse(JSON.stringify(project.files)),
     production,
     hydrate: production ? project.config.hydrateCanvasId : ``,
+
+    files: JSON.parse(JSON.stringify(project.files)),
+    scenes: {},
+    images: {},
+    audio: {},
   };
 
-  const buildObject = { ...options, scenes: {}, images: {}, audio: {} };
-
-  const output: string = await (options.hydrate ? buildJs(buildObject) : buildHtml(buildObject));
+  const jsCode = await buildJs(object);
+  const output: string = object.hydrate ? jsCode : await buildHtml(project.config, jsCode);
   if (!output) throw new Error(`Build faild!`);
 
   const outputSize: number = new TextEncoder().encode(output).length;
-  if (options.hydrate) {
+  if (object.hydrate) {
     console.log(`JS size: ${fmtSize(outputSize)}`);
   } else {
     const jsSlice = output.slice(
@@ -43,40 +43,33 @@ function fmtSize(n: number): string {
   return `${(n / 1000).toFixed(3)} kB`.padStart(12, ` `);
 }
 
-async function buildHtml(buildObject: BuildObject): Promise<string> {
+async function buildHtml(config: TConfig, jsCode: string): Promise<string> {
   return [
     `<!doctype html>`,
     `<html lang="en">`,
     `<head>`,
     `<meta charset="UTF-8">`,
     `<meta name="viewport"content="width=device-width,initial-scale=1.0">`,
-    `<meta name="author"content="${buildObject.author}">`,
-    `<meta name="description"content="${buildObject.description}">`,
+    `<meta name="author"content="${config.author}">`,
+    `<meta name="description"content="${config.description}">`,
 
-    `<title>${buildObject.gameName}</title>`,
+    `<title>${config.gameName}</title>`,
     `</head>`,
 
     `<body style="background-color:black;margin:0;overflow:hidden">`,
     `<canvas id="canvas"></canvas>`,
-    `<script>${await buildJs(buildObject)}</script>`,
+    `<script>${jsCode}</script>`,
     `</body>`,
     `</html>`,
   ].join(``);
 }
 
-export type BuildOptions = {
-  author: string;
-  description: string;
-  gameName: string;
+export type BuildObject = {
   performanceInfo: boolean;
   startingSceneName: string;
 
   production: boolean;
   hydrate: string;
-  files: TObj<any>;
-};
-
-export type BuildObject = BuildOptions & {
   files: TObj<any>;
   scenes: TObj<any>;
   images: TObj<any>;

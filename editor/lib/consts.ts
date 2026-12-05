@@ -30,7 +30,7 @@ export const editor = {
 
 // types
 
-type TConfig = {
+export type TConfig = {
   gameName: string;
   version: string;
   author: string;
