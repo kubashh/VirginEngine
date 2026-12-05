@@ -4,7 +4,7 @@ export function InspectorSection({ text, onRemove, childs, children }: Inspector
   return (
     <div className="mt-4 border-b-2 border-zinc-950 pb-2">
       <div className="flex">
-        <h2 className="mb-2 border-l-4 border-zinc-800 pl-2 text-2xl font-bold">{text}</h2>
+        <h2 className="mb-2 border-l-4 border-zinc-800 pl-2 text-xl font-semibold">{text}</h2>
         {onRemove ? (
           <button className="mr-4 ml-auto hover:text-zinc-400" onClick={onRemove}>
             Remove

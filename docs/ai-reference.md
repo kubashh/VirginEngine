@@ -127,13 +127,13 @@ class PlayerController {
 | VirginEngine.updateDelta                           | Seconds per simulation update                           |
 | VirginEngine.timeScale                             | Scheduling scale; see caveat above                      |
 | VirginEngine.fullScreen                            | boolean; whether the game is currently in fullscreen    |
-| VirginEngine.setFullScreen()                       | void; sets the game to fullscreen                       |
+| VirginEngine.setFullScreen(fullScreen)             | enter or exit fullScreen depending on booleann argument |
 | VirginEngine.loadScene(name)                       | Promise\<void>; closes old scene, loads exact scene key |
 | VirginEngine.quit()                                | Stops simulation/rendering and closes scene             |
 | Camera.xOffset, Camera.yOffset                     | Half canvas width/height; updated on resize             |
 | Input.isKeyPressed(key)                            | Currently held                                          |
 | Input.isKeyDown(key), Input.isKeyUp(key)           | Press/release since last update                         |
-| Input.isMouseClicked(button)                       | Currently held (despite its name)                       |
+| Input.mouseButtonsPressed(button)                  | Currently held (despite its name)                       |
 | Input.isMouseDown(button), Input.isMouseUp(button) | Press/release edge                                      |
 | wait(ms)                                           | Real-time delay, Promise\<void>                         |
 | random(min,max)                                    | Random float [min,max), if max is nonzero               |
@@ -146,9 +146,9 @@ Keys are KeyboardEvent.key strings (ArrowLeft, Enter, a, A, a space for Space); 
 
 ## Nodes and components
 
-Node exposes name, id, parent, position, rotation, scale, optional rect/text/sprite/physics/audio/animation/collider, getChilds(), clone(parent?), destroy(). Access child via this.node.ChildName; sibling via this.node.parent.SiblingName. getChilds() returns direct children. IDs are assigned by runtime. Whole-vector position assignment shifts immediate children; individual fields do not propagate. rotation is degrees normalized to 0–359 and propagated to child rotations, but Sprite ignores it. Whole scale assignment reloads sprite and modifies immediate child scale fields. These are not full recursive local transforms.
+Node exposes name, id, parent, position, rotation, scale, optional rect/text/sprite/physics/audio/animation/collider, getChildren(), clone(parent?), destroy(). Access child via this.node.ChildName; sibling via this.node.parent.SiblingName. getChildren() returns direct children. IDs are assigned by runtime. Whole-vector position assignment shifts immediate children; individual fields do not propagate. rotation is degrees normalized to 0–359 and propagated to child rotations, but Sprite ignores it. Whole scale assignment reloads sprite and modifies immediate child scale fields. These are not full recursive local transforms.
 
-clone() actually returns the new Node (declaration says void); clones reuse names and overwrite the parent's named reference. Keep direct references. Destroying a clone can remove that shared reference. Complex cloning is unreliable because runtime objects are deep-copied; prefer preallocated distinct nodes or simple templates. destroy() recursively destroys children; do not use destroyed refs. No public factory for arbitrary components or visibility flag: offscreen pooling works.
+clone() returns the new Node; clones reuse names and overwrite the parent's named reference. Keep direct references. Destroying a clone can remove that shared reference. Complex cloning is unreliable because runtime objects are deep-copied; prefer preallocated distinct nodes or simple templates. destroy() recursively destroys children; do not use destroyed refs. No public factory for arbitrary components or visibility flag: offscreen pooling works.
 
 ### Sprite
 
@@ -184,7 +184,7 @@ Validation order:
 4. Import into real editor, click Test, interact with controls, inspect browser console, test resize and scene transitions. Test exported HTML as well. If no editor is available, label mock/browser harness tests accurately.
 5. For games, exercise win/loss, restart, pause, input edges, resource limits, audio unlock, multiple difficulty levels and realistic balance. Use object pools for large numbers of dynamic nodes and avoid per-frame image decoding.
 
-## Implementation sources (relative to this file)
+## Implementation sources (relative to this file) - UPDATE THIS
 
 - [Public declarations](../../../core/api.d.ts)
 - [Project defaults](assets.ts), [types](../consts.ts), [import/save](../../ui/LoadData.tsx)

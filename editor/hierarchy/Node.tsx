@@ -106,6 +106,8 @@ function getChilds(obj: TFile): TObj<TFile> {
 function defaultNode() {
   return {
     type: `node`,
+    active: true,
+    visible: true,
     transform: {
       position: { x: 0, y: 0 },
       rotation: 0,

@@ -41,7 +41,17 @@ async function minifyJs(js: string): Promise<string> {
       },
       mangle: {
         keep_classnames: true,
-        reserved: [`Node`, `Input`, `VirginEngine`, `Camera`, `wait`, `random`, `randomInt`, `lerp`],
+        reserved: [
+          `Node`,
+          `Enbeded`,
+          `Input`,
+          `VirginEngine`,
+          `Camera`,
+          `wait`,
+          `random`,
+          `randomInt`,
+          `lerp`,
+        ],
       },
     })
   ).code;

@@ -19,7 +19,7 @@ export class VirginEngine {
   // TODO static renderDelta: number;
   static timeScale: number;
   static fullScreen: boolean;
-  static setFullScreen(): void;
+  static setFullScreen(fullScreen: boolean): void;
   static loadScene(name: string): Promise<void>;
   static quit(): void;
 }
@@ -31,9 +31,13 @@ export class Input {
   static isKeyDown(key: string): boolean;
   static isKeyUp(key: string): boolean;
 
-  static isMouseClicked(button: number): boolean;
+  static mouseButtonsPressed(button: number): boolean;
   static isMouseDown(button: number): boolean;
   static isMouseUp(button: number): boolean;
+}
+
+export class Enbeded {
+  static ctx: CanvasRenderingContext2D;
 }
 
 // API components
@@ -42,6 +46,8 @@ export class Node {
   name: string;
   id: number;
   parent: Node;
+  active: boolean;
+  visible: boolean;
 
   position: Vector2;
   rotation: number;
@@ -54,17 +60,23 @@ export class Node {
   animation?: Animation;
   audio?: AudioVE;
 
-  script?: {
-    node: Node;
-    start?: () => {};
-    update?: () => {};
-    render?: () => {};
-  };
-  scriptChild?: any; // temp object
+  script?: TScriptChild;
+  scriptChild?: TScriptChild; // temp object
 
-  getChilds: () => Node[];
-  clone: () => void;
+  getChildren: () => Node[];
+  clone: () => Node;
   destroy: () => void;
 
   [key: string]: any; // Node
 }
+
+type TScriptChild = {
+  node: TNode;
+  start?: () => {};
+  update?: () => {};
+  render?: () => {};
+
+  onActivate?: () => {};
+  onDeactivate?: () => {};
+  onDestroy?: () => {};
+};

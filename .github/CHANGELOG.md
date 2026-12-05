@@ -107,6 +107,12 @@
 - **add** `Input.mousePosition` API
 - **codespace** move docs to `/docs/` directory
 - **codespace** add `docs/README.md` - instruction for creating docs and dealing with engine
+- **breaking** remame API `Input.isMouseClicked` to `Input.isMousePressed`
+- **breaking** remame API `Node.getChilds` to `Input.getChildren`
+- **update** documentation Node.clone() return Node, VirginEngine.setFullScreen argument declaration
+- **add** `Node.setActive` `Node.active` `Node.visible` if visible render node and editor `Node.active` `Node.visible`
+- **add** `Script.onActivate` `Script.onDeactivate` `Script.onDestroy` if visible render node
+- **add** `Enbeded.ctx` API
 
 ## 0.26.0 (22 Nov 2022) (https://github.com/kubashh/VirginEngine/commit/df3a7065c303929959f42d3d5afe271b3a8574a3, compiled 813.444 kB, 812.891 kB (0.439 kB (html) 16.269 kB (css) 760.667 kB (js) 35.516 kB (media)))
 

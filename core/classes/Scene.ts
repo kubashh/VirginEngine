@@ -18,7 +18,7 @@ export class Scene {
     this.root = createRootNode(Object.assign(deepCopy(props), { parent: {} as Node }) as any, name);
     VirginEngine.timeScale = 1;
 
-    for (const node of nodes) node.scriptChild?.start?.();
+    for (const node of nodes) node.scriptInstance?.start?.();
   }
 
   close() {
@@ -30,7 +30,7 @@ export class Scene {
     Input.keysPressed.clear();
     Input.keysDown.clear();
     Input.keysUp.clear();
-    Input.mouseButtonsClicked.clear();
+    Input.mouseButtonsPressed.clear();
     Input.mouseButtonsDown.clear();
     Input.mouseButtonsUp.clear();
 

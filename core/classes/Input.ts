@@ -6,7 +6,7 @@ export class Input {
   static keysUp: Set<string> = new Set(); // newly pressed this frame
 
   // in moused 0 - left, 1 - middle, 2 - right
-  static mouseButtonsClicked: Set<number> = new Set();
+  static mouseButtonsPressed: Set<number> = new Set();
   static mouseButtonsDown: Set<number> = new Set();
   static mouseButtonsUp: Set<number> = new Set();
 
@@ -24,8 +24,8 @@ export class Input {
     return this.keysUp.has(key);
   }
 
-  static isMouseClicked(button: number): boolean {
-    return this.mouseButtonsClicked.has(button);
+  static isMousePressed(button: number): boolean {
+    return this.mouseButtonsPressed.has(button);
   }
 
   static isMouseDown(button: number): boolean {
@@ -41,11 +41,11 @@ export class Input {
 // all mouseButtonsPressed and keysPressed will be cleared after every update
 
 window.addEventListener(`mousedown`, (event: MouseEvent) => {
-  Input.mouseButtonsClicked.add(event.button);
+  Input.mouseButtonsPressed.add(event.button);
   Input.mouseButtonsDown.add(event.button);
 });
 window.addEventListener(`mouseup`, (event: MouseEvent) => {
-  Input.mouseButtonsClicked.delete(event.button);
+  Input.mouseButtonsPressed.delete(event.button);
   Input.mouseButtonsUp.add(event.button);
 });
 

@@ -97,11 +97,11 @@ export class VirginEngine {
   }
 
   private static updatePhysics() {
-    for (const node of nodes) node.physics?.update();
+    for (const node of nodes) if (node.active) node.physics?.update();
   }
 
   private static updateNodes() {
-    for (const node of nodes) node.scriptChild?.update?.();
+    for (const node of nodes) if (node.active) node.scriptInstance?.update?.();
   }
 
   private static render() {
@@ -132,15 +132,15 @@ export class VirginEngine {
   }
 
   private static renderSprite() {
-    for (const node of nodes) node.sprite?.render();
+    for (const node of nodes) if (node.active && node.visible) node.sprite?.render();
   }
 
   private static renderText() {
-    for (const node of nodes) node.text?.render();
+    for (const node of nodes) if (node.active && node.visible) node.text?.render();
   }
 
   private static renderNodes() {
-    for (const node of nodes) node.scriptChild?.render?.();
+    for (const node of nodes) if (node.active && node.visible) node.scriptInstance?.render?.();
   }
 
   // API time

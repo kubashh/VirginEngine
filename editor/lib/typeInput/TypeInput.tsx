@@ -26,6 +26,7 @@ export function TypeInput({ object, access, type: defType }: TypeInputProps) {
         object: () => null,
         function: () => null,
         enum: () => <EnumInput sig={sig} />,
+        else: () => <div>Unsoported Element</div>,
       })}
     </div>
   );

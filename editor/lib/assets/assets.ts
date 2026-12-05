@@ -39,6 +39,8 @@ export function emptyProject(): TProject {
           // camera: { scale: 1, aspectRatio: 1, x: 0, y: 0 },
           Parent: {
             type: `node`,
+            active: true,
+            visible: true,
             transform: {
               position: { x: 0, y: 0 },
               rotation: 0,
@@ -54,6 +56,8 @@ export function emptyProject(): TProject {
           },
           Child: {
             type: `node`,
+            active: true,
+            visible: true,
             transform: {
               position: { x: 0, y: 0 },
               rotation: 0,
@@ -75,6 +79,8 @@ export function emptyProject(): TProject {
           },
           AudioController: {
             type: `node`,
+            active: true,
+            visible: true,
             transform: {
               position: { x: 0, y: 0 },
               rotation: 0,

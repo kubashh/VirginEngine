@@ -1,6 +1,7 @@
 import { type TFile } from "../../lib/consts";
 import { capitalize, deepCopy } from "../../lib/util";
 import { useRefresh } from "../../lib/hooks";
+import { TypeInput } from "../../lib/typeInput/TypeInput";
 import { Enum } from "../../lib/typeInput/EnumInput";
 import { Script } from "./Script";
 import { Transform } from "./Transform";
@@ -34,7 +35,9 @@ function Components(props: ComponentsProps) {
 
   return (
     <div key={JSON.stringify(props)}>
-      <h2 className="ml-3 text-xl font-bold">{props.name}</h2>
+      <h2 className="mb-3 ml-3 text-xl font-bold">{props.name}</h2>
+      <TypeInput object={props.object} access="active" type="boolean" />
+      <TypeInput object={props.object} access="visible" type="boolean" />
       <Transform transform={props.object.transform} />
       {Object.keys(components)
         .toSorted((a, b) => Number(!!props.object[b]) - Number(!!props.object[a]))
@@ -78,7 +81,7 @@ function Component({ name, refresh, required, ...props }: ComponentProps) {
       <InspectorSection
         key={name}
         text={capitalize(name)}
-        childs={toChilds(props.object, name, components[name].initValue)}
+        childs={toChildren(props.object, name, components[name].initValue)}
         {...{ ...props, onRemove: !required ? remove : undefined }}
       />
     )
@@ -104,7 +107,7 @@ function completeObjectEmptyFileds(object: TObj<any>, name: string) {
   }
 }
 
-function toChilds(object: TFile, name: string, obj: TObj<any>) {
+function toChildren(object: TFile, name: string, obj: TObj<any>) {
   return Object.keys(obj).reduce(
     (prev, e) => [
       ...prev,

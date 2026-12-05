@@ -6,9 +6,11 @@ This document is for Humans contributors and for AI documentation makers
 ## Basic knowledge
 
 - read `/README.md` (in root directory)
+- read `/.github/CHANGELOG.md` (might be usefull)
 - documentation need inform about core API (`/core/`) where in `/core/api.d.ts` are API headers
 - AI Reference need handle core API and direct interaction with `.virginengine` file
 - `.virginengine` file is just json but with specail functionality that editon and build know how to deal
+- before pushing updated documentation format it with prettier with settings from `/package.json`
 
 ## Normal Docs (for Human and AI)
 

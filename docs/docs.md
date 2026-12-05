@@ -46,7 +46,7 @@ type VirginEngineAPI = {
   updateTime: number;
   timeScale: number;
   fullScreen: boolean;
-  setFullScreen(): void;
+  setFullScreen(fullScreen: boolean): void;
   loadScene(name: string): Promise<void>;
   quit(): void;
 };
@@ -74,7 +74,7 @@ class Input {
   static isKeyUp(key: string): boolean;
 
   // Mouse button numbers: 0 = left, 1 = middle, 2 = right
-  static isMouseClicked(button: number): boolean;
+  static mouseButtonsPressed(button: number): boolean;
   static isMouseDown(button: number): boolean;
   static isMouseUp(button: number): boolean;
 }
@@ -98,7 +98,7 @@ class KeyboardMovement {
       // Space was pressed this frame.
     }
 
-    if (Input.isMouseClicked(0)) {
+    if (Input.mouseButtonsPressed(0)) {
       // The left mouse button was clicked.
     }
   }
@@ -113,6 +113,8 @@ For custom drawing in a normal HTML build, obtain the context with `document.get
 type Node = {
   readonly id: number;
   readonly name: string;
+  readonly active: boolean;
+  readonly visible: boolean;
   parent: Node;
   position: Vector2;
   rotation: number;
@@ -124,7 +126,9 @@ type Node = {
   animation?: Animation;
   audio?: AudioVE;
   collider?: Collider;
-  getChilds(): Node[];
+  setActive(active: boolean): void;
+  setVisible(vifible: boolean): void;
+  getChildren(): Node[];
   clone(parent?: Node): Node;
   destroy(): void;
 };
@@ -135,7 +139,7 @@ Access children by their exact names, such as `this.node.Player`, or use `this.n
 - `position` is in pixels. Assigning the whole vector moves child positions too; changing individual `x` or `y` values does not propagate to children.
 - `rotation` is stored in degrees and normalized to 0–359 (fractional values are also possible). It propagates to child rotations, but sprite rotation is not rendered yet.
 - `scale` uses multipliers (`1` = original size). Assigning the entire vector updates child scales and reloads the sprite. Changing one field directly does not trigger a reload.
-- `getChilds()` returns the immediate children, not all descendants.
+- `getChildren()` returns the immediate children, not all descendants.
 - `clone()` returns the new node and calls its script's `start()`. The optional parent defaults to the original parent. Clones currently reuse the original name and can overwrite the parent's named child reference; retain the returned reference and avoid relying on name lookup for clones.
 - `destroy()` removes a node and its descendants. Do not use the removed node afterwards.
 

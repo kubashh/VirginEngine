@@ -4,8 +4,8 @@ Simple JS game engine for fast 2D web games
 
 ## Documentation
 
-[Docs for Human and AI](https://github.com/kubashh/VirginEngine/blob/main/editor/lib/assets/docs.md)
-[Docs for AI](https://github.com/kubashh/VirginEngine/blob/main/editor/lib/assets/ai-reference.md)
+[Docs for Human and AI](https://github.com/kubashh/VirginEngine/blob/main/docs/docs.md)
+[Docs for AI](https://github.com/kubashh/VirginEngine/blob/main/docs/ai-reference.md)
 
 ## AI Usage
 
