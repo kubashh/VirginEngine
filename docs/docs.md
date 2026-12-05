@@ -1,4 +1,4 @@
-<!-- before writing documentation see `/core/api.d.ts` to see real public API functions and classes methods -->
+<!-- before writing documentation see `/docs/README.md` to see real public API functions and classes methods -->
 
 # VirginEngine Docs
 

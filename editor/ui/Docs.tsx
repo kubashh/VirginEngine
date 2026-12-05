@@ -1,4 +1,4 @@
-import docs from "../lib/assets/docs.md";
+import docs from "../../docs/docs.md";
 import { Window } from "../lib/components/Window";
 
 export function Docs() {

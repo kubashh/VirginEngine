@@ -4,7 +4,26 @@ Simple JS game engine for fast 2D web games
 
 ## Documentation
 
-[/editor/lib/assets/docs.md](https://github.com/kubashh/VirginEngine/blob/main/editor/lib/assets/docs.md)
+[Docs for Human and AI](https://github.com/kubashh/VirginEngine/blob/main/editor/lib/assets/docs.md)
+[Docs for AI](https://github.com/kubashh/VirginEngine/blob/main/editor/lib/assets/ai-reference.md)
+
+## AI Usage
+
+### In Project
+
+- Documentation
+- AI reference
+- TODO
+- Tests
+
+### In Game Development
+
+For VirginEngine games you can use AI, but you must link them documentation and ai reference
+
+```md
+[Documentation](https://github.com/kubashh/VirginEngine/blob/main/docs/docs.md)
+[AI Reference](https://github.com/kubashh/VirginEngine/blob/main/docs/ai-reference.md)
+```
 
 ## Scripting Stardants
 
