@@ -42,7 +42,7 @@
 - **improve** Node: make children array
 - **improve** in Node use number (id) as identifier, not string name, complitly strip string names.
   so compile sth.parent.name to id or reference or sth[parent_id][name_id]
-- **optimalization** make scenes, sprites and audio independent values instead 3 collections. like `const sprite_1 = "src"`
+- **optimalization** make scenes and sprites independent values instead 2 collections. like `const sprite_1 = "src"`
 - **improve** Input.altKey, Input.ctrlKey
 - **optimize** make compiler that will translate static classes to objects
 
@@ -81,6 +81,8 @@
 - **add** API's `Timer` `Timer.create` `timer.destroy`
 - **add** `Prefab` from file and `file(path)` comptime utility
 - **optimize** crazy optimizations in files prefab (folders => single variables) (implementin this was so mental chalange)
+- **fixed** potential build error when project don't uses images or audio
+- **optimize** declare audio assets as independent variables in project builds
 
 ## 0.27.0 (5 Dec 2026) (https://github.com/kubashh/VirginEngine/commit/fb7a51d10e7e6042c0dadf14b490996987a07d4b, compiled 831.587 kB, 831.152 kB (0.439 kB (html) 18.754 kB (css) 776.443 kB (js) 35.516 kB (media)))
 

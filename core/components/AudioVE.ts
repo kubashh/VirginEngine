@@ -1,4 +1,4 @@
-import { audio, performanceInfo } from "../values/consts";
+import { performanceInfo } from "../values/consts";
 
 const isFirefox = navigator.userAgent.includes(`Firefox`);
 
@@ -20,8 +20,8 @@ export class AudioVE {
   private audio: HTMLAudioElement;
 
   constructor(props: AudioProps) {
-    this.audio = new Audio(getValidAudioSrc(audio[props.path]));
-    if (props.loop) this.audio.loop = props.loop;
+    this.audio = new Audio(getValidAudioSrc(props.src));
+    this.audio.loop = props.loop;
   }
 
   play(currentTime: number) {
@@ -109,4 +109,4 @@ function writeString(view: DataView, offset: number, text: string) {
   }
 }
 
-export type AudioProps = { path: string; loop?: boolean };
+export type AudioProps = { src: string; loop: boolean };

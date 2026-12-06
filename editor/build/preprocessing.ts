@@ -63,7 +63,7 @@ function optimizeNode(node: TObj<any>) {
   if (node.audio?.path) {
     const inp = mediaPaths.find((inp) => inp.prevPath === node.audio.path);
     if (!inp) throw new Error(`BuildError: can't find path when optiming nodes audio!`);
-    node.audio.path = inp.newPath;
+    node.audio.path = `___` + inp.newPath;
     inp.isUsed = true;
   }
   // for script replace `file("some.path")` to `_new.path`
@@ -72,7 +72,7 @@ function optimizeNode(node: TObj<any>) {
     for (const inp of inps) {
       node.script = node.script
         .replaceAll(`file(\`${inp.prevPath}\`)`, `___` + inp.newPath)
-        .replaceAll(`file("${inp.prevPath}")`, `___` + JSON.stringify(inp.newPath))
+        .replaceAll(`file("${inp.prevPath}")`, `___` + inp.newPath)
         .replaceAll(`file('${inp.prevPath}')`, `___` + inp.newPath);
       inp.isUsed = true;
     }

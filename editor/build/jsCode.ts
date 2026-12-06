@@ -53,16 +53,15 @@ export async function buildJs(options: BuildObject): Promise<string> {
 }
 
 async function buildValidCore(options: BuildObject): Promise<string> {
-  const images = await imagesOrAudioToString(options.images);
-  const audio = await imagesOrAudioToString(options.audio);
-  const scenesArr = await Array.fromAsync(scenesToString(options.scenes, ``, ``));
+  const images = await imagesToString(options.images);
+  audioToDeclarations(options.audio);
+  const scenesArr = scenesToString(options.scenes, ``, ``);
   const scenes = scenesArr.join(``);
 
   const validCore =
     declarations.join(``) +
     core
       .replace(`REPLACE_IMAGES`, images)
-      .replace(`REPLACE_AUDIO`, audio)
       .replace(`REPLACE_SCENES`, scenes)
       .replace(`REPLACE_STARTING_SCENE_NAME`, options.startingSceneName)
       .replace(`REPLACE_CANVAS_ID`, options.hydrate || `canvas`)
@@ -73,29 +72,25 @@ async function buildValidCore(options: BuildObject): Promise<string> {
   return validCore;
 }
 
-async function imagesOrAudioToString(files: TObj<TFileImg | TFileAudio>): Promise<string> {
-  const arr: (string | Promise<string>)[] = [`{`];
-  for (const key in files) {
-    arr.push(
-      `${key}:"`,
-      files[key].type === `img` ? optymalizeImageSrc(files[key].src, files[key].quality) : files[key].src,
-      `",`,
-    );
-  }
+async function imagesToString(files: TObj<TFileImg>): Promise<string> {
+  const entries = await Promise.all(
+    Object.entries(files).map(async ([key, file]) => {
+      return [key, await optymalizeImageSrc(file.src, file.quality)] as const;
+    }),
+  );
 
-  arr[arr.length - 1] = `"}`; // replace `",` with `"}`
-  const syncArr = await Array.fromAsync(arr);
-
-  return syncArr.join(``);
+  return JSON.stringify(Object.fromEntries(entries));
 }
 
-function scenesToString(
-  data: TObj<any> | string,
-  name: string,
-  type: string,
-): (string | Promise<string>)[] {
-  if (typeof data === `string`) {
-    if (name === `script`) {
+function audioToDeclarations(audio: TObj<TFileAudio>) {
+  for (const key in audio) {
+    declarations.push(`const ___${key} = ${JSON.stringify(audio[key].src)};`);
+  }
+}
+
+function scenesToString(data: TObj<any> | string, name: string, type: string): string[] {
+  if (typeof data !== `object`) {
+    if (typeof data === `string` && name === `script`) {
       if (data.startsWith(`class`)) {
         const match = data.match(/\bclass\s+([A-Za-z_$][\w$]*)\b/);
         const className = match?.[1];
@@ -106,8 +101,6 @@ function scenesToString(
         throw new Error(`Script must starts with 'class' key word!`);
       }
     }
-  }
-  if (typeof data !== `object`) {
     return [type === `node` && isCustomProp(name!) ? data : JSON.stringify(data)];
   }
 
@@ -115,7 +108,13 @@ function scenesToString(
     throw new Error(`Unexpected array in Scenes!`);
   }
 
-  if (data.type === `enum`) {
+  // compile { type: `audio`, path: string, loop: boolean } into { src: string, loop: boolean }
+  if (name === `audio`) {
+    return [`{src:${data.path},loop:${data.loop || false}}`]; // later remove false
+    // TODO compile { type: `img`, path: string } into { src: string }
+  } else if (name === `sprite`) {
+    return [`{path:${data.path}}`];
+  } else if (data.type === `enum`) {
     return [JSON.stringify(data.selected)];
   }
 
@@ -123,12 +122,9 @@ function scenesToString(
     `{`,
     ...Object.keys(data)
       .filter((key) => key !== `type`)
-      .reduce(
-        (prev, key) => {
-          return [...prev, `${key}:`, ...scenesToString(data[key], key, data.type), `,`];
-        },
-        [] as (string | Promise<string>)[],
-      )
+      .reduce((prev, key) => {
+        return [...prev, `${key}:`, ...scenesToString(data[key], key, data.type), `,`];
+      }, [] as string[])
       .slice(0, -1),
     `}`,
   ];

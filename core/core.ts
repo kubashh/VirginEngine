@@ -15,4 +15,4 @@ window.addEventListener(`close`, VirginEngine.quit);
 run();
 
 // this prevent removing API by Bun build
-export { Camera, lerp, random, randomInt, wait, Enbeded, Input, Timer, VirginEngine };
+export { lerp, random, randomInt, wait, Camera, Enbeded, Input, Timer, VirginEngine };

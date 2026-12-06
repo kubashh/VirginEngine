@@ -15,7 +15,7 @@ export function deepCopy<T>(data: T): T {
     const newObj: any = {};
 
     for (const key in data) {
-      if ([`parent`, `toUpdate`, `toRender`, `node`].includes(key)) continue;
+      if ([`parent`, `node`].includes(key)) continue;
       newObj[key] = deepCopy(data[key]);
     }
 
