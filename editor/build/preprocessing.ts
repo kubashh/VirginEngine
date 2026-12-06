@@ -30,17 +30,18 @@ function optimizeAssets() {
     optimizeNode(node);
   }
 
+  moveNodeScripts();
   moveUsedAssets(files, `files`);
 }
 
 function setAssetsPaths(file: TObj<any>, path: string) {
-  if (file.type === `img` || file.type === `audio` || file.type === `node`) {
+  if ([`img`, `audio`, `node`].includes(file.type)) {
     mediaPaths.push({
       prevPath: path,
       newI: assetsPathsI,
-      newPath: `${assetsPathsI}`,
+      newName: `___${assetsPathsI}`,
       file: file,
-      isUsed: false, //file.type === `node`, // temp set node to used
+      isUsed: false,
     });
     assetsPathsI++;
   } else {
@@ -57,13 +58,13 @@ function optimizeNode(node: TObj<any>) {
   if (node.sprite?.path) {
     const inp = mediaPaths.find((inp) => inp.prevPath === node.sprite.path);
     if (!inp) throw new Error(`BuildError: can't find path when optiming nodes sprite!`);
-    node.sprite.path = inp.newPath;
+    node.sprite.path = String(inp.newI);
     inp.isUsed = true;
   }
   if (node.audio?.path) {
     const inp = mediaPaths.find((inp) => inp.prevPath === node.audio.path);
     if (!inp) throw new Error(`BuildError: can't find path when optiming nodes audio!`);
-    node.audio.path = `___` + inp.newPath;
+    node.audio.path = inp.newName;
     inp.isUsed = true;
   }
   // for script replace `file("some.path")` to `_new.path`
@@ -71,10 +72,26 @@ function optimizeNode(node: TObj<any>) {
     const inps = mediaPaths.filter((inp) => inp.file.type === `node`);
     for (const inp of inps) {
       node.script = node.script
-        .replaceAll(`file(\`${inp.prevPath}\`)`, `___` + inp.newPath)
-        .replaceAll(`file("${inp.prevPath}")`, `___` + inp.newPath)
-        .replaceAll(`file('${inp.prevPath}')`, `___` + inp.newPath);
+        .replaceAll(`file(\`${inp.prevPath}\`)`, inp.newName)
+        .replaceAll(`file("${inp.prevPath}")`, inp.newName)
+        .replaceAll(`file('${inp.prevPath}')`, inp.newName);
       inp.isUsed = true;
+    }
+  }
+}
+
+function moveNodeScripts() {
+  for (const node of getAllNodes(files)) {
+    const script = node.script;
+    if (!script) continue;
+    if (script.startsWith(`class`)) {
+      const match = script.match(/\bclass\s+([A-Za-z_$][\w$]*)\b/);
+      const className = match?.[1];
+      if (!className) throw new Error(`this class doesn't have name!\n${script}`);
+      build.declarations.push(script);
+      node.script = className;
+    } else {
+      throw new Error(`Script must starts with 'class' key word!`);
     }
   }
 }
@@ -90,7 +107,12 @@ function moveUsedAssets(file: TObj<any>, path: string) {
       } else if (file.type === `audio`) {
         build.audio[mp.newI] = mp.file;
       } else {
-        build.declarations.push(`const ___${mp.newPath} = ${JSON.stringify(mp.file)};`);
+        // don't stringify script reference
+        const serializedFile = JSON.stringify(mp.file, (key, value) =>
+          key === `script` ? `REPLACE_SCRIPT` : value,
+        ).replace(/[\"\']REPLACE_SCRIPT[\"\']/, mp.file.script);
+
+        build.declarations.push(`const ${mp.newName} = ${serializedFile};`);
       }
     }
 
@@ -147,4 +169,4 @@ function getAllNodes(file: TObj<any>): TObj<any>[] {
   return nodes;
 }
 
-type AssetPathOut = { prevPath: string; newI: number; newPath: string; file: any; isUsed: boolean };
+type AssetPathOut = { prevPath: string; newI: number; newName: string; file: any; isUsed: boolean };

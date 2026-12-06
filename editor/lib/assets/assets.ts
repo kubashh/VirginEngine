@@ -31,7 +31,10 @@ export function emptyProject(): TProject {
       Scenes: {
         type: `folder`,
 
-        MenuScene: { type: `scene`, name: `MenuScene` },
+        MenuScene: {
+          type: `scene`,
+          name: `MenuScene`,
+        },
 
         MainScene: {
           name: `MainScene`,
@@ -50,34 +53,10 @@ export function emptyProject(): TProject {
             script: `class ParentController {
   start() {
     for(let i = 0; i < 20; i++)
-      this.node.parent.Child.clone();
+      Node.create(file(\`files.Prefabs.BoxPrefab\`));
   }
 }
-`,
-          },
-          Child: {
-            type: `node`,
-            active: true,
-            visible: true,
-            zIndex: 0,
-            transform: {
-              position: { x: 0, y: 0 },
-              rotation: 0,
-              scale: { x: 20, y: 20 },
-            },
-            sprite: { color: ``, path: `files.Assets.Images.BoxImage` },
-            script: `class ChildScript {
-  start() {
-    this.node.position = { x: random(-Camera.xOffset, Camera.xOffset), y: random(-Camera.yOffset, Camera.yOffset) };
-  }
-
-  update() {
-    const x = this.node.position.x - random(0, 2);
-    const y = this.node.position.y - random(0, 0.3);
-    this.node.position = { x: x < -Camera.xOffset ? Camera.xOffset : x, y: y < -Camera.yOffset ? Camera.yOffset : y };
-  }
-}
-`,
+  `,
           },
           AudioController: {
             type: `node`,
@@ -114,6 +93,33 @@ export function emptyProject(): TProject {
             src: inpactSound,
             quality: 1,
           },
+        },
+      },
+      Prefabs: {
+        type: `folder`,
+        BoxPrefab: {
+          type: `node`,
+          active: true,
+          visible: true,
+          zIndex: 0,
+          transform: {
+            position: { x: 0, y: 0 },
+            rotation: 0,
+            scale: { x: 20, y: 20 },
+          },
+          sprite: { color: ``, path: `files.Assets.Images.BoxImage` },
+          script: `class BoxScript {
+  start() {
+    this.node.position = { x: random(-Camera.xOffset, Camera.xOffset), y: random(-Camera.yOffset, Camera.yOffset) };
+  }
+
+  update() {
+    const x = this.node.position.x - random(0, 2);
+    const y = this.node.position.y - random(0, 0.3);
+    this.node.position = { x: x < -Camera.xOffset ? Camera.xOffset : x, y: y < -Camera.yOffset ? Camera.yOffset : y };
+  }
+}
+`,
         },
       },
     },

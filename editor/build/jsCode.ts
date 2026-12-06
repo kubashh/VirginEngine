@@ -1,5 +1,5 @@
 import { minify, type MinifyOptions } from "terser";
-import { keywords, optymalizeImageSrc } from "./util";
+import { optymalizeImageSrc } from "./util";
 import { core } from "./core";
 import { type BuildObject } from "./buildProject";
 import { preprocessing } from "./preprocessing";
@@ -55,7 +55,7 @@ export async function buildJs(options: BuildObject): Promise<string> {
 async function buildValidCore(options: BuildObject): Promise<string> {
   const images = await imagesToString(options.images);
   audioToDeclarations(options.audio);
-  const scenesArr = scenesToString(options.scenes, ``, ``);
+  const scenesArr = scenesToString(options.scenes, ``);
   const scenes = scenesArr.join(``);
 
   const validCore =
@@ -88,20 +88,10 @@ function audioToDeclarations(audio: TObj<TFileAudio>) {
   }
 }
 
-function scenesToString(data: TObj<any> | string, name: string, type: string): string[] {
+function scenesToString(data: TObj<any> | string, name: string): string[] {
   if (typeof data !== `object`) {
-    if (typeof data === `string` && name === `script`) {
-      if (data.startsWith(`class`)) {
-        const match = data.match(/\bclass\s+([A-Za-z_$][\w$]*)\b/);
-        const className = match?.[1];
-        if (!className) throw new Error(`this class doesn't have name!\n${data}`);
-        declarations.push(data);
-        return [className];
-      } else {
-        throw new Error(`Script must starts with 'class' key word!`);
-      }
-    }
-    return [type === `node` && isCustomProp(name!) ? data : JSON.stringify(data)];
+    // if this is not script stringify it
+    return [name === `script` ? data : JSON.stringify(data)];
   }
 
   if (Array.isArray(data)) {
@@ -123,15 +113,11 @@ function scenesToString(data: TObj<any> | string, name: string, type: string): s
     ...Object.keys(data)
       .filter((key) => key !== `type`)
       .reduce((prev, key) => {
-        return [...prev, `${key}:`, ...scenesToString(data[key], key, data.type), `,`];
+        return [...prev, `${key}:`, ...scenesToString(data[key], key), `,`];
       }, [] as string[])
       .slice(0, -1),
     `}`,
   ];
-}
-
-function isCustomProp(text: string) {
-  return !/^[A-Z]/.test(text) && !keywords.includes(text);
 }
 
 // types

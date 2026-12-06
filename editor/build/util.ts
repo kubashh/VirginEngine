@@ -1,17 +1,4 @@
-export const keywords = [
-  `type`,
-  `transform`,
-  `position`,
-  `rotation`,
-  `scale`,
-  `text`,
-  `rect`,
-  `sprite`,
-  `physics`,
-  `audio`,
-];
-
-export function optymalizeImageSrc(src: string, quality: number) {
+export function optymalizeImageSrc(src: string, quality: number): Promise<string> {
   const { resolve, promise } = Promise.withResolvers<string>();
 
   // runtime do not supports Image class

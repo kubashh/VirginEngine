@@ -6,6 +6,7 @@ import { FileElement } from "../lib/components/FileElement";
 import { refreshHierarchy, setHierarchy } from "../hierarchy/Hierarchy";
 import { refreshFiles } from "./Files";
 import { InspectorDisplay } from "./InspectorDisplay";
+import { setComponents } from "../hierarchy/components/componentsLib";
 import { setInspector } from "../inspector/Inspector";
 import { getDragData, setDragData } from "../ui/DragData";
 import { setNameInput } from "../ui/NameInput";
@@ -64,7 +65,10 @@ export function File({ parent, file, name, deep, path = `files` }: FileProps) {
     deep,
     name,
     arrowSignal,
-    onClick: () => setInspector(<InspectorDisplay path={path} file={file} name={name} />),
+    onClick: () =>
+      file.type !== `node`
+        ? setInspector(<InspectorDisplay path={path} file={file} name={name} />)
+        : setComponents({ parent, object: file, name }),
     onMouseDown: () => {
       if (!isMain) setDragData({ from: `files`, parent, file, name });
     },
