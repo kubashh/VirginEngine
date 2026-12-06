@@ -1,4 +1,4 @@
-import type { Sprite } from "./Sprite";
+import { type Sprite } from "./Sprite";
 
 export class Animation {
   currentFrame: number = 0;

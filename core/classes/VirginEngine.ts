@@ -10,7 +10,6 @@ export class VirginEngine {
 
   static scene: Scene;
 
-  static updateDelta: number = 1 / 60;
   private static vtimeScale: number = 1;
   private static msdiv: number = 1;
   private static lastTime: number = 0;
@@ -45,7 +44,8 @@ export class VirginEngine {
           Log.frames = Log.framesTemp >> 1;
           Log.updatesTemp = 0;
           Log.framesTemp = 0;
-          Timer.reset();
+          Timer.updateTimer.reset();
+          Timer.renderTimer.reset();
         }
       }
 
@@ -142,6 +142,9 @@ export class VirginEngine {
   private static renderNodes() {
     for (const node of nodes) if (node.active && node.visible) node.scriptInstance?.render?.();
   }
+
+  // API
+  public static updateDelta: number = 1 / 60;
 
   // API time
   // static readonly renderDelta: number = 1 / 60; TODO make actual value here

@@ -1,14 +1,16 @@
 import { Camera, ctx, images, type Vector2 } from "../values/consts";
 import { type Node } from "./Node";
 
+const divPI: number = Math.PI / 180;
+
 export class Sprite {
   private node: Node;
   private staticDrawProps = { x: 0, y: 0 };
-  img: HTMLImageElement;
+  private img: HTMLImageElement;
 
   path: string;
-  w: number = 0;
-  h: number = 0;
+  private w: number = 0;
+  private h: number = 0;
 
   constructor({ path }: SpriteProps, node: Node) {
     this.node = node;
@@ -31,8 +33,8 @@ export class Sprite {
       y: Camera.yOffset - this.img.height * 0.5,
     };
 
-    this.w = this.img.width * this.node.scale.x;
-    this.h = this.img.height * this.node.scale.x;
+    this.w = this.img.width; // * this.node.scale.x;
+    this.h = this.img.height; // * this.node.scale.x;
   }
 
   render() {
@@ -43,8 +45,19 @@ export class Sprite {
       x - this.w < 2 * Camera.xOffset &&
       0 < y + this.h &&
       y - this.h < 2 * Camera.yOffset
-    )
-      ctx.drawImage(this.img, x, y);
+    ) {
+      // this if/else boost pefromance up to x1.8 for non rotated sprites
+      if (this.node.rotation === 0) {
+        ctx.drawImage(this.img, x - (this.w >> 1), y - (this.h >> 1));
+      } else {
+        ctx.save();
+        ctx.translate(x + (this.w >> 1), y + (this.h >> 1));
+        ctx.rotate(this.node.rotation * Math.PI * divPI);
+
+        ctx.drawImage(this.img, -(this.w >> 1), -(this.h >> 1), this.w, this.h);
+        ctx.restore();
+      }
+    }
   }
 
   getProps() {

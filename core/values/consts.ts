@@ -1,4 +1,4 @@
-import type { Node } from "../components/Node";
+import { type Node } from "../components/Node";
 
 // @ts-ignore
 DECLARATIONS;

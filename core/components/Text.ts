@@ -1,5 +1,5 @@
-import { drawText } from "../util/basicFunctions";
-import type { Node } from "./Node";
+import { Camera, ctx } from "../values/consts";
+import { type Node } from "./Node";
 
 export class Text {
   private node: Node;
@@ -20,16 +20,25 @@ export class Text {
   }
 
   render() {
-    drawText({
-      text: this.value,
-      x: this.node.position.x,
-      y: this.node.position.y,
-      fontSize: this.fontSize, // TODO scale text
-      color: this.color,
-      rect: this.node.rect,
-      textAlign: this.textAlign,
-      textBaseline: this.textBaseline,
-    });
+    const x = this.node.position.x + ((this.node.rect?.x || 0) + 1) * Camera.xOffset;
+    const y = this.node.position.y + ((this.node.rect?.y || 0) + 1) * Camera.yOffset;
+    const font = `serif`;
+
+    ctx.save();
+    ctx.fillStyle = this.color;
+    ctx.font = `${this.fontSize}px ${font}`;
+
+    ctx.textAlign = this.textAlign;
+    ctx.textBaseline = this.textBaseline;
+
+    if (this.node.rotation) {
+      ctx.translate(x, y);
+      ctx.rotate((this.node.rotation * Math.PI) / 180);
+      ctx.fillText(this.value, 0, 0);
+    } else {
+      ctx.fillText(this.value, x, y);
+    }
+    ctx.restore();
   }
 
   getProps(): TextProps {

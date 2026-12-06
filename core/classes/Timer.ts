@@ -2,16 +2,10 @@ import { drawText } from "../util/basicFunctions";
 import { Log, nodes, performanceInfo, type TObj } from "../values/consts";
 
 export class Timer {
-  static timers: Timer[] = [];
-
   // @ts-ignore
   static renderTimer: Timer = performanceInfo && new Timer([`Nodes`, `Sprite`, `Text`]);
   // @ts-ignore
   static updateTimer: Timer = performanceInfo && new Timer([`Nodes`, `Physics`]);
-
-  static reset() {
-    for (const timer of this.timers) timer.reset();
-  }
 
   static renderPerformanceInfo() {
     const props = {
@@ -51,12 +45,11 @@ export class Timer {
   }
 
   private timers: TObj<number>;
-  allFormatted: string[] = [];
+  private allFormatted: string[] = [];
 
-  constructor(labels: string[]) {
+  private constructor(labels: string[]) {
     this.timers = labels.reduce((prev, label) => ({ ...prev, [label]: 0 }), {});
     this.reset();
-    Timer.timers.push(this);
   }
 
   measure(obj: TObj<() => void>) {
