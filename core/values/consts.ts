@@ -1,12 +1,18 @@
 import { type Node } from "../components/Node";
 
+declare const REPLACE_PRODUCTION: boolean;
+declare const REPLACE_PERFORMANCE_INFO: boolean;
 declare const REPLACE_SCENES: TObj<any>;
 declare const REPLACE_IMAGES: TObj<any>;
-declare const REPLACE_PERFORMANCE_INFO: boolean;
 
 // canvas
 // @ts-ignore
 export const ctx: CanvasRenderingContext2D = document.getElementById(`REPLACE_CANVAS_ID`).getContext(`2d`);
+
+// every thing when production and performanceInfo is used will be removed in comptime via terser.
+// ts-ignore is needed for "unused" objects and it will look strange but we make it for less bundle size.
+export const production: boolean = REPLACE_PRODUCTION;
+export const performanceInfo: boolean = REPLACE_PERFORMANCE_INFO;
 
 // files
 export const scenes: TObj<any> = REPLACE_SCENES;
@@ -16,9 +22,6 @@ export const images: TObj<any> = REPLACE_IMAGES;
 export const nodes: Node[] = [];
 
 // log
-// every thing when performanceInfo is used will be removed in comptime via terser.
-// ts-ignore is needed for "unused" objects and it will look strange but we make it for less bundle size.
-export const performanceInfo = REPLACE_PERFORMANCE_INFO;
 // @ts-ignore
 export const Log: TLog = performanceInfo && {
   updates: 0,

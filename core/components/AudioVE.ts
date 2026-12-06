@@ -1,4 +1,4 @@
-import { performanceInfo } from "../values/consts";
+import { production } from "../values/consts";
 
 const isFirefox = navigator.userAgent.includes(`Firefox`);
 
@@ -26,7 +26,7 @@ export class AudioVE {
 
   play(currentTime: number) {
     // in development peoples may use play without passing currentTime value
-    if (performanceInfo && typeof currentTime !== `number`)
+    if (!production && typeof currentTime !== `number`)
       throw new Error(`To play audio pass number as first argument! In 90% cases 0`);
 
     if (!canPlayAudio) {

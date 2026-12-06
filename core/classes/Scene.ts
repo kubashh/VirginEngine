@@ -22,7 +22,8 @@ export class Scene {
 
     const props: SceneProps = scenes[name];
     if (!props) throw new Error(`No such scene "${name}"!`);
-    this.root = Node.create(Object.assign(deepCopy(props), { parent: {} as Node }) as any, name);
+    // @ts-ignore
+    this.root = Node.create(deepCopy(props), {} as Node as any, name);
     nodes.shift(); // remove root node
     VirginEngine.timeScale = 1;
 

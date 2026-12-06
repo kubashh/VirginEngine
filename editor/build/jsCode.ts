@@ -61,11 +61,12 @@ async function buildValidCore(options: BuildObject): Promise<string> {
   const validCore =
     declarations.join(``) +
     core
+      .replace(`REPLACE_PRODUCTION`, String(options.production))
+      .replace(`REPLACE_PERFORMANCE_INFO`, String(options.performanceInfo))
       .replace(`REPLACE_IMAGES`, images)
       .replace(`REPLACE_SCENES`, scenes)
       .replace(`REPLACE_STARTING_SCENE_NAME`, options.startingSceneName)
-      .replace(`REPLACE_CANVAS_ID`, options.hydrate || `canvas`)
-      .replace(`REPLACE_PERFORMANCE_INFO`, String(options.performanceInfo));
+      .replace(`REPLACE_CANVAS_ID`, options.hydrate || `canvas`);
 
   options.declarations.length = 0;
 
@@ -100,7 +101,7 @@ function scenesToString(data: TObj<any> | string, name: string): string[] {
 
   // compile { type: `audio`, path: string, loop: boolean } into { src: string, loop: boolean }
   if (name === `audio`) {
-    return [`{src:${data.path},loop:${data.loop || false}}`]; // later remove false
+    return [`{src:${data.path},loop:${data.loop ?? false}}`]; // later remove false
     // TODO compile { type: `img`, path: string } into { src: string }
   } else if (name === `sprite`) {
     return [`{path:${data.path}}`];

@@ -75,20 +75,21 @@ export class Node {
   animation?: Animation;
   audio?: AudioVE;
 
-  script?: TScriptChild;
-  scriptChild?: TScriptChild; // temp object
+  script?: ScriptInstance; // script reference
+  scriptInstance?: ScriptInstance; // temp instance
+
+  children: Node[];
 
   setActive: (active: boolean) => void;
   setVisible: (visible: boolean) => void;
-  getChildren: () => TNode[];
-  clone: (parent?: Node, name?: string) => TNode;
+  clone: (parent?: Node, name?: string) => Node;
   destoy: () => void;
 
   [key: string]: Node;
 }
 
-type TScriptChild = {
-  node: TNode;
+type ScriptInstance = {
+  node: Node;
   start?: () => {};
   update?: () => {};
   render?: () => {};
@@ -128,7 +129,7 @@ type NodeProps = {
     scale: Vector2;
   };
 
-  script?: any; // TScriptChild // before compilation it will be just text
+  script?: any; // ScriptInstance // before compilation it will be just text
 
   children?: NodeProps[]; // future
 

@@ -6,16 +6,18 @@ import { Animation, type AnimationProps } from "./Animation";
 import { AudioVE, type AudioProps } from "./AudioVE";
 import { nodes, type Vector2 } from "../values/consts";
 import { deepCopy, isChildKey } from "../util/basicFunctions";
+import { VirginEngine } from "../core";
 
 const keywords: string[] = [`parent`, `position`, `rotation`, `scale`, `scriptChild`];
 
 let nodeCounter: number = 0;
 
 export class Node implements TNode {
-  static create(props: NodeProps, name?: string): Node {
+  static create(props: NodeProps, parent?: Node, name?: string): Node {
     const node: Node = new Node();
-    node.name = name || ``;
-    node.parent = props.parent;
+    node.name = name ?? ``;
+    node.parent = parent ?? VirginEngine.scene.root;
+    node.parent.children?.push(node); // optional chaining for scene creation
     if (props.parent) node.parent[node.name] = node;
     nodes.push(node);
 
@@ -43,11 +45,13 @@ export class Node implements TNode {
     // future solution
     if (props.children)
       for (const key in props.children) {
-        Node.create({ ...props.children[key], parent: node }, key);
+        Node.create(props.children[key], node, key);
       }
     // temp solution
     for (const key in props) {
-      if (isChildKey(key)) Node.create({ ...props[key], parent: node }, key);
+      if (isChildKey(key)) {
+        Node.create(props[key], node, key);
+      }
     }
 
     node.id = nodeCounter++;
@@ -81,6 +85,8 @@ export class Node implements TNode {
   script?: any;
   scriptInstance?: TScriptChild; // temp solution
 
+  children: Node[] = [];
+
   get zIndex(): number {
     return this.vzIndex;
   }
@@ -96,7 +102,7 @@ export class Node implements TNode {
     return this.transform.p;
   }
   set position({ x, y }) {
-    for (const child of this.getChildren()) {
+    for (const child of this.children) {
       child.position.x += -this.position.x + x;
       child.position.y += -this.position.y + y;
     }
@@ -112,7 +118,7 @@ export class Node implements TNode {
     z %= 360;
     if (z < 0) z += 360;
 
-    for (const child of this.getChildren()) {
+    for (const child of this.children) {
       child.rotation = child.rotation - this.rotation + z;
     }
 
@@ -123,7 +129,7 @@ export class Node implements TNode {
     return this.transform.s;
   }
   set scale({ x, y }) {
-    for (const child of this.getChildren()) {
+    for (const child of this.children) {
       child.scale.x = (child.scale.x / this.scale.x) * x;
       child.scale.y = (child.scale.y / this.scale.y) * y;
     }
@@ -145,17 +151,17 @@ export class Node implements TNode {
     this.visible = visible;
   }
 
-  getChildren(): Node[] {
-    return Object.keys(this).reduce(
-      (prev, key) => (isChildKey(key) ? [...prev, (this as TNode)[key]] : prev),
-      [] as Node[],
-    );
+  getChildByClass<T extends Node>(childClass: abstract new (...args: any[]) => T): T | null {
+    console.log(this.children.map((c) => c.scriptInstance instanceof childClass));
+    console.log(this.children[0].script instanceof childClass);
+    for (const child of this.children) {
+      if (child.scriptInstance instanceof childClass) return child.scriptInstance as T;
+    }
+    return null;
   }
 
-  clone(parent = this.parent, name?: string): TNode {
+  clone(parent?: Node, name?: string): TNode {
     const newProps: NodeProps = {
-      // @ts-ignore
-      parent: null,
       active: this.active,
       visible: this.visible,
       zIndex: this.zIndex,
@@ -181,14 +187,18 @@ export class Node implements TNode {
 
     const props: NodeProps = deepCopy(newProps);
 
-    const newNode = Node.create(Object.assign(props, { parent, script: this.script }), name || this.name);
+    const newNode = Node.create(
+      Object.assign(props, { script: this.script }),
+      parent ?? (this.parent as Node),
+      name ?? this.name,
+    );
     newNode.scriptInstance?.start?.();
 
     return newNode;
   }
 
   destroy() {
-    for (const child of this.getChildren()) child.destroy();
+    for (const child of this.children) child.destroy();
 
     this.scriptInstance?.onDestroy?.();
     this.active = false;
@@ -246,9 +256,10 @@ type TNode = {
   script?: TScriptChild;
   scriptInstance?: any; // temp object
 
+  children: Node[];
+
   setActive(active: boolean): void;
   setVisible(visible: boolean): void;
-  getChildren: () => TNode[];
   clone: (parent?: Node, name?: string) => TNode;
   destroy: () => void;
 
@@ -257,7 +268,6 @@ type TNode = {
 
 type NodeProps = {
   rect?: Vector2;
-  parent: TNode;
   active: boolean;
   visible: boolean;
   zIndex: number;
