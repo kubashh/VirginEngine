@@ -1,39 +1,39 @@
 import { type Vector2 } from "../values/consts";
 
+export const keysPressed: Set<string> = new Set(); // currently held
+export const keysDown: Set<string> = new Set(); // newly pressed this frame
+export const keysUp: Set<string> = new Set(); // newly pressed this frame
+
+// in moused 0 - left, 1 - middle, 2 - right
+export const mouseButtonsPressed: Set<number> = new Set();
+export const mouseButtonsDown: Set<number> = new Set();
+export const mouseButtonsUp: Set<number> = new Set();
+
 export class Input {
-  static keysPressed: Set<string> = new Set(); // currently held
-  static keysDown: Set<string> = new Set(); // newly pressed this frame
-  static keysUp: Set<string> = new Set(); // newly pressed this frame
-
-  // in moused 0 - left, 1 - middle, 2 - right
-  static mouseButtonsPressed: Set<number> = new Set();
-  static mouseButtonsDown: Set<number> = new Set();
-  static mouseButtonsUp: Set<number> = new Set();
-
   public static mousePosition: Vector2 = { x: 0, y: 0 };
 
   public static isKeyPressed(key: string): boolean {
-    return this.keysPressed.has(key);
+    return keysPressed.has(key);
   }
 
   public static isKeyDown(key: string): boolean {
-    return this.keysDown.has(key);
+    return keysDown.has(key);
   }
 
   public static isKeyUp(key: string): boolean {
-    return this.keysUp.has(key);
+    return keysUp.has(key);
   }
 
   public static isMousePressed(button: number): boolean {
-    return this.mouseButtonsPressed.has(button);
+    return mouseButtonsPressed.has(button);
   }
 
   public static isMouseDown(button: number): boolean {
-    return this.mouseButtonsDown.has(button);
+    return mouseButtonsDown.has(button);
   }
 
   public static isMouseUp(button: number): boolean {
-    return this.mouseButtonsUp.has(button);
+    return mouseButtonsUp.has(button);
   }
 }
 
@@ -42,21 +42,21 @@ export class Input {
 
 window.addEventListener(`keydown`, (event: KeyboardEvent) => {
   if (event.ctrlKey && event.key === `s`) event.preventDefault();
-  Input.keysPressed.add(event.key);
-  Input.keysDown.add(event.key);
+  keysPressed.add(event.key);
+  keysDown.add(event.key);
 });
 window.addEventListener(`keyup`, (event: KeyboardEvent) => {
-  Input.keysPressed.delete(event.key);
-  Input.keysUp.add(event.key);
+  keysPressed.delete(event.key);
+  keysUp.add(event.key);
 });
 
 window.addEventListener(`mousedown`, (event: MouseEvent) => {
-  Input.mouseButtonsPressed.add(event.button);
-  Input.mouseButtonsDown.add(event.button);
+  mouseButtonsPressed.add(event.button);
+  mouseButtonsDown.add(event.button);
 });
 window.addEventListener(`mouseup`, (event: MouseEvent) => {
-  Input.mouseButtonsPressed.delete(event.button);
-  Input.mouseButtonsUp.add(event.button);
+  mouseButtonsPressed.delete(event.button);
+  mouseButtonsUp.add(event.button);
 });
 
 window.addEventListener(`mousemove`, (e) => {
