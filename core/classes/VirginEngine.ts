@@ -1,8 +1,9 @@
-import { Timer } from "./Timer";
+import { PerformanceInfo } from "./PerformanceInfo";
 import { ctx, nodes, Log, performanceInfo, images } from "../values/consts";
 import { Scene } from "./Scene";
 import { wait } from "../core";
 import { keysDown, keysUp, mouseButtonsDown, mouseButtonsUp } from "./Input";
+import { updateTimers } from "./Timer";
 
 let engineRunning: boolean = false;
 let renderFrameId: number = 0;
@@ -36,8 +37,8 @@ export class VirginEngine {
     return !!document.fullscreenElement;
   }
 
-  static async setFullScreen(show: boolean) {
-    show ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+  static setFullScreen(show: boolean): Promise<void> {
+    return show ? document.documentElement.requestFullscreen() : document.exitFullscreen();
   }
 
   // API load scene
@@ -88,8 +89,8 @@ export async function run() {
         Log.frames = Log.framesTemp >> 1;
         Log.updatesTemp = 0;
         Log.framesTemp = 0;
-        Timer.updateTimer.reset();
-        Timer.renderTimer.reset();
+        PerformanceInfo.updateTimer.reset();
+        PerformanceInfo.renderTimer.reset();
       }
     }
 
@@ -130,8 +131,10 @@ async function loadAssets() {
 //
 
 function update() {
+  updateTimers();
+
   if (performanceInfo) {
-    Timer.updateTimer.measure({ Nodes: updateNodes, Physics: updatePhysics });
+    PerformanceInfo.updateTimer.measure({ Nodes: updateNodes, Physics: updatePhysics });
   } else {
     updatePhysics();
     updateNodes();
@@ -163,12 +166,12 @@ function render() {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
   if (performanceInfo) {
-    Timer.renderTimer.measure({
+    PerformanceInfo.renderTimer.measure({
       Nodes: renderNodes,
       Sprite: renderSprite,
       Text: renderText,
     });
-    Timer.renderPerformanceInfo();
+    PerformanceInfo.renderPerformanceInfo();
     Log.framesTemp++;
   } else {
     renderNodes();

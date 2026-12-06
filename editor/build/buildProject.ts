@@ -58,7 +58,7 @@ async function buildHtml(config: TConfig, jsCode: string): Promise<string> {
 
     `<body style="background-color:black;margin:0;overflow:hidden">`,
     `<canvas id="canvas"></canvas>`,
-    `<script>${jsCode}</script>`,
+    `<script type="module">${jsCode}</script>`,
     `</body>`,
     `</html>`,
   ].join(``);

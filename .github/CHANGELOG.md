@@ -77,6 +77,8 @@
 - **add** `Node.rotation` works for Sprite and Text
 - **optimize** Timer optimizations
 - **optimize** engine optimization (~1.5% faster for update/render heavy games)
+- **fixed** Sprite rendering for no rotation
+- **add** API's `Timer` `Timer.create` `timer.destroy`
 
 ## 0.27.0 (5 Dec 2026) (https://github.com/kubashh/VirginEngine/commit/fb7a51d10e7e6042c0dadf14b490996987a07d4b, compiled 831.587 kB, 831.152 kB (0.439 kB (html) 18.754 kB (css) 776.443 kB (js) 35.516 kB (media)))
 

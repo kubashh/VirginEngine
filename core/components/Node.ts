@@ -16,6 +16,8 @@ export function createRootNode(props: NodeProps, name: string) {
   const node: Node = new Node();
   node.name = name;
   node.parent = props.parent;
+  node.active = props.active;
+  node.visible = props.visible;
 
   if (props.transform) {
     node.transform.p = new GSXY(props.transform.position);
@@ -156,9 +158,11 @@ export class Node implements TNode {
   }
 
   setActive(active: boolean) {
+    if (this.active !== active) {
+      if (active) this.scriptInstance?.onActivate?.();
+      else this.scriptInstance?.onDeactivate?.();
+    }
     this.active = active;
-    if (active) this.scriptInstance?.onActivate?.();
-    else this.scriptInstance?.onDeactivate?.();
   }
   setVisible(visible: boolean) {
     this.visible = visible;

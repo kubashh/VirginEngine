@@ -48,7 +48,7 @@ export class Sprite {
     ) {
       // this if/else boost pefromance up to x1.8 for non rotated sprites
       if (this.node.rotation === 0) {
-        ctx.drawImage(this.img, x - (this.w >> 1), y - (this.h >> 1));
+        ctx.drawImage(this.img, x, y);
       } else {
         ctx.save();
         ctx.translate(x + (this.w >> 1), y + (this.h >> 1));

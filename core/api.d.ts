@@ -36,6 +36,14 @@ export class Input {
   static isMouseUp(button: number): boolean;
 }
 
+export class Timer {
+  static create(cb: () => void, ms: number, repeating: boolean = false): TimerInstance;
+}
+
+type TimerInstance = {
+  destory: () => void;
+};
+
 export class Enbeded {
   static ctx: CanvasRenderingContext2D;
 }
