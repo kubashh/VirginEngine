@@ -85,6 +85,9 @@ export function emptyProject(): TProject {
           type: `folder`,
           BoxImage: defaultAssets.boxImg,
           HappyBoxImage: defaultAssets.happyBoxImg,
+          Icons: {
+            type: `folder`,
+          },
         },
         Audio: {
           type: `folder`,
@@ -129,6 +132,7 @@ export function emptyProject(): TProject {
       author: ``,
       description: ``,
       startingSceneName: `MainScene`,
+      iconPath: ``,
       hydrateCanvasId: ``,
       devPerformanceInfo: false,
     },

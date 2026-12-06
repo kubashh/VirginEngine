@@ -1,4 +1,4 @@
-import { type TConfig, type TProject } from "../lib/consts";
+import { type TConfig, type TFile, type TProject } from "../lib/consts";
 import { buildJs } from "./jsCode";
 
 // build project
@@ -19,7 +19,7 @@ export async function buildProject(project: TProject, production: boolean): Prom
   };
 
   const jsCode = await buildJs(object);
-  const output: string = object.hydrate ? jsCode : await buildHtml(project.config, jsCode);
+  const output: string = object.hydrate ? jsCode : await buildHtml(project.config, project.files, jsCode);
   if (!output) throw new Error(`Build faild!`);
 
   const outputSize: number = new TextEncoder().encode(output).length;
@@ -44,15 +44,21 @@ function fmtSize(n: number): string {
   return `${(n / 1000).toFixed(3)} kB`.padStart(12, ` `);
 }
 
-async function buildHtml(config: TConfig, jsCode: string): Promise<string> {
+async function buildHtml(config: TConfig, files: TFile, jsCode: string): Promise<string> {
+  const iconSrc = config.iconPath
+    .split(`.`)
+    .slice(1)
+    .reduce((prev, key) => prev?.[key], files)?.src;
+
   return [
     `<!doctype html>`,
     `<html lang="en">`,
     `<head>`,
     `<meta charset="UTF-8">`,
     `<meta name="viewport"content="width=device-width,initial-scale=1.0">`,
-    `<meta name="author"content="${config.author}">`,
-    `<meta name="description"content="${config.description}">`,
+    config.author ? `<meta name="author"content="${config.author}">` : ``,
+    config.description ? `<meta name="description"content="${config.description}">` : ``,
+    iconSrc ? `<link rel="icon"href="${iconSrc}"/>` : ``,
 
     `<title>${config.gameName}</title>`,
     `</head>`,

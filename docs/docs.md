@@ -180,9 +180,9 @@ type Node = {
   animation?: Animation;
   audio?: AudioVE;
   collider?: Collider;
+  children: Node[];
   setActive(active: boolean): void;
   setVisible(visible: boolean): void;
-  getChildren(): Node[];
   clone(parent?: Node, name?: string): Node;
   destroy(): void;
 };
@@ -221,7 +221,7 @@ class ToggleEnemy {
 - `position` is in pixels. Assigning the whole vector moves immediate child positions too; changing individual `x` or `y` values does not propagate to children.
 - `rotation` is stored in degrees and normalized to `[0, 360)`. It propagates to child rotations, and rotates Text around its anchor. Sprite currently applies an extra factor of π.
 - `scale` uses multipliers (`1` = original size). Assigning the entire vector updates immediate child scale fields and reloads the node's sprite. Changing one field directly does not trigger a reload.
-- `getChildren()` returns immediate children, not all descendants.
+- `children` returns immediate children, not all descendants.
 - `Node.create(props, name?)` creates a node from runtime properties. Supply its parent, a unique child name and a complete transform. For scripted nodes it creates the instance and assigns `this.node`. If you create a node after scene startup, call any initialization your script needs explicitly.
 - `clone(parent?, name?)` returns the new node and calls `start()` on the clone's root script. The default parent and name come from the source node. Pass a unique name under the destination parent to preserve the original child reference. Complex subtrees and components are case-dependent, so test the template you clone.
 - `destroy()` removes a node and its descendants, calls their `onDestroy()` hooks and removes the named entry from the parent. Use a unique sibling name for each clone so deleting it leaves the source entry intact.

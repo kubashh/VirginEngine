@@ -13,13 +13,10 @@ This document is for Humans contributors and for AI documentation makers
 - before pushing updated documentation format it with prettier with settings from `/package.json`
 - `Prefab` is Node in files that can alive with `Node.create(files.Assets.Prefabs.MyPrefab)` where Prefab is NodeProps, such as every Node in Scenes
 
-## Normal Docs (for Human and AI)
+## Documentation files
 
-- file: `/docs/docs.md`
-
-## AI Reference (for AI)
-
-- file: `/docs/ai-reference.md`
+- `/docs/docs.md` - Normal Docs (for Human and AI)
+- `/docs/ai-reference.md`- AI Reference (for AI)
 
 ## `.virginengine` file
 
@@ -79,7 +76,12 @@ This document is for Humans contributors and for AI documentation makers
           "src": "base64 string ..." // here goes base64 src
         }
       },
-      "Audio": { "type": "folder" }
+      "Audio": {
+        "type": "folder"
+      }
+    },
+    "Prefabs": {
+      "type": "folder"
     }
   },
   // here is engine configuration
@@ -89,6 +91,7 @@ This document is for Humans contributors and for AI documentation makers
     "author": "YourNick", // author of game
     "description": "Minimal native project", // game description
     "startingSceneName": "MainScene", // Scene loader on engine run
+    "iconPath": "files.Assets.Images.Icons.MyIcon", // icon path for project
     "hydrateCanvasId": "", // if export should be js file with some external canvas id pass it here. in most cases live it empty (compiles to html)
     "devPerformanceInfo": false // this is development only flag that enables engine to print on screen ups, fps, objects, resources usage by parts (like Text render, Nodes update)
   },
