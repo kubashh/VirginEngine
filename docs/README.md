@@ -11,6 +11,7 @@ This document is for Humans contributors and for AI documentation makers
 - AI Reference need handle core API and direct interaction with `.virginengine` file
 - `.virginengine` file is just json but with specail functionality that editon and build know how to deal
 - before pushing updated documentation format it with prettier with settings from `/package.json`
+- `Prefab` is Node in files that can alive with `Node.create(files.Assets.Prefabs.MyPrefab)` where Prefab is NodeProps, such as every Node in Scenes
 
 ## Normal Docs (for Human and AI)
 

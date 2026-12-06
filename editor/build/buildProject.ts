@@ -15,6 +15,7 @@ export async function buildProject(project: TProject, production: boolean): Prom
     scenes: {},
     images: {},
     audio: {},
+    declarations: [],
   };
 
   const jsCode = await buildJs(object);
@@ -74,4 +75,5 @@ export type BuildObject = {
   scenes: TObj<any>;
   images: TObj<any>;
   audio: TObj<any>;
+  declarations: string[];
 };

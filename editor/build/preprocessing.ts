@@ -26,64 +26,71 @@ function optimizeAssets() {
   setAssetsPaths(files, `files`);
 
   // replace node used assets with optimized paths
-  for (const key in files.Scenes) {
-    optimizeNode(files.Scenes[key]);
+  for (const node of getAllNodes(files)) {
+    optimizeNode(node);
   }
 
   moveUsedAssets(files, `files`);
 }
 
 function setAssetsPaths(file: TObj<any>, path: string) {
-  if (file.type === `img` || file.type === `audio`) {
+  if (file.type === `img` || file.type === `audio` || file.type === `node`) {
     mediaPaths.push({
       prevPath: path,
       newI: assetsPathsI,
       newPath: `${assetsPathsI}`,
       file: file,
-      isUsed: false,
+      isUsed: false, //file.type === `node`, // temp set node to used
     });
     assetsPathsI++;
   } else {
     for (const key in file) {
-      if (typeof file[key] === `object`) {
+      if (typeof file[key] === `object` && path !== `files.Scenes`) {
         setAssetsPaths(file[key], `${path}.${key}`);
       }
     }
   }
 }
 
+// it need to be node
 function optimizeNode(node: TObj<any>) {
-  if (node.type === `node`) {
-    if (node.sprite?.path) {
-      const inp = mediaPaths.find((inp) => inp.prevPath === node.sprite.path);
-      if (!inp) throw new Error(`BuildError: can't find path when optiming nodes!`);
-      node.sprite.path = inp.newPath;
-      inp.isUsed = true;
-    } else if (node.audio?.path) {
-      const inp = mediaPaths.find((inp) => inp.prevPath === node.audio.path);
-      if (!inp) throw new Error(`BuildError: can't find path when optiming nodes!`);
-      node.audio.path = inp.newPath;
-      inp.isUsed = true;
-    }
+  if (node.sprite?.path) {
+    const inp = mediaPaths.find((inp) => inp.prevPath === node.sprite.path);
+    if (!inp) throw new Error(`BuildError: can't find path when optiming nodes sprite!`);
+    node.sprite.path = inp.newPath;
+    inp.isUsed = true;
   }
-
-  for (const key in node) {
-    if (node[key].type === `node`) {
-      optimizeNode(node[key]);
+  if (node.audio?.path) {
+    const inp = mediaPaths.find((inp) => inp.prevPath === node.audio.path);
+    if (!inp) throw new Error(`BuildError: can't find path when optiming nodes audio!`);
+    node.audio.path = inp.newPath;
+    inp.isUsed = true;
+  }
+  // for script replace `file("some.path")` to `_new.path`
+  if (node.script?.includes(`file(`)) {
+    const inps = mediaPaths.filter((inp) => inp.file.type === `node`);
+    for (const inp of inps) {
+      node.script = node.script
+        .replaceAll(`file(\`${inp.prevPath}\`)`, `___` + inp.newPath)
+        .replaceAll(`file("${inp.prevPath}")`, `___` + JSON.stringify(inp.newPath))
+        .replaceAll(`file('${inp.prevPath}')`, `___` + inp.newPath);
+      inp.isUsed = true;
     }
   }
 }
 
 function moveUsedAssets(file: TObj<any>, path: string) {
-  if (file.type === `img` || file.type === `audio`) {
+  if ([`img`, `audio`, `node`].includes(file.type)) {
     // move asset if is used
     const mp = mediaPaths.find((mp) => mp.prevPath === path);
-    if (!mp) throw new Error(`BuildError: can't find path when optiming nodes!`);
+    if (!mp) throw new Error(`BuildError: can't find path when optimizing nodes!`);
     if (mp.isUsed) {
       if (file.type === `img`) {
         build.images[mp.newI] = mp.file;
-      } else {
+      } else if (file.type === `audio`) {
         build.audio[mp.newI] = mp.file;
+      } else {
+        build.declarations.push(`const ___${mp.newPath} = ${JSON.stringify(mp.file)};`);
       }
     }
 
@@ -124,6 +131,20 @@ function deleteEmptyFolders(parent: TObj<any>, key: string, file: TObj<any>) {
   if (Object.keys(file).length <= 1) {
     delete parent[key];
   }
+}
+
+// returns nodes from scenes and files (prefabs), but not scenes
+function getAllNodes(file: TObj<any>): TObj<any>[] {
+  const nodes: TObj<any>[] = [];
+
+  for (const key in file) {
+    if (typeof file[key] === `object` && [`folder`, `node`, `scene`].includes(file.type)) {
+      nodes.push(...getAllNodes(file[key]));
+    }
+  }
+
+  if (file.type === `node`) nodes.push(file);
+  return nodes;
 }
 
 type AssetPathOut = { prevPath: string; newI: number; newPath: string; file: any; isUsed: boolean };

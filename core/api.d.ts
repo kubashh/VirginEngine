@@ -3,6 +3,10 @@
 
 type Vector2 = { x: number; y: number };
 
+// API comptime
+
+export function file(path: stirng): TFile; // this is comptime function for getting file like prefab from files (e.g. `file("Assets.Prefab1")`)
+
 // API function
 
 export function wait(ms: number): Promise<void>;
@@ -92,4 +96,41 @@ type TScriptChild = {
   onActivate?: () => {};
   onDeactivate?: () => {};
   onDestroy?: () => {};
+};
+
+type NodeProps = {
+  rect?: Vector2;
+  parent: Node;
+  active: boolean;
+  visible: boolean;
+  zIndex: number;
+  transform: {
+    position: Vector2;
+    rotation: number;
+    scale: Vector2;
+  };
+
+  text?: {
+    value: string;
+    color: string;
+    fontSize: number;
+    textAlign: `left` | `center` | `right`;
+    textBaseline: `bottom` | `middle` | `top`;
+  };
+  sprite?: { path: string };
+  physics?: { gravity: boolean };
+  audio?: { path: string; loop?: boolean };
+
+  collider?: {};
+  animation?: {
+    position: Vector2;
+    rotation: number;
+    scale: Vector2;
+  };
+
+  script?: any; // TScriptChild // before compilation it will be just text
+
+  children?: NodeProps[]; // future
+
+  [key: string]: any; // NodeProps
 };

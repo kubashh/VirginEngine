@@ -11,29 +11,6 @@ const keywords: string[] = [`parent`, `position`, `rotation`, `scale`, `scriptCh
 
 let nodeCounter: number = 0;
 
-// creating scene node. temp solution
-export function createRootNode(props: NodeProps, name: string) {
-  const node: Node = new Node();
-  node.name = name;
-  node.parent = props.parent;
-  node.active = props.active;
-  node.visible = props.visible;
-
-  if (props.transform) {
-    node.transform.p = new GSXY(props.transform.position);
-    node.rotation = props.transform.rotation;
-    node.transform.s = new GSXY(props.transform.scale);
-  }
-
-  for (const key in props) {
-    if (isChildKey(key)) Node.create({ ...props[key], parent: node }, key);
-  }
-
-  node.id = nodeCounter++;
-
-  return node;
-}
-
 export class Node implements TNode {
   static create(props: NodeProps, name?: string): Node {
     const node: Node = new Node();
@@ -85,7 +62,7 @@ export class Node implements TNode {
   visible: boolean = true;
   private vzIndex: number = 0;
 
-  transform = {
+  private transform = {
     p: {} as Vector2,
     rz: 0,
     s: {} as Vector2,
@@ -293,6 +270,8 @@ type NodeProps = {
 
   collider?: ColliderProps;
   animation?: AnimationProps;
+
+  script?: any;
 
   children?: NodeProps[]; // future
 

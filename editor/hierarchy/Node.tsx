@@ -1,5 +1,5 @@
 import { keywords, type TFile } from "../lib/consts";
-import { isCapitalized } from "../lib/util";
+import { deepCopy, isCapitalized } from "../lib/util";
 import { useArrow } from "../lib/hooks";
 import { FileElement } from "../lib/components/FileElement";
 import { refreshHierarchy } from "./Hierarchy";
@@ -26,7 +26,8 @@ export function Node({ parent, name, object, deep = 0 }: NodeProps) {
       if (key === dragData.name) return;
     }
 
-    object[dragData.name] = dragData.file;
+    object[dragData.name] = deepCopy(dragData.file);
+    // hierarchy to hierarchy is moving
     if (dragData.from === `hierarchy`) {
       delete dragData.parent[dragData.name];
     }

@@ -1,4 +1,4 @@
-import { createRootNode, type Node } from "../components/Node";
+import { Node } from "../components/Node";
 import { nodes, scenes } from "../values/consts";
 import { deepCopy, onresize } from "../util/basicFunctions";
 import { VirginEngine } from "./VirginEngine";
@@ -22,7 +22,8 @@ export class Scene {
 
     const props: SceneProps = scenes[name];
     if (!props) throw new Error(`No such scene "${name}"!`);
-    this.root = createRootNode(Object.assign(deepCopy(props), { parent: {} as Node }) as any, name);
+    this.root = Node.create(Object.assign(deepCopy(props), { parent: {} as Node }) as any, name);
+    nodes.shift(); // remove root node
     VirginEngine.timeScale = 1;
 
     for (const node of nodes) node.scriptInstance?.start?.();

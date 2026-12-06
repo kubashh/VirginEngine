@@ -23,11 +23,13 @@ export function File({ parent, file, name, deep, path = `files` }: FileProps) {
 
     const dragData = getDragData();
 
-    if (!dragData || dragData.from !== `files` || dragData.name === name || file[dragData.name]) return;
+    if (!dragData || dragData.name === name || file[dragData.name]) return;
 
-    file[dragData.name] = dragData.file;
-    delete dragData.parent[dragData.name];
-
+    file[dragData.name] = dragData.file; // hierarchy to files means copy Node as Prefab
+    // files to files means move
+    if (dragData.from === `files`) {
+      delete dragData.parent[dragData.name];
+    }
     refreshFiles();
   };
 

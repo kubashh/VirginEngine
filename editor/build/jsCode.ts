@@ -4,7 +4,7 @@ import { core } from "./core";
 import { type BuildObject } from "./buildProject";
 import { preprocessing } from "./preprocessing";
 
-const declarations: string[] = [];
+let declarations!: string[];
 
 const minifyOptions: MinifyOptions = {
   module: true, // size -10%
@@ -38,6 +38,7 @@ const minifyOptions: MinifyOptions = {
 };
 
 export async function buildJs(options: BuildObject): Promise<string> {
+  declarations = options.declarations;
   preprocessing(options);
 
   const validCore = await buildValidCore(options);
@@ -52,52 +53,69 @@ export async function buildJs(options: BuildObject): Promise<string> {
 }
 
 async function buildValidCore(options: BuildObject): Promise<string> {
-  const images = await Array.fromAsync(filesToString(options.images, ``, ``));
-  const audio = await Array.fromAsync(filesToString(options.audio, ``, ``));
-  const scenes = await Array.fromAsync(filesToString(options.scenes, ``, ``));
+  const images = await imagesOrAudioToString(options.images);
+  const audio = await imagesOrAudioToString(options.audio);
+  const scenesArr = await Array.fromAsync(scenesToString(options.scenes, ``, ``));
+  const scenes = scenesArr.join(``);
 
-  const validCore = core
-    .replace(`REPLACE_IMAGES`, images.join(``))
-    .replace(`REPLACE_AUDIO`, audio.join(``))
-    .replace(`DECLARATIONS`, declarations.join(``) + `var scene`)
-    .replace(`REPLACE_SCENES`, scenes.join(``))
-    .replace(`REPLACE_STARTING_SCENE_NAME`, options.startingSceneName)
-    .replace(`REPLACE_CANVAS_ID`, options.hydrate || `canvas`)
-    .replace(`REPLACE_PERFORMANCE_INFO`, String(options.performanceInfo));
+  const validCore =
+    declarations.join(``) +
+    core
+      .replace(`REPLACE_IMAGES`, images)
+      .replace(`REPLACE_AUDIO`, audio)
+      .replace(`REPLACE_SCENES`, scenes)
+      .replace(`REPLACE_STARTING_SCENE_NAME`, options.startingSceneName)
+      .replace(`REPLACE_CANVAS_ID`, options.hydrate || `canvas`)
+      .replace(`REPLACE_PERFORMANCE_INFO`, String(options.performanceInfo));
 
-  declarations.length = 0;
+  options.declarations.length = 0;
 
   return validCore;
 }
 
-function filesToString(data: TObj<any> | string, name: string, type: string): (string | Promise<string>)[] {
-  if (typeof data === `string` && data.startsWith(`class`)) {
-    const match = data.match(/\bclass\s+([A-Za-z_$][\w$]*)\b/);
-    const className = match?.[1];
-    if (!className) throw new Error(`this class doesn't have name!\n${data}`);
-    declarations.push(data);
-    return [className];
+async function imagesOrAudioToString(files: TObj<TFileImg | TFileAudio>): Promise<string> {
+  const arr: (string | Promise<string>)[] = [`{`];
+  for (const key in files) {
+    arr.push(
+      `${key}:"`,
+      files[key].type === `img` ? optymalizeImageSrc(files[key].src, files[key].quality) : files[key].src,
+      `",`,
+    );
   }
-  if (typeof data !== `object`)
+
+  arr[arr.length - 1] = `"}`; // replace `",` with `"}`
+  const syncArr = await Array.fromAsync(arr);
+
+  return syncArr.join(``);
+}
+
+function scenesToString(
+  data: TObj<any> | string,
+  name: string,
+  type: string,
+): (string | Promise<string>)[] {
+  if (typeof data === `string`) {
+    if (name === `script`) {
+      if (data.startsWith(`class`)) {
+        const match = data.match(/\bclass\s+([A-Za-z_$][\w$]*)\b/);
+        const className = match?.[1];
+        if (!className) throw new Error(`this class doesn't have name!\n${data}`);
+        declarations.push(data);
+        return [className];
+      } else {
+        throw new Error(`Script must starts with 'class' key word!`);
+      }
+    }
+  }
+  if (typeof data !== `object`) {
     return [type === `node` && isCustomProp(name!) ? data : JSON.stringify(data)];
+  }
 
   if (Array.isArray(data)) {
-    return [
-      `[`,
-      data
-        .reduce((prev, e) => {
-          return [...prev, ...filesToString(e, ``, ``), `,`];
-        }, [])
-        .slice(0, -1),
-      `]`,
-    ];
+    throw new Error(`Unexpected array in Scenes!`);
   }
 
-  if (data.type === `img`) {
-    return [`"`, optymalizeImageSrc(data.src, data.quality), `"`];
-  } else if (data.type === `audio`) {
-    return [`"${data.src}"`];
-  } else if (data.type === `enum`) {
+  if (data.type === `enum`) {
     return [JSON.stringify(data.selected)];
   }
 
@@ -107,7 +125,7 @@ function filesToString(data: TObj<any> | string, name: string, type: string): (s
       .filter((key) => key !== `type`)
       .reduce(
         (prev, key) => {
-          return [...prev, `${key}:`, ...filesToString(data[key], key, data.type), `,`];
+          return [...prev, `${key}:`, ...scenesToString(data[key], key, data.type), `,`];
         },
         [] as (string | Promise<string>)[],
       )
@@ -119,3 +137,10 @@ function filesToString(data: TObj<any> | string, name: string, type: string): (s
 function isCustomProp(text: string) {
   return !/^[A-Z]/.test(text) && !keywords.includes(text);
 }
+
+// types
+
+type TFileImg = { type: `img`; src: string; quality: number };
+type TFileAudio = { type: `audio`; src: string };
+// type TFileScene = { type: `scene` } & TObj<TFileNode>;
+// type TFileNode = { type: `node` } & TObj<any>;
