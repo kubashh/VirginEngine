@@ -208,6 +208,7 @@ export class Node implements TNode {
     for (const child of this.children) child.destroy();
 
     this.scriptInstance?.onDestroy?.();
+    this.children.length = 0;
     this.active = false;
 
     const { parent, name } = this;

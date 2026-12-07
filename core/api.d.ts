@@ -41,7 +41,7 @@ export class Input {
 }
 
 export class Timer {
-  static create(cb: () => void, ms: number, repeating: boolean = false): TimerInstance;
+  static create(cb: () => void, seconds: number, repeating: boolean = false): TimerInstance;
 }
 
 type TimerInstance = {

@@ -38,13 +38,13 @@
 - **add** Collider.collide() // polygon or external
 - **add** Node: implement events: onClick, onHover, onMouseExit...
 - **improve** Node subscribe update, render or even physics update, sprite render
-- **breaking** render via special unit same cross-platform (not pixels like now)
-- **improve** Node: make children array
 - **improve** in Node use number (id) as identifier, not string name, complitly strip string names.
   so compile sth.parent.name to id or reference or sth[parent_id][name_id]
 - **optimalization** make scenes and sprites independent values instead 2 collections. like `const sprite_1 = "src"`
 - **improve** Input.altKey, Input.ctrlKey
 - **optimize** make compiler that will translate static classes to objects
+- **improve** **optimize** Node: make children array
+- **add** `config.viewportSize` - runtime
 
 ### Editor
 

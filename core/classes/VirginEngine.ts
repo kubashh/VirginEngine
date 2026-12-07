@@ -1,7 +1,6 @@
 import { PerformanceInfo } from "./PerformanceInfo";
 import { ctx, nodes, Log, performanceInfo, images } from "../values/consts";
 import { Scene } from "./Scene";
-import { wait } from "../core";
 import { keysDown, keysUp, mouseButtonsDown, mouseButtonsUp } from "./Input";
 import { updateTimers } from "./Timer";
 
@@ -94,7 +93,7 @@ export async function run() {
       }
     }
 
-    await wait(0);
+    await new Promise((r) => setTimeout(r, 0)); // browser can repaint
   }
 }
 

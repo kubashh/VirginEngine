@@ -21,18 +21,6 @@ export function EnumInput<T>({ sig, type }: { sig: Signal<T>; type: TEnumType })
   );
 }
 
-// export function EnumType<T>(...options: T[]): TEnumType {
-//   if (options.length === 0) throw new Error(`Enum must have options!`);
-//   if (options.find((opt) => typeof opt === `string` && opt.includes(`|`)))
-//     throw new Error(`Enum cannot hold string option with '|' char!`);
-//   let str = `Enum<`;
-//   for (const option of options) {
-//     str += JSON.stringify(option) + `|`;
-//   }
-
-//   return (str.slice(0, -1) + `>`) as TEnumType;
-// }
-
 function enumTypeToOptions<T>(enumType: TEnumType): T[] {
   return enumType
     .slice(`Enum<`.length, -`>`.length)
