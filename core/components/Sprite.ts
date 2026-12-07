@@ -52,7 +52,7 @@ export class Sprite {
       } else {
         ctx.save();
         ctx.translate(x + (this.w >> 1), y + (this.h >> 1));
-        ctx.rotate(this.node.rotation * Math.PI * divPI);
+        ctx.rotate(this.node.rotation * divPI);
 
         ctx.drawImage(this.img, -(this.w >> 1), -(this.h >> 1), this.w, this.h);
         ctx.restore();

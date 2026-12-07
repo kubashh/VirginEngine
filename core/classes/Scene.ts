@@ -12,6 +12,8 @@ import {
 } from "./Input";
 
 export class Scene {
+  static current: Scene;
+
   root: Node;
 
   camera = { position: { x: 0, y: 0 } }; // on change update root pos = update all pos + shaking + resize
@@ -23,8 +25,14 @@ export class Scene {
     const props: SceneProps = scenes[name];
     if (!props) throw new Error(`No such scene "${name}"!`);
     // @ts-ignore
-    this.root = Node.create(deepCopy(props), {} as Node as any, name);
+    this.root = Node.create(deepCopy(props), {} as Node as any, name); // Node.create({ active: true, visible: true, zIndex: 0 }, {}, name);
     nodes.shift(); // remove root node
+    // console.log(deepCopy(props));
+    // for (const key in props) {
+    //   console.log(deepCopy(props[key]));
+    //   this.root.children.push(Node.create(deepCopy(props[key]), this.root, key));
+    // }
+    //  Node.create(deepCopy(props), {} as Node as any, name);
     VirginEngine.timeScale = 1;
 
     for (const node of nodes) node.scriptInstance?.start?.();

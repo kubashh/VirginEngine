@@ -62,7 +62,7 @@ async function buildValidCore(options: BuildObject): Promise<string> {
   const validCore =
     declarations.join(``) +
     core
-      .replace(`REPLACE_PRODUCTION`, String(options.production))
+      .replace(`REPLACE_DEVELOPMENT`, String(!options.production))
       .replace(`REPLACE_PERFORMANCE_INFO`, String(options.performanceInfo))
       .replace(`REPLACE_IMAGES`, images)
       .replace(`REPLACE_SCENES`, scenes)

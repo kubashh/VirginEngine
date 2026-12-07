@@ -12,8 +12,6 @@ let engineMsdiv: number = 1;
 let engineLastTime: number = 0;
 
 export class VirginEngine {
-  static scene: Scene;
-
   // API
   public static updateDelta: number = 1 / 60;
 
@@ -42,15 +40,15 @@ export class VirginEngine {
 
   // API load scene
   static async loadScene(name: string): Promise<void> {
-    VirginEngine.scene?.close();
-    VirginEngine.scene = new Scene(name);
+    Scene.current?.close();
+    Scene.current = new Scene(name);
   }
 
   // API quit game
   static quit() {
     engineRunning = false;
     cancelAnimationFrame(renderFrameId);
-    VirginEngine.scene.close();
+    Scene.current.close();
   }
 }
 
@@ -147,6 +145,8 @@ function update() {
 }
 
 function updateNodes() {
+  // @ts-ignore
+  // for (const node of nodesToUpdate) node.scriptInstance.update();
   for (const node of nodes) if (node.active) node.scriptInstance?.update?.();
 }
 

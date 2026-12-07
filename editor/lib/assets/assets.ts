@@ -53,7 +53,7 @@ export function emptyProject(): TProject {
             script: `class ParentController {
   start() {
     for(let i = 0; i < 20; i++)
-      Node.create(file(\`files.Prefabs.BoxPrefab\`));
+      Node.create(file(\`files.Prefabs.BoxPrefab\`), this.node);
   }
 }
   `,

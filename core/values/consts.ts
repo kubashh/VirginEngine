@@ -1,6 +1,6 @@
 import { type Node } from "../components/Node";
 
-declare const REPLACE_PRODUCTION: boolean;
+declare const REPLACE_DEVELOPMENT: boolean;
 declare const REPLACE_PERFORMANCE_INFO: boolean;
 declare const REPLACE_SCENES: TObj<any>;
 declare const REPLACE_IMAGES: TObj<any>;
@@ -11,7 +11,7 @@ export const ctx: CanvasRenderingContext2D = document.getElementById(`REPLACE_CA
 
 // every thing when production and performanceInfo is used will be removed in comptime via terser.
 // ts-ignore is needed for "unused" objects and it will look strange but we make it for less bundle size.
-export const production: boolean = REPLACE_PRODUCTION;
+export const development: boolean = REPLACE_DEVELOPMENT;
 export const performanceInfo: boolean = REPLACE_PERFORMANCE_INFO;
 
 // files
@@ -20,6 +20,7 @@ export const images: TObj<any> = REPLACE_IMAGES;
 
 // nodes
 export const nodes: Node[] = [];
+export const nodesToUpdate: Node[] = [];
 
 // log
 // @ts-ignore

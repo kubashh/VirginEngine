@@ -1,5 +1,4 @@
-import { drawText } from "../util/basicFunctions";
-import { Log, nodes, performanceInfo, type TObj } from "../values/consts";
+import { Camera, ctx, Log, nodes, performanceInfo, type TObj } from "../values/consts";
 
 export class PerformanceInfo {
   // @ts-ignore
@@ -11,24 +10,35 @@ export class PerformanceInfo {
     const props = {
       x: 6,
       y: 6,
-      fontSize: 16,
       rect: { x: -1, y: -1 },
-      color: `white`,
-      textAlign: `left`,
-      textBaseline: `top`,
     };
 
     try {
-      drawText({
-        ...props,
-        text: `${nodes.length}obj, ${Log.updates}ups, ${Log.frames}fps`,
-        x: -6,
-        rect: { x: 1, y: -1 },
-        textAlign: `right`,
-      });
+      const fontSize: number = 16;
+
+      ctx.save();
+
+      // draw backgnoud
+      ctx.fillStyle = `#000c`;
+      ctx.fillRect(0, 0, 148 * 2, 6 + 18 * 2 + fontSize + 6);
+      ctx.fillRect(ctx.canvas.width - 200, 0, 200, 6 + fontSize + 6);
+
+      // render text
+      ctx.fillStyle = `white`;
+      ctx.textAlign = `right`;
+      ctx.textBaseline = `top`;
+      ctx.font = `${fontSize}px serif`;
+
+      ctx.fillText(
+        `${nodes.length}obj, ${Log.updates}ups, ${Log.frames}fps`,
+        Camera.xOffset * 2 - 6,
+        props.y,
+      );
+
+      ctx.textAlign = `left`;
 
       for (const text of PerformanceInfo.updateTimer.allFormatted) {
-        drawText({ text, ...props });
+        ctx.fillText(text, props.x, props.y);
         props.y += 18;
       }
 
@@ -36,9 +46,10 @@ export class PerformanceInfo {
       props.y = 6;
 
       for (const text of PerformanceInfo.renderTimer.allFormatted) {
-        drawText({ text, ...props });
+        ctx.fillText(text, props.x, props.y);
         props.y += 18;
       }
+      ctx.restore();
     } catch {
       return; // ignore drawText error in devepopment mode when project refresh (~30%)
     }

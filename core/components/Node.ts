@@ -4,9 +4,9 @@ import { Collider, type ColliderProps } from "./Collider";
 import { Physics, type PhysicsProps } from "./Physics";
 import { Animation, type AnimationProps } from "./Animation";
 import { AudioVE, type AudioProps } from "./AudioVE";
-import { nodes, type Vector2 } from "../values/consts";
+import { development, nodes, type Vector2 } from "../values/consts";
 import { deepCopy, isChildKey } from "../util/basicFunctions";
-import { VirginEngine } from "../core";
+import { Scene } from "../classes/Scene";
 
 const keywords: string[] = [`parent`, `position`, `rotation`, `scale`, `scriptChild`];
 
@@ -14,10 +14,15 @@ let nodeCounter: number = 0;
 
 export class Node implements TNode {
   static create(props: NodeProps, parent?: Node, name?: string): Node {
+    if (development && !Scene.current && !parent)
+      throw new Error(
+        `Creating/clonning Node in scene creation time requires parent argument! Simply pass 'this.node' as second argument`,
+      );
+
     const node: Node = new Node();
     node.name = name ?? ``;
     node.id = nodeCounter++;
-    node.parent = parent ?? VirginEngine.scene.root;
+    node.parent = parent ?? Scene.current.root;
     node.parent.children?.push(node); // optional chaining for scene creation
     if (node.parent) node.parent[node.name] = node; // this is legacy way of getting children
     nodes.push(node);
@@ -199,7 +204,6 @@ export class Node implements TNode {
       parent ?? (this.parent as Node),
       name ?? this.name,
     );
-    newNode.scriptInstance?.start?.();
 
     return newNode;
   }
