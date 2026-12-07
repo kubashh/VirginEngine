@@ -1,5 +1,5 @@
 import { Node } from "../components/Node";
-import { nodes, scenes } from "../values/consts";
+import { activeNodes, nodes, scenes, visibleNodes } from "../values/consts";
 import { deepCopy, onresize } from "../util/basicFunctions";
 import { VirginEngine } from "./VirginEngine";
 import {
@@ -25,23 +25,23 @@ export class Scene {
     const props: SceneProps = scenes[name];
     if (!props) throw new Error(`No such scene "${name}"!`);
     // @ts-ignore
-    this.root = Node.create(deepCopy(props), {} as Node as any, name); // Node.create({ active: true, visible: true, zIndex: 0 }, {}, name);
+    this.root = Node.create(deepCopy(props), {} as Node as any, name);
     nodes.shift(); // remove root node
-    // console.log(deepCopy(props));
-    // for (const key in props) {
-    //   console.log(deepCopy(props[key]));
-    //   this.root.children.push(Node.create(deepCopy(props[key]), this.root, key));
-    // }
-    //  Node.create(deepCopy(props), {} as Node as any, name);
+    activeNodes.shift(); // remove root node
+    visibleNodes.shift(); // remove root node
+    visibleNodes.toSorted((a, b) => a.zIndex - b.zIndex); // sort visibility
+
     VirginEngine.timeScale = 1;
 
-    for (const node of nodes) node.scriptInstance?.start?.();
+    for (const node of nodes) node.scriptInstance?.start?.(); // run start scripts after scene created
   }
 
   close() {
     this.root.destroy();
 
     nodes.length = 0;
+    activeNodes.length = 0;
+    visibleNodes.length = 0;
 
     // clear Input
     keysPressed.clear();

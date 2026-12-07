@@ -1,4 +1,13 @@
-import { Camera, ctx, Log, nodes, performanceInfo, type TObj } from "../values/consts";
+import {
+  activeNodes,
+  Camera,
+  ctx,
+  Log,
+  nodes,
+  performanceInfo,
+  visibleNodes,
+  type TObj,
+} from "../values/consts";
 
 export class PerformanceInfo {
   // @ts-ignore
@@ -21,7 +30,7 @@ export class PerformanceInfo {
       // draw backgnoud
       ctx.fillStyle = `#000c`;
       ctx.fillRect(0, 0, 148 * 2, 6 + 18 * 2 + fontSize + 6);
-      ctx.fillRect(ctx.canvas.width - 200, 0, 200, 6 + fontSize + 6);
+      ctx.fillRect(ctx.canvas.width - 400, 0, 400, 6 + fontSize + 6);
 
       // render text
       ctx.fillStyle = `white`;
@@ -30,7 +39,7 @@ export class PerformanceInfo {
       ctx.font = `${fontSize}px serif`;
 
       ctx.fillText(
-        `${nodes.length}obj, ${Log.updates}ups, ${Log.frames}fps`,
+        `${nodes.length}nd, ${activeNodes.length}und, ${visibleNodes.length}rnd, ${Log.updates}ups, ${Log.frames}fps`,
         Camera.xOffset * 2 - 6,
         props.y,
       );

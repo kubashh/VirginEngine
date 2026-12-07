@@ -88,6 +88,7 @@
 - **breaking** save only enum.selected (runtime only) e.g. `Emum<1|2|3>`
 - **fixed** Sprite rotation render
 - **improve** add performanceInfo background color for better visibility
+- **optimize** add to core `activeNodes` `visibleNodes` - remove active and visible checks in loop
 
 ## 0.27.0 (5 Dec 2026) (https://github.com/kubashh/VirginEngine/commit/fb7a51d10e7e6042c0dadf14b490996987a07d4b, compiled 831.587 kB, 831.152 kB (0.439 kB (html) 18.754 kB (css) 776.443 kB (js) 35.516 kB (media)))
 

@@ -20,7 +20,8 @@ export const images: TObj<any> = REPLACE_IMAGES;
 
 // nodes
 export const nodes: Node[] = [];
-export const nodesToUpdate: Node[] = [];
+export const activeNodes: Node[] = [];
+export const visibleNodes: Node[] = [];
 
 // log
 // @ts-ignore

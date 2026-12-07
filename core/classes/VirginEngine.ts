@@ -1,5 +1,5 @@
 import { PerformanceInfo } from "./PerformanceInfo";
-import { ctx, nodes, Log, performanceInfo, images } from "../values/consts";
+import { ctx, nodes, Log, performanceInfo, images, activeNodes, visibleNodes } from "../values/consts";
 import { Scene } from "./Scene";
 import { keysDown, keysUp, mouseButtonsDown, mouseButtonsUp } from "./Input";
 import { updateTimers } from "./Timer";
@@ -145,13 +145,11 @@ function update() {
 }
 
 function updateNodes() {
-  // @ts-ignore
-  // for (const node of nodesToUpdate) node.scriptInstance.update();
-  for (const node of nodes) if (node.active) node.scriptInstance?.update?.();
+  for (const node of activeNodes) node.scriptInstance?.update?.();
 }
 
 function updatePhysics() {
-  for (const node of nodes) if (node.active) node.physics?.update();
+  for (const node of activeNodes) node.physics?.update();
 }
 
 //
@@ -187,7 +185,7 @@ function renderNodes() {
 }
 
 function renderSprite() {
-  for (const node of nodes) if (node.active && node.visible) node.sprite?.render();
+  for (const node of visibleNodes) node.sprite?.render();
 }
 
 function renderText() {

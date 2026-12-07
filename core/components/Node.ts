@@ -4,7 +4,7 @@ import { Collider, type ColliderProps } from "./Collider";
 import { Physics, type PhysicsProps } from "./Physics";
 import { Animation, type AnimationProps } from "./Animation";
 import { AudioVE, type AudioProps } from "./AudioVE";
-import { development, nodes, type Vector2 } from "../values/consts";
+import { development, nodes, activeNodes, type Vector2, visibleNodes } from "../values/consts";
 import { deepCopy, isChildKey } from "../util/basicFunctions";
 import { Scene } from "../classes/Scene";
 
@@ -26,6 +26,10 @@ export class Node implements TNode {
     node.parent.children?.push(node); // optional chaining for scene creation
     if (node.parent) node.parent[node.name] = node; // this is legacy way of getting children
     nodes.push(node);
+    if (node.active) {
+      activeNodes.push(node);
+      if (node.visible) visibleNodes.push(node);
+    }
 
     if (props.transform) {
       node.transform.p = new GSXY(props.transform.position);
@@ -99,7 +103,7 @@ export class Node implements TNode {
     if (this.vzIndex === value) return;
 
     this.vzIndex = value;
-    nodes.toSorted((a, b) => a.zIndex - b.zIndex);
+    visibleNodes.toSorted((a, b) => a.zIndex - b.zIndex);
   }
 
   get position(): Vector2 {
@@ -146,13 +150,35 @@ export class Node implements TNode {
 
   setActive(active: boolean) {
     if (this.active !== active) {
-      if (active) this.scriptInstance?.onActivate?.();
-      else this.scriptInstance?.onDeactivate?.();
+      if (active) {
+        this.scriptInstance?.onActivate?.();
+        activeNodes.push(this);
+        if (this.visible && !visibleNodes.includes(this)) {
+          visibleNodes.push(this);
+          visibleNodes.toSorted((a, b) => a.zIndex - b.zIndex);
+        }
+      } else {
+        this.scriptInstance?.onDeactivate?.();
+        activeNodes.splice(activeNodes.indexOf(this), 1); // it need to be in activeNodes
+        const index = visibleNodes.indexOf(this);
+        if (index >= 0) visibleNodes.splice(visibleNodes.indexOf(this), 1); // check needed
+      }
+      this.active = active;
     }
-    this.active = active;
   }
   setVisible(visible: boolean) {
-    this.visible = visible;
+    if (this.visible !== visible) {
+      if (visible) {
+        if (this.active && !visibleNodes.includes(this)) {
+          visibleNodes.push(this);
+          visibleNodes.toSorted((a, b) => a.zIndex - b.zIndex);
+        }
+      } else {
+        const index = visibleNodes.indexOf(this);
+        if (index >= 0) visibleNodes.splice(visibleNodes.indexOf(this), 1); // check needed
+      }
+      this.visible = visible;
+    }
   }
 
   getChildByClass<T extends Node>(childClass: abstract new (...args: any[]) => T): T | null {
@@ -205,6 +231,8 @@ export class Node implements TNode {
       name ?? this.name,
     );
 
+    newNode.scriptInstance?.start?.(); // this is needed
+
     return newNode;
   }
 
@@ -219,6 +247,10 @@ export class Node implements TNode {
 
     for (const key in this) delete this[key];
     nodes.splice(nodes.indexOf(this), 1);
+    const activeIndex = activeNodes.indexOf(this);
+    if (activeIndex >= 0) activeNodes.splice(activeIndex, 1);
+    const visibleIndex = visibleNodes.indexOf(this);
+    if (visibleIndex >= 0) visibleNodes.splice(visibleIndex, 1);
     delete parent[name];
   }
 }
