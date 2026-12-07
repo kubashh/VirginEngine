@@ -97,7 +97,8 @@ function scenesToString(data: TObj<any> | string, name: string): string[] {
   }
 
   if (Array.isArray(data)) {
-    throw new Error(`Unexpected array in Scenes!`);
+    if (name !== `children`) throw new Error(`Unexpected array in Scenes!`);
+    return [`[`, data.map((value) => scenesToString(value, ``).join(``) + `,`).join(``), `]`];
   }
 
   // compile { type: `audio`, path: string, loop: boolean } into { src: string, loop: boolean }

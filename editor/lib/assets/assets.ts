@@ -34,14 +34,18 @@ export function emptyProject(): TProject {
         MenuScene: {
           type: `scene`,
           name: `MenuScene`,
+
+          children: [],
         },
 
         MainScene: {
           name: `MainScene`,
           type: `scene`,
-          // camera: { scale: 1, aspectRatio: 1, x: 0, y: 0 },
+
+          children: [],
           Parent: {
             type: `node`,
+            name: `Parent`,
             active: true,
             visible: true,
             zIndex: 0,
@@ -57,9 +61,11 @@ export function emptyProject(): TProject {
   }
 }
   `,
+            children: [],
           },
           AudioController: {
             type: `node`,
+            name: `AudioController`,
             active: true,
             visible: true,
             zIndex: 0,
@@ -75,6 +81,7 @@ export function emptyProject(): TProject {
   }
 }
 `,
+            children: [],
           },
         },
       },
@@ -102,6 +109,7 @@ export function emptyProject(): TProject {
         type: `folder`,
         BoxPrefab: {
           type: `node`,
+          name: `BoxPrefab`,
           active: true,
           visible: true,
           zIndex: 0,

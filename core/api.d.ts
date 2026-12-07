@@ -55,9 +55,9 @@ export class Enbeded {
 // API components
 
 export class Node {
-  static create: (props: NodeProps, name?: string) => Node;
+  static create: (props: NodeProps, parent?: Node) => Node;
 
-  name: string;
+  name?: string;
   id: number;
   parent: Node;
   active: boolean;
@@ -83,7 +83,7 @@ export class Node {
   setActive: (active: boolean) => void;
   setVisible: (visible: boolean) => void;
   getChildByClass: <T extends Node>(childClass: abstract new (...args: any[]) => T) => T | null;
-  clone: (parent?: Node, name?: string) => Node;
+  clone: (parent?: Node) => Node;
   destoy: () => void;
 
   [key: string]: Node;
@@ -101,6 +101,7 @@ type ScriptInstance = {
 };
 
 type NodeProps = {
+  name: string;
   rect?: Vector2;
   parent: Node;
   active: boolean;

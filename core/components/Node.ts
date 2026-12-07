@@ -5,26 +5,26 @@ import { Physics, type PhysicsProps } from "./Physics";
 import { Animation, type AnimationProps } from "./Animation";
 import { AudioVE, type AudioProps } from "./AudioVE";
 import { development, nodes, activeNodes, type Vector2, visibleNodes } from "../values/consts";
-import { deepCopy, isChildKey } from "../util/basicFunctions";
+import { deepCopy } from "../util/basicFunctions";
 import { Scene } from "../classes/Scene";
-
-const keywords: string[] = [`parent`, `position`, `rotation`, `scale`, `scriptChild`];
 
 let nodeCounter: number = 0;
 
 export class Node implements TNode {
-  static create(props: NodeProps, parent?: Node, name?: string): Node {
-    if (development && !Scene.current && !parent)
-      throw new Error(
-        `Creating/clonning Node in scene creation time requires parent argument! Simply pass 'this.node' as second argument`,
-      );
+  static create(props: NodeProps, parent?: Node): Node {
+    if (development) {
+      if (!Scene.current && !parent)
+        throw new Error(
+          `Creating/clonning Node in scene creation time requires parent argument! Simply pass 'this.node' as second argument`,
+        );
+      // other devtime validations
+    }
 
     const node: Node = new Node();
-    node.name = name ?? ``;
+    node.name = props.name;
     node.id = nodeCounter++;
     node.parent = parent ?? Scene.current.root;
     node.parent.children?.push(node); // optional chaining for scene creation
-    if (node.parent) node.parent[node.name] = node; // this is legacy way of getting children
     nodes.push(node);
     if (node.active) {
       activeNodes.push(node);
@@ -52,16 +52,8 @@ export class Node implements TNode {
       node.scriptInstance!.node = node;
     }
 
-    // future solution
-    if (props.children)
-      for (const key in props.children) {
-        Node.create(props.children[key], node, key);
-      }
-    // temp solution
-    for (const key in props) {
-      if (isChildKey(key)) {
-        Node.create(props[key], node, key);
-      }
+    for (const child of props.children) {
+      Node.create(child, node);
     }
 
     return node;
@@ -198,8 +190,9 @@ export class Node implements TNode {
     return arr;
   }
 
-  clone(parent?: Node, name?: string): TNode {
+  clone(parent?: Node): Node {
     const newProps: NodeProps = {
+      name: this.name,
       active: this.active,
       visible: this.visible,
       zIndex: this.zIndex,
@@ -217,19 +210,20 @@ export class Node implements TNode {
       rect: this.rect,
       sprite: this.sprite?.getProps(),
       text: this.text?.getProps(),
+      children: [],
     };
-
-    for (const key in this) {
-      if (!(key in newProps) && !keywords.includes(key)) newProps[key] = this[key];
-    }
 
     const props: NodeProps = deepCopy(newProps);
 
     const newNode = Node.create(
       Object.assign(props, { script: this.script }),
       parent ?? (this.parent as Node),
-      name ?? this.name,
     );
+
+    // create children
+    for (const child of this.children) {
+      newNode.children.push(child.clone(newNode));
+    }
 
     newNode.scriptInstance?.start?.(); // this is needed
 
@@ -243,15 +237,12 @@ export class Node implements TNode {
     this.children.length = 0;
     this.active = false;
 
-    const { parent, name } = this;
-
     for (const key in this) delete this[key];
     nodes.splice(nodes.indexOf(this), 1);
     const activeIndex = activeNodes.indexOf(this);
     if (activeIndex >= 0) activeNodes.splice(activeIndex, 1);
     const visibleIndex = visibleNodes.indexOf(this);
     if (visibleIndex >= 0) visibleNodes.splice(visibleIndex, 1);
-    delete parent[name];
   }
 }
 
@@ -280,7 +271,7 @@ class GSXY {
 }
 
 type TNode = {
-  name: string;
+  name?: string;
   id: number;
   parent: TNode;
   active: boolean;
@@ -311,6 +302,7 @@ type TNode = {
 };
 
 type NodeProps = {
+  name: string;
   rect?: Vector2;
   active: boolean;
   visible: boolean;
@@ -327,7 +319,7 @@ type NodeProps = {
 
   script?: any;
 
-  children?: NodeProps[]; // future
+  children: NodeProps[]; // future
 
   [key: string]: any; // NodeProps
 };

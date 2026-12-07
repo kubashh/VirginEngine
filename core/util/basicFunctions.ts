@@ -1,10 +1,5 @@
 import { Camera, ctx, nodes, type Vector2 } from "../values/consts";
 
-// is child
-export function isChildKey(text: string) {
-  return text[0].toUpperCase() === text[0];
-}
-
 // deep copy
 export function deepCopy<T>(data: T): T {
   if (Array.isArray(data)) {

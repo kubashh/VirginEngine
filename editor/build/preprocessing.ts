@@ -5,6 +5,7 @@ let assetsPathsI: number;
 let build!: BuildObject;
 let files: TObj<any>;
 let mediaPaths: AssetPathOut[];
+let nodes: TObj<any>[];
 
 export function preprocessing(buildObject: BuildObject) {
   build = buildObject;
@@ -12,6 +13,10 @@ export function preprocessing(buildObject: BuildObject) {
   files = build.files;
   mediaPaths = [];
 
+  nodes = getAllNodes(files);
+  console.log(nodes);
+
+  legacyNodeAndScenesChildrenToNewSystem();
   optimizeAssets();
 
   moveScenes();
@@ -27,7 +32,7 @@ function optimizeAssets() {
   setAssetsPaths(files, `files`);
 
   // replace node used assets with optimized paths
-  for (const node of getAllNodes(files)) {
+  for (const node of nodes) {
     optimizeNode(node);
   }
 
@@ -82,7 +87,7 @@ function optimizeNode(node: TObj<any>) {
 }
 
 function moveNodeScripts() {
-  for (const node of getAllNodes(files)) {
+  for (const node of nodes) {
     const script = node.script;
     if (!script) continue;
     if (script.startsWith(`class`)) {
@@ -156,13 +161,33 @@ function deleteEmptyFolders(parent: TObj<any>, key: string, file: TObj<any>) {
   }
 }
 
+// temp bridge of current file system and new Node based
+function legacyNodeAndScenesChildrenToNewSystem() {
+  const scenes: TObj<any>[] = Object.values<any>(files.Scenes).filter((value) => value !== `folder`);
+
+  for (const node of [...nodes, ...scenes]) {
+    node.children = [];
+    for (const key in node) {
+      if (key[0].toUpperCase() === key[0]) {
+        node.children.push(node[key]);
+        delete node[key];
+      }
+    }
+  }
+}
+
 // returns nodes from scenes and files (prefabs), but not scenes
 function getAllNodes(file: TObj<any>): TObj<any>[] {
   const nodes: TObj<any>[] = [];
 
   for (const key in file) {
-    if (typeof file[key] === `object` && [`folder`, `node`, `scene`].includes(file.type)) {
-      nodes.push(...getAllNodes(file[key]));
+    if (typeof file[key] === `object`) {
+      if ([`folder`, `node`, `scene`].includes(file.type)) {
+        nodes.push(...getAllNodes(file[key]));
+      }
+      // else if ([`node`, `scene`].includes(file.type) && file.children) {
+      //   nodes.push(...getAllNodes(file.children));
+      // }
     }
   }
 
