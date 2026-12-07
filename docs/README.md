@@ -26,44 +26,35 @@ This document is for Humans contributors and for AI documentation makers
     // Files are file system like where 'files' have own "type" (folder, scene, ...)
     "type": "folder",
     // Scenes folder is only place in files when you can make scenes and can't make folders.
-    // Every scene is object with game object assigned with their names
+    // Every scene is object with game objects in children array
     "Scenes": {
       "type": "folder",
       "MainScene": {
-        "type": "scene",
         "name": "MainScene",
-        "Controller": {
-          "type": "node",
-          "transform": {
-            "position": { "x": 0, "y": 0 },
-            "rotation": 0,
-            "scale": { "x": 1, "y": 1 }
-          },
-          "Label": {
+        "type": "scene",
+        "children": [
+          {
             "type": "node",
-            "transform": {
-              "position": { "x": 0, "y": 0 },
-              "rotation": 0,
-              "scale": { "x": 1, "y": 1 }
-            },
-            "rect": {
-              "x": { "type": "enum", "options": [-1, 0, 1], "selected": 0 },
-              "y": { "type": "enum", "options": [-1, 0, 1], "selected": 0 }
-            },
-            "text": {
-              "value": "Hello VirginEngine",
-              "color": "#ffffff",
-              "fontSize": 24,
-              "textAlign": { "type": "enum", "options": ["left", "center", "right"], "selected": "center" },
-              "textBaseline": {
-                "type": "enum",
-                "options": ["bottom", "middle", "top"],
-                "selected": "middle"
-              }
-            }
+            "name": "Parent",
+            "active": true,
+            "visible": true,
+            "zIndex": 0,
+            "transform": { "position": { "x": 0, "y": 0 }, "rotation": 0, "scale": { "x": 1, "y": 1 } },
+            "script": "class ParentController {\n  start() {\n    for(let i = 0; i < 20; i++)\n      Node.create(file(`files.Prefabs.BoxPrefab`), this.node);\n  }\n}\n  ",
+            "children": []
           },
-          "script": "class HelloController {\n  start() { this.elapsed = 0; }\n  update() { this.elapsed += VirginEngine.updateDelta; this.node.Label.text.value = 'Time: ' + Math.floor(this.elapsed); }\n}"
-        }
+          {
+            "type": "node",
+            "name": "AudioController",
+            "active": true,
+            "visible": true,
+            "zIndex": 0,
+            "transform": { "position": { "x": 0, "y": 0 }, "rotation": 0, "scale": { "x": 1, "y": 1 } },
+            "audio": { "path": "files.Assets.Audio.InpactSound", "loop": false },
+            "script": "class AudioController {\n  start() {\n    this.node.audio.play(0);\n  }\n}\n",
+            "children": []
+          }
+        ]
       }
     },
     // assets is folder for assets. mostly andio and vides
@@ -71,17 +62,26 @@ This document is for Humans contributors and for AI documentation makers
       "type": "folder",
       "Images": {
         "type": "folder",
-        "ExampleImage": {
-          "type": "img",
-          "src": "base64 string ..." // here goes base64 src
-        }
+        "BoxImage": "base64 string ...", // here goes base64 src
+        "Icons": { "type": "folder" }
       },
       "Audio": {
         "type": "folder"
       }
     },
     "Prefabs": {
-      "type": "folder"
+      "type": "folder",
+      "BoxPrefab": {
+        "type": "node",
+        "name": "BoxPrefab",
+        "active": true,
+        "visible": true,
+        "zIndex": 0,
+        "transform": { "position": { "x": 0, "y": 0 }, "rotation": 0, "scale": { "x": 20, "y": 20 } },
+        "sprite": { "color": "", "path": "files.Assets.Images.BoxImage" },
+        "script": "class BoxScript {\n  start() {\n    this.node.position = { x: random(-Camera.xOffset, Camera.xOffset), y: random(-Camera.yOffset, Camera.yOffset) };\n  }\n\n  update() {\n    const x = this.node.position.x - random(0, 2);\n    const y = this.node.position.y - random(0, 0.3);\n    this.node.position = { x: x < -Camera.xOffset ? Camera.xOffset : x, y: y < -Camera.yOffset ? Camera.yOffset : y };\n  }\n}\n",
+        "children": []
+      }
     }
   },
   // here is engine configuration

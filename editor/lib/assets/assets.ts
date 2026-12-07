@@ -1,7 +1,7 @@
 import { version as virginEngineVersion } from "../../../package.json";
 import audioIconSrc from "./AudioIcon.png";
 import { boxSprite, happyBoxSprite, inpactSound } from "./rawSrc";
-import { type TFileAudio, type TFileImg, type TFileNode, type TProject } from "../types";
+import { type TFileAudio, type TFileImg, type TProject } from "../types";
 
 export { audioIconSrc, virginEngineVersion };
 
@@ -133,7 +133,7 @@ export function emptyProject(): TProject {
 }
 `,
           children: [],
-        } as TFileNode,
+        },
       },
     },
     config: {
