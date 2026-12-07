@@ -3,7 +3,7 @@ import { createSignal } from "../lib/signal";
 import { config, project } from "../lib/consts";
 import { downloadFile } from "../lib/util";
 import { Window } from "../lib/components/Window";
-import { InspectorSection } from "./InspectorSection";
+import { Config } from "./Config";
 import { showDocs } from "../ui/Docs";
 import { saveProject, saveProjectFile, setSetUp } from "../ui/LoadData";
 import { testProject } from "../ui/Test";
@@ -24,17 +24,6 @@ const editorOpctions = {
 
 export function setInspector(node: React.ReactNode) {
   inspectorSignal.set(node);
-}
-
-function Config() {
-  return (
-    <InspectorSection
-      text={`Config (${config.gameName})`}
-      childs={Object.keys(config)
-        .filter((key) => key !== `type` && key !== `gameName`)
-        .map((key) => ({ text: key, object: config, access: key }))}
-    />
-  );
 }
 
 async function buildProjectToFile(): Promise<void> {

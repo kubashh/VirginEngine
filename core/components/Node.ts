@@ -16,9 +16,10 @@ export class Node implements TNode {
   static create(props: NodeProps, parent?: Node, name?: string): Node {
     const node: Node = new Node();
     node.name = name ?? ``;
+    node.id = nodeCounter++;
     node.parent = parent ?? VirginEngine.scene.root;
     node.parent.children?.push(node); // optional chaining for scene creation
-    if (props.parent) node.parent[node.name] = node;
+    if (node.parent) node.parent[node.name] = node; // this is legacy way of getting children
     nodes.push(node);
 
     if (props.transform) {
@@ -53,8 +54,6 @@ export class Node implements TNode {
         Node.create(props[key], node, key);
       }
     }
-
-    node.id = nodeCounter++;
 
     return node;
   }
@@ -152,12 +151,20 @@ export class Node implements TNode {
   }
 
   getChildByClass<T extends Node>(childClass: abstract new (...args: any[]) => T): T | null {
-    console.log(this.children.map((c) => c.scriptInstance instanceof childClass));
-    console.log(this.children[0].script instanceof childClass);
     for (const child of this.children) {
       if (child.scriptInstance instanceof childClass) return child.scriptInstance as T;
     }
     return null;
+  }
+
+  getChildrenByClass<T extends Node>(childClass: abstract new (...args: any[]) => T): T[] {
+    const arr: T[] = [];
+
+    for (const child of this.children) {
+      if (child.scriptInstance instanceof childClass) arr.push(child.scriptInstance);
+    }
+
+    return arr;
   }
 
   clone(parent?: Node, name?: string): TNode {
@@ -253,8 +260,8 @@ type TNode = {
   animation?: Animation;
   audio?: AudioVE;
 
-  script?: TScriptChild;
-  scriptInstance?: any; // temp object
+  script?: abstract new () => TScriptChild;
+  scriptInstance?: TScriptChild; // temp object
 
   children: Node[];
 

@@ -60,7 +60,7 @@ export function fileFromPath(path: string): TFile {
 
 // zig-like switch
 export function zswitch<T>(value: number | string, rest: TObj<() => T>) {
-  return (rest[value] || rest.else)();
+  return (rest[value] ?? rest.else)();
 }
 
 // resizeSrcImage: https://github.com/kubashh/VirginEngine/blob/326d97f26e3b892578ae7fb809d4c7666a034385/src/lib/util.ts

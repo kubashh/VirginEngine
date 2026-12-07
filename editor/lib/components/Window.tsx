@@ -1,17 +1,21 @@
-export function Window({ name, id, headerOptions, className, style, children }: WindowProps) {
+import { type Signal } from "../signal";
+
+export function Window({ name, id, headerOptions, className, style, headerSig, children }: WindowProps) {
   return (
     <section
       id={id}
       className={`grid grid-rows-[24px_1fr]` + (className ? ` ` + className : ``)}
       style={style}
     >
-      <Header name={name} options={headerOptions} />
+      <Header name={name} options={headerOptions} sig={headerSig} />
       {children}
     </section>
   );
 }
 
-function Header({ name, options }: HeaderProps) {
+function Header({ name, options, sig }: HeaderProps) {
+  options = sig?.use() ?? options;
+
   return (
     <div className="flex border-b border-zinc-400 bg-black px-2">
       <span className="mr-auto font-bold">{name}</span>
@@ -53,17 +57,20 @@ function HeaderOptionDropdown({ label, children }: HeaderOptionsHelperProps) {
 type WindowProps = {
   name: string;
   id?: string;
-  headerOptions?: TObj<TObj<() => void> | (() => void)>;
-  headerOptionsLabel?: string;
+  headerOptions?: HeaderOptions;
   className?: string;
   style?: React.CSSProperties;
+  headerSig?: Signal<HeaderOptions>;
   children: React.ReactNode;
 };
 
 type HeaderProps = {
   name: string;
-  options?: TObj<TObj<() => void> | (() => void)>;
+  options?: HeaderOptions;
+  sig?: Signal<HeaderOptions>;
 };
+
+type HeaderOptions = TObj<TObj<() => void> | (() => void)>;
 
 type HeaderOptionsHelperProps = {
   label: string;

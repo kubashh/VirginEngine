@@ -75,13 +75,14 @@ export class Node {
   animation?: Animation;
   audio?: AudioVE;
 
-  script?: ScriptInstance; // script reference
-  scriptInstance?: ScriptInstance; // temp instance
+  script?: abstract new () => TScriptChild; // script reference
+  scriptInstance?: TScriptChild; // temp object
 
   children: Node[];
 
   setActive: (active: boolean) => void;
   setVisible: (visible: boolean) => void;
+  getChildByClass: <T extends Node>(childClass: abstract new (...args: any[]) => T) => T | null;
   clone: (parent?: Node, name?: string) => Node;
   destoy: () => void;
 

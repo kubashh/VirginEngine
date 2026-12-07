@@ -33,7 +33,7 @@ export function FileInput({
   boxStyle,
   ...props
 }: FileInputProps) {
-  const id = useConst(props?.id || Math.random().toFixed(7));
+  const id = useConst(props?.id ?? Math.random().toFixed(7));
   return (
     <div className={boxClassName} style={boxStyle}>
       <label htmlFor={id} className={className} style={style}>

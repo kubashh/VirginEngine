@@ -29,7 +29,7 @@ function InspectorImgAudioGrabber({ file, path, name }: InspectorDisplayProps) {
         img: () => <ImageGrabber srcSignal={srcSignal} name={name} />,
         audio: () => <AudioGrabber srcSignal={srcSignal} name={name} />,
       })}
-      <TypeInput object={file} access="quality" />
+      <TypeInput object={file} access="quality" type="number" />
     </div>
   );
 }

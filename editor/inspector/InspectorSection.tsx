@@ -1,3 +1,4 @@
+import { getType } from "../lib/util";
 import { TypeInput } from "../lib/typeInput/TypeInput";
 
 export function InspectorSection({ text, onRemove, childs, children }: InspectorSectionProps) {
@@ -12,7 +13,12 @@ export function InspectorSection({ text, onRemove, childs, children }: Inspector
         ) : null}
       </div>
       {childs?.map((props) => (
-        <TypeInput key={props.access} {...props} />
+        <TypeInput
+          key={props.access}
+          object={props.object}
+          access={props.access}
+          type={props.type ?? getType(props.object)}
+        />
       ))}
       {children}
     </div>

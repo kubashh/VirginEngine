@@ -2,7 +2,17 @@ import { buildProject } from "../build/buildProject";
 import { project } from "../lib/consts";
 import { Window } from "../lib/components/Window";
 
-const opctions = [`16/9`, `1/1`, `9/16`];
+export function changeViewportSize(viewportSize: string) {
+  const arr = viewportSize.split(`-`);
+  if (arr.length !== 2)
+    throw new Error(`viewportSize must contain one '-', 'width-height'. e.g. '1920x1080`);
+}
+
+const arr = project.config.viewportSize.split(`x`);
+const height = arr[1];
+const widthArr = arr[0].split(`-`);
+
+const opctions = [`${widthArr[0]}/${height}`, ...(widthArr[1] ? [`${widthArr[1]}/${height}`] : [])];
 
 export function setTestSceneSignal(srcdoc: string) {
   const element = document.getElementById(`test`);

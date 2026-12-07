@@ -132,6 +132,7 @@ export function emptyProject(): TProject {
       author: ``,
       description: ``,
       startingSceneName: `MainScene`,
+      viewportSize: `1920x1080`,
       iconPath: ``,
       hydrateCanvasId: ``,
       devPerformanceInfo: false,

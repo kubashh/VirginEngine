@@ -1,15 +1,14 @@
 import { useCreateSignal } from "../signal";
-import { camelToTitleCase, getType, zswitch } from "../util";
+import { camelToTitleCase, zswitch } from "../util";
 import { BooleanInput } from "./BooleanInput";
 import { NumberInput } from "./NumberInput";
 import { StringInput } from "./StringInput";
 import { EnumInput } from "./EnumInput";
 
-export function TypeInput({ object, access, type: defType }: TypeInputProps) {
+export function TypeInput({ object, access, type }: TypeInputProps) {
   const sig = useCreateSignal(object[access], () => {
     object[access] = sig.get();
   });
-  const type = defType || sig.get().type || getType(sig.get());
 
   return (
     <div className="grid w-full grid-cols-[auto_1fr] gap-3">
@@ -24,7 +23,6 @@ export function TypeInput({ object, access, type: defType }: TypeInputProps) {
         string: () => <StringInput sig={sig} />,
         array: () => null,
         object: () => null,
-        function: () => null,
         enum: () => <EnumInput sig={sig} />,
         else: () => <div>Unsoported Element</div>,
       })}
@@ -35,5 +33,5 @@ export function TypeInput({ object, access, type: defType }: TypeInputProps) {
 type TypeInputProps = {
   object: TObj<any>;
   access: string;
-  type?: VTypes;
+  type: VTypes;
 };

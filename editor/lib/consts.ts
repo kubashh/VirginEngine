@@ -36,6 +36,7 @@ export type TConfig = {
   author: string;
   description: string;
   startingSceneName: string;
+  viewportSize: string;
   iconPath: string;
   hydrateCanvasId: string;
   devPerformanceInfo: boolean;

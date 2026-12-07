@@ -91,6 +91,7 @@ This document is for Humans contributors and for AI documentation makers
     "author": "YourNick", // author of game
     "description": "Minimal native project", // game description
     "startingSceneName": "MainScene", // Scene loader on engine run
+    "viewportSize": "1920x1080", // this looks screan aspect ratio and set word unit to value given. for targeting some resolution use this resolution as viewportSize (without px), it will also works in similar resolutions via auatomatic scaling. for desktop and mobile use `1920-2400x1080` or `1920-2520x1080`. important height cannot be range. shema: `WIDTHxHEIGHT` | `MIN_WIDTH-MAX_WIDTHxHEIGHT`
     "iconPath": "files.Assets.Images.Icons.MyIcon", // icon path for project
     "hydrateCanvasId": "", // if export should be js file with some external canvas id pass it here. in most cases live it empty (compiles to html)
     "devPerformanceInfo": false // this is development only flag that enables engine to print on screen ups, fps, objects, resources usage by parts (like Text render, Nodes update)
