@@ -1,6 +1,6 @@
 # VirginEngine game developer guide
 
-For VirginEngine 0.28.0-dev.8, revision `c80819c`. For the editable JSON format and a complete project, see [the AI reference](ai-reference.md).
+For VirginEngine 0.28.0-dev.10, revision `15d5a97`. For the editable JSON format and a complete project, see [the AI reference](ai-reference.md).
 
 ## Make a playable counter
 
@@ -37,7 +37,7 @@ Each script starts with a uniquely named JavaScript class. The engine constructs
 | `onActivate()`, `onDeactivate()` | During a change through `setActive(boolean)`, before the flag changes.                |
 | `onDestroy()`                    | During teardown. Cancel timers and release script-owned resources here.               |
 
-`await VirginEngine.loadScene("MainScene")` closes the current scene and starts the named scene. Use an existing scene key. During scene startup use `this.node` or pass an explicit parent when spawning. The engine assigns `VirginEngine.scene` after the scene constructor returns. `VirginEngine.quit()` stops the loop and closes the scene.
+`await VirginEngine.loadScene("MainScene")` closes the current scene and starts the named scene. Use an existing scene key. During scene startup use `this.node` or pass an explicit parent when spawning. The engine installs the new scene as current after its startup hooks run. `VirginEngine.quit()` stops the loop and closes the scene.
 
 ## Timing, input and drawing
 
@@ -65,29 +65,29 @@ class Crosshair {
 
 ## Nodes and prefabs
 
-Use `node.children` for direct children, `node.parent` for the parent and `node.Label` for a named child. `getChildByClass(MyScript)` returns the first matching direct child's **script instance** or null. `getChildrenByClass(MyScript)` returns all matching instances. Use unique names under each parent.
+Use `node.children` for direct children and `node.parent` for the parent. To find a named child, use `node.children.find((child) => child.name === "Label")`. Migrate old `node.Label` calls to an array or script-class lookup. `getChildByClass(MyScript)` returns the first matching direct child's **script instance** or null. `getChildrenByClass(MyScript)` returns all matching instances. Use unique names under each parent.
 
 Create a node prefab named **Token** in the **Prefabs** folder and set its transform and sprite. In a controller script, spawn an instance with the exact literal file path:
 
 ```js
 class TokenSpawner {
   start() {
-    const token = Node.create(file("files.Prefabs.Token"), this.node, "FirstToken");
+    const token = Node.create({ ...file("files.Prefabs.Token"), name: "FirstToken" }, this.node);
     token.position = { x: 40, y: 0 };
   }
 }
 ```
 
-`Node.create(props, parent?, name?)` constructs the hierarchy. It does not itself call script startup hooks. The scene startup loop can also visit newly appended nodes, so **omit the manual startup call when spawning inside scene startup**. For a spawn during gameplay, initialize any scripted descendants as well. `node.clone(parent?, name?)` calls the cloned root script's startup hook. Prefer a prefab for complex hierarchies. `node.destroy()` recursively destroys descendants. In this revision individual destruction can leave stale entries in the parent's children array.
+`Node.create(props, parent?)` constructs the hierarchy and takes the name from `props.name`. It does not itself call script startup hooks. The scene startup loop can also visit newly appended nodes, so **omit the manual startup call when spawning inside scene startup**. For a spawn during gameplay, initialize any scripted descendants as well. `node.clone(parent?)` preserves the name and calls the cloned scripts' startup hooks. Use a prefab for complex hierarchies because this revision can register cloned children twice and omits components such as Audio and Physics. `node.destroy()` recursively destroys descendants. In this revision individual destruction can leave stale entries in the parent's children array.
 
-Assign a whole `position` vector to shift immediate children by the displacement. Changing `position.x` directly moves only that node. Rotation is in degrees. Whole-vector scale assignment updates immediate child scale fields and reloads the node's sprite. Visibility and activation apply to each node individually. Use `setVisible(false)` to hide while continuing updates, and `setActive(false)` to suppress both. Serialized flags and z-index are currently ignored during creation. Assigning `zIndex` also leaves draw order unchanged.
+Assign a whole `position` vector to shift immediate children by the displacement. Changing `position.x` directly moves only that node. Rotation is in degrees. Whole-vector scale assignment updates immediate child scale fields and reloads the node's sprite. Visibility and activation apply to each node individually. Use the setter methods to keep the runtime update and sprite lists synchronized. Use `setVisible(false)` to hide while continuing updates, and `setActive(false)` to suppress both. Serialized flags and z-index are currently ignored during creation. Assigning `zIndex` also leaves draw order unchanged.
 
 ## Components
 
 | Component              | Working behavior                                                                                                                                                                                                                    |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Rect and Text          | Rect anchors use −1, 0 and 1 for left/center/right or top/middle/bottom. Text adds node position to that anchor. Change `node.text.value`, `color`, `fontSize`, `textAlign` or `textBaseline`.                                      |
-| Sprite                 | Assign an image asset in the Inspector. The sprite center is the viewport center minus node position. Positive X moves it left, positive Y up. Rotation currently applies an extra factor of π. Single-axis scaling can be skipped. |
+| Sprite                 | Assign an image asset in the Inspector. The sprite center is the viewport center minus node position. Positive X moves it left, positive Y up. Rotation is in degrees around the sprite center. Single-axis scaling can be skipped. |
 | Audio                  | Attach an audio asset. `node.audio.play(0)` starts at the beginning, `pause()` pauses, `currentTime` reads seconds, and assigning `loop` changes looping. Playback requests queue until a mouse press.                              |
 | Physics                | `gravity` changes vertical velocity each update. `addForce({ x, y })` shifts a target position and each update interpolates toward it. The initial target is assigned asynchronously.                                               |
 | Collider and Animation | Collider has no collision query or response. Animation stores frames, but the normal render loop does not advance it. Implement game-specific hit tests or frame selection in scripts.                                              |
@@ -104,4 +104,4 @@ Leave `hydrateCanvasId` empty to build standalone HTML. Set it to the ID of an e
 bun package/virginengine.ts build MyGame.virginengine MyGame.html
 ```
 
-For hydration, use a .js output path. Add `--dev` for development HTML. If Test shows a blank game, first check the starting scene, browser console, named script classes and exact asset paths. A broken image can stall startup because the loader only resolves on successful load.
+For hydration, use a .js output path. Add `--dev` for development HTML. If Test shows a blank game, first check the starting scene, browser console, named script classes and exact asset paths. A broken image can stall startup because the loader only resolves on successful load. If a valid nested script triggers the exporter's class-keyword error, move it onto a top-level controller and access the child through `children`.
