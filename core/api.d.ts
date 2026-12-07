@@ -57,7 +57,7 @@ export class Enbeded {
 export class Node {
   static create: (props: NodeProps, parent?: Node) => Node;
 
-  name?: string;
+  name: string;
   id: number;
   parent: Node;
   active: boolean;
@@ -67,8 +67,8 @@ export class Node {
   position: Vector2;
   rotation: number;
   scale: Vector2;
-  rect?: Vector2;
 
+  rect?: Vector2;
   text?: Text;
   sprite?: Sprite;
   physics?: Physics;
@@ -85,8 +85,6 @@ export class Node {
   getChildByClass: <T extends Node>(childClass: abstract new (...args: any[]) => T) => T | null;
   clone: (parent?: Node) => Node;
   destoy: () => void;
-
-  [key: string]: Node;
 }
 
 type ScriptInstance = {
@@ -102,7 +100,6 @@ type ScriptInstance = {
 
 type NodeProps = {
   name: string;
-  rect?: Vector2;
   parent: Node;
   active: boolean;
   visible: boolean;
@@ -113,6 +110,7 @@ type NodeProps = {
     scale: Vector2;
   };
 
+  rect?: Vector2;
   text?: {
     value: string;
     color: string;
@@ -133,7 +131,5 @@ type NodeProps = {
 
   script?: any; // ScriptInstance // before compilation it will be just text
 
-  children?: NodeProps[]; // future
-
-  [key: string]: any; // NodeProps
+  children?: NodeProps[];
 };

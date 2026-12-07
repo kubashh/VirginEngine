@@ -1,6 +1,6 @@
 {
   "name": "virgin-engine",
-  "version": "0.28.0-dev.9",
+  "version": "0.28.0-dev.10",
   "license": "MIT",
   "scripts": {
     "dev": "bun --watch scripts/scripts.ts dev",

@@ -1,4 +1,4 @@
-import { type TFile, type TObj, type VTypes } from "../../lib/types";
+import { type TFile, type TFileNode, type TObj, type VTypes } from "../../lib/types";
 import { capitalize, deepCopy } from "../../lib/util";
 import { useRefresh } from "../../lib/hooks";
 import { TypeInput } from "../../lib/typeInput/TypeInput";
@@ -69,7 +69,7 @@ function Components({ name, object }: ComponentsProps) {
       <Component object={object} name="sprite" component={sprite} refresh={refresh} />
       <Component object={object} name="physics" component={physics} refresh={refresh} />
       <Component object={object} name="audio" component={audio} refresh={refresh} />
-      <Component object={object} name="script" component={script} refresh={refresh} />
+      <Script object={object as TFileNode} refresh={refresh} />
 
       {/* add specific component if not exists */}
       <AddComponent object={object} name="rect" component={rect} refresh={refresh} />
@@ -96,15 +96,11 @@ function Component({ object, name, component, refresh }: ComponentProps) {
   completeObjectEmptyFileds(object, name, component);
 
   return object[name] ? (
-    typeof component.initValue === `string` ? (
-      <Script object={object} refresh={refresh} />
-    ) : (
-      <InspectorSection key={name} text={capitalize(name)} onRemove={onRemove}>
-        {toChildren(object, name, component).map((props) => (
-          <TypeInput key={props.access} object={props.object} access={props.access} type={props.type} />
-        ))}
-      </InspectorSection>
-    )
+    <InspectorSection key={name} text={capitalize(name)} onRemove={onRemove}>
+      {toChildren(object[name], component).map((props) => (
+        <TypeInput key={props.access} object={props.object} access={props.access} type={props.type} />
+      ))}
+    </InspectorSection>
   ) : null;
 }
 
@@ -125,18 +121,18 @@ function completeObjectEmptyFileds(object: TObj<any>, name: string, component: T
   }
 }
 
-function toChildren(object: TFile, name: string, component: TComponent) {
+function toChildren(object: TFile, component: TComponent): TtoChildren {
   return Object.keys(component.initValue).reduce(
     (prev, access) => [
       ...prev,
       {
-        object: object[name],
+        object: object,
         access: access,
         // @ts-ignore
         type: component.types[access],
       },
     ],
-    [] as { object: TFile; access: string; type: VTypes }[],
+    [] as TtoChildren,
   );
 }
 
@@ -166,13 +162,15 @@ type TComponent = {
   remove?: string[];
 };
 
+type TtoChildren = { object: TFile; access: string; type: VTypes }[];
+
 type ComponentsProps = {
-  object: TFile;
+  object: TObj<any>;
   name: string;
 };
 
 type ComponentProps = {
-  object: TFile;
+  object: TObj<any>;
   name: string;
   component: TComponent;
   refresh: () => void;

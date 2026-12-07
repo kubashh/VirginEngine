@@ -1,5 +1,5 @@
 import { type TFile, type TObj } from "./types";
-import { files, keywords } from "./consts";
+import { files } from "./consts";
 
 export function deepCopy<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
@@ -24,10 +24,6 @@ export function camelToTitleCase(text: string): string {
   return capitalize(text.replace(/([a-z])([A-Z])/g, `$1 $2`));
 }
 
-export function isCustomProp(text: string): boolean {
-  return !isCapitalized(text) && !keywords.includes(text);
-}
-
 export function isCapitalized(name: string): boolean {
   return /^[A-Z]/.test(name);
 }
@@ -40,11 +36,11 @@ export function decapitalize(str: string): string {
 }
 
 // get file by path
-export function fileFromPath(path: string): TFile {
+export function fileFromPath<T = TFile>(path: string): T {
   return path
     .split(`.`)
     .slice(1)
-    .reduce((prev, key) => prev[key], files);
+    .reduce((prev, key) => prev[key], files) as T;
 }
 
 // zig-like switch

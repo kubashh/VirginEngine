@@ -1,5 +1,14 @@
 export type TObj<T> = Record<string, T>;
 
+export type TProject = {
+  files: TFileFolder;
+  config: TConfig;
+  metadata: {
+    modifiedDate: number;
+    editorVersion: string;
+  };
+};
+
 export type TConfig = {
   gameName: string;
   version: string;
@@ -12,35 +21,81 @@ export type TConfig = {
   devPerformanceInfo: boolean;
 };
 
-export type TFile = {
-  type: `none` | `folder` | `node` | `scene` | `img` | `audio`;
-} & TObj<any | TNode>;
-
-export type TProject = {
-  files: TFile;
-  config: TConfig;
-  metadata: {
-    // TODO same data as local storage
-    modifiedDate: number;
-    editorVersion: string;
-  };
-};
-
 export type ProjectMetadata = {
   modifiedDate: number;
   editorVersion: string;
 };
 
-export type TTransform = {
-  position: { x: number; y: number };
-  rotation: number;
-  scale: { x: number; y: number };
+export type TFile = TFileNode | TFileScene | TFileImg | TFileAudio | TFileFolder;
+
+export type TFileFolder = {
+  // @ts-ignore
+  type: `folder`;
+  [key: string]: TFile | any;
 };
 
-export type TNode = {
-  transform: TTransform;
+export type TFileNode = {
+  type: `node`;
+  name: string;
+  active: boolean;
+  visible: boolean;
+  zIndex: number;
+  transform: {
+    position: Vector2;
+    rotation: number;
+    scale: Vector2;
+  };
+
+  text?: {
+    value: string;
+    color: string;
+    fontSize: number;
+    textAlign: `left` | `center` | `right`;
+    textBaseline: `bottom` | `middle` | `top`;
+  };
   sprite?: { color: string; path: string };
-  [key: string]: TTransform | { color: string; path: string } | string | number | undefined;
+  physics?: { gravity: boolean };
+  audio?: { path: string; loop?: boolean };
+
+  collider?: {};
+  animation?: {
+    position: Vector2;
+    rotation: number;
+    scale: Vector2;
+  };
+
+  script?: any; // ScriptInstance // before compilation it will be just text
+
+  children?: TFileNode[];
+};
+
+export type TFileScene = {
+  type: `scene`;
+  name: string;
+  children: TFileNode[];
+};
+
+export type TFileImg = {
+  type: `img`;
+  src: string;
+  quality: number;
+};
+
+export type TFileAudio = {
+  type: `audio`;
+  src: string;
+  quality: number;
+};
+
+export type TTransform = {
+  position: Vector2;
+  rotation: number;
+  scale: Vector2;
+};
+
+export type Vector2 = {
+  x: number;
+  y: number;
 };
 
 export type VTypes = `boolean` | `number` | `string` | `array` | `object` | `function` | `enum` | `script`;

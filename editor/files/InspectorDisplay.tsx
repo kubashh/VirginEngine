@@ -1,4 +1,4 @@
-import { type TFile } from "../lib/types";
+import { type TFileAudio, type TFileImg } from "../lib/types";
 import { useCreateSignal } from "../lib/signal";
 import { fileFromPath, zswitch } from "../lib/util";
 import { TypeInput } from "../lib/typeInput/TypeInput";
@@ -18,7 +18,7 @@ export function InspectorDisplay({ path, file, name }: InspectorDisplayProps) {
 
 function InspectorImgAudioGrabber({ file, path, name }: InspectorDisplayProps) {
   const srcSignal = useCreateSignal(file.src, () => {
-    if (path) fileFromPath(path).src = srcSignal.get(); // it is needed for getting object evry time signal updated (can't use object "file")
+    if (path) fileFromPath<TFileImg | TFileAudio>(path).src = srcSignal.get(); // it is needed for getting object evry time signal updated (can't use object "file")
   });
 
   if (![`img`, `audio`].includes(file.type)) return null;
@@ -36,6 +36,6 @@ function InspectorImgAudioGrabber({ file, path, name }: InspectorDisplayProps) {
 
 type InspectorDisplayProps = {
   path?: string;
-  file: TFile;
+  file: TFileImg | TFileAudio;
   name: string;
 };

@@ -1,4 +1,4 @@
-import { type TFile } from "../lib/types";
+import { type TFileScene } from "../lib/types";
 import { createSignal } from "../lib/signal";
 import { files } from "../lib/consts";
 import { useRefresh } from "../lib/hooks";
@@ -6,13 +6,13 @@ import { Window } from "../lib/components/Window";
 import { Node } from "./Node";
 import { setInspector } from "../inspector/Inspector";
 
-const hierarchySignal = createSignal<TFile>(files.Scenes.MainScene, () => {
+const hierarchySignal = createSignal<TFileScene>(files.Scenes.MainScene, () => {
   setInspector(null); // close inspector
 });
 
 const refreshHierarchyRef = { refresh() {} };
 
-export function setHierarchy(file: TFile) {
+export function setHierarchy(file: TFileScene) {
   hierarchySignal.set(file);
 }
 

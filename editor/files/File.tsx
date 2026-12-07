@@ -12,7 +12,7 @@ import { getDragData, setDragData } from "../ui/DragData";
 import { setNameInput } from "../ui/NameInput";
 import { setContextMenu } from "../ui/ContextMenu";
 
-export function File({ parent, file, name, deep, path = `files` }: FileProps) {
+export function File({ parent, file, name, deep, path }: FileProps) {
   const isMain = deep === 0;
   const isScenes = name === `Scenes`;
   if (!isMain) path += `.${name}`;
@@ -36,7 +36,7 @@ export function File({ parent, file, name, deep, path = `files` }: FileProps) {
 
   const onDoubleClick = () => file.type === `scene` && setHierarchy(file);
 
-  function ChildsElement() {
+  function ChildrenElement() {
     return (
       file.type !== `scene` &&
       Object.keys(file).map(
@@ -122,20 +122,20 @@ export function File({ parent, file, name, deep, path = `files` }: FileProps) {
       });
     },
 
-    ChildsElement,
+    ChildrenElement,
     onMouseUp,
     onDoubleClick,
   });
 }
 
-function getSrcFromFile(file: TFile) {
-  return (file.type === `img` && file?.src) || (file.type === `audio` && audioIconSrc);
+function getSrcFromFile(file: TFile): string | undefined {
+  return file.type === `img` ? file?.src : file.type === `audio` ? audioIconSrc : undefined;
 }
 
 type FileProps = {
-  parent: TFile;
-  file: TFile;
+  parent: any;
+  file: any;
   name: string;
-  path?: string;
+  path: string;
   deep: number;
 };

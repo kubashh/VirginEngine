@@ -14,9 +14,7 @@ export function preprocessing(buildObject: BuildObject) {
   mediaPaths = [];
 
   nodes = getAllNodes(files);
-  console.log(nodes);
 
-  legacyNodeAndScenesChildrenToNewSystem();
   optimizeAssets();
 
   moveScenes();
@@ -161,33 +159,19 @@ function deleteEmptyFolders(parent: TObj<any>, key: string, file: TObj<any>) {
   }
 }
 
-// temp bridge of current file system and new Node based
-function legacyNodeAndScenesChildrenToNewSystem() {
-  const scenes: TObj<any>[] = Object.values<any>(files.Scenes).filter((value) => value !== `folder`);
-
-  for (const node of [...nodes, ...scenes]) {
-    node.children = [];
-    for (const key in node) {
-      if (key[0].toUpperCase() === key[0]) {
-        node.children.push(node[key]);
-        delete node[key];
-      }
-    }
-  }
-}
-
 // returns nodes from scenes and files (prefabs), but not scenes
 function getAllNodes(file: TObj<any>): TObj<any>[] {
   const nodes: TObj<any>[] = [];
 
   for (const key in file) {
     if (typeof file[key] === `object`) {
-      if ([`folder`, `node`, `scene`].includes(file.type)) {
+      if ([`folder`].includes(file.type)) {
         nodes.push(...getAllNodes(file[key]));
+      } else if ([`node`, `scene`].includes(file.type)) {
+        for (const child of file.children ?? []) {
+          nodes.push(...getAllNodes(child));
+        }
       }
-      // else if ([`node`, `scene`].includes(file.type) && file.children) {
-      //   nodes.push(...getAllNodes(file.children));
-      // }
     }
   }
 

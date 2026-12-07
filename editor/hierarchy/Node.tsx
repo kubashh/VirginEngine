@@ -1,6 +1,4 @@
-import { type TFile, type TObj } from "../lib/types";
-import { keywords } from "../lib/consts";
-import { deepCopy, isCapitalized } from "../lib/util";
+import { type TFileNode } from "../lib/types";
 import { useArrow } from "../lib/hooks";
 import { FileElement } from "../lib/components/FileElement";
 import { refreshHierarchy } from "./Hierarchy";
@@ -11,34 +9,34 @@ import { setInspector } from "../inspector/Inspector";
 import { setComponents } from "./components/componentsLib";
 import { setContextMenu } from "../ui/ContextMenu";
 
-export function Node({ parent, name, object, deep = 0 }: NodeProps) {
+export function Node({ parent, name, object, deep }: NodeProps) {
   const isMain = deep === 0;
-  const childs = getChilds(object);
-  const haveChilds = Object.keys(childs)?.length > 0;
+  if (!object.children) object.children = [];
+  const children: any[] = object.children;
 
-  const arrowSignal = useArrow(isMain, haveChilds);
+  const arrowSignal = useArrow(isMain, children.length > 0);
 
   const onMouseUp = () => {
     const dragData = getDragData();
 
     if (!dragData || dragData.name === name || dragData.file.type !== `node`) return;
 
-    for (const key in childs) {
-      if (key === dragData.name) return;
+    for (const child of children) {
+      if (child.name === dragData.name) return;
     }
 
-    object[dragData.name] = deepCopy(dragData.file);
+    object.children.push(dragData.file);
     // hierarchy to hierarchy is moving
     if (dragData.from === `hierarchy`) {
-      delete dragData.parent[dragData.name];
+      deleteNode(dragData.parent, dragData.file);
     }
 
     refreshHierarchy();
   };
 
-  function ChildsElement() {
-    return Object.entries(childs).map(([key, value]) => (
-      <Node parent={object} object={value} key={key} name={key} deep={deep + 1} />
+  function ChildrenElement() {
+    return children.map((child: any) => (
+      <Node parent={object} object={child} key={child.name} name={child.name} deep={deep + 1} />
     ));
   }
 
@@ -46,7 +44,7 @@ export function Node({ parent, name, object, deep = 0 }: NodeProps) {
     deep,
     name,
     arrowSignal,
-    ChildsElement,
+    ChildrenElement,
     onClick: () =>
       !isMain
         ? setComponents({ object, name })
@@ -64,7 +62,7 @@ export function Node({ parent, name, object, deep = 0 }: NodeProps) {
             cb: (newName: string) => {
               if (Object.keys(object).includes(newName)) return;
 
-              object[newName] = defaultNode();
+              object.children.push(defaultNode(newName));
 
               arrowSignal.set(true);
               refreshHierarchy();
@@ -78,8 +76,7 @@ export function Node({ parent, name, object, deep = 0 }: NodeProps) {
               cb: (newName: string) => {
                 if (name === newName || parent[newName]) return;
 
-                delete parent[name];
-                parent[newName] = object;
+                object.name = newName;
                 refreshHierarchy();
               },
               value: name,
@@ -88,7 +85,7 @@ export function Node({ parent, name, object, deep = 0 }: NodeProps) {
         Delete:
           !isMain &&
           (() => {
-            delete parent[name];
+            deleteNode(parent, object);
             refreshHierarchy();
           }),
       });
@@ -98,16 +95,14 @@ export function Node({ parent, name, object, deep = 0 }: NodeProps) {
   });
 }
 
-function getChilds(obj: TFile): TObj<TFile> {
-  return Object.keys(obj).reduce(
-    (prev, key) => (!keywords.includes(key) && isCapitalized(key) ? { [key]: obj[key], ...prev } : prev),
-    {},
-  );
+function deleteNode(parent: TFileNode, object: TFileNode) {
+  parent.children!.splice(parent.children!.indexOf(object), 1);
 }
 
-function defaultNode() {
+function defaultNode(name: string): TFileNode {
   return {
     type: `node`,
+    name: name,
     active: true,
     visible: true,
     zIndex: 0,
@@ -116,12 +111,13 @@ function defaultNode() {
       rotation: 0,
       scale: { x: 1, y: 1 },
     },
+    children: [],
   };
 }
 
 type NodeProps = {
-  parent: TFile;
-  object: TFile;
+  parent: any;
+  object: any;
   name: string;
   deep: number;
 };

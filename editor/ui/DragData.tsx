@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { type TFile } from "../lib/types";
 import { createSignal } from "../lib/signal";
 import { setCursorPointer } from "../lib/util";
 
@@ -65,6 +64,6 @@ function handleMouseUp() {
 type TDragData = {
   name: string;
   from: `hierarchy` | `files`;
-  file: TFile;
-  parent: TFile;
+  file: any;
+  parent: any;
 };

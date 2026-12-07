@@ -52,7 +52,7 @@ export class Node implements TNode {
       node.scriptInstance!.node = node;
     }
 
-    for (const child of props.children) {
+    for (const child of props.children ?? []) {
       Node.create(child, node);
     }
 
@@ -297,18 +297,16 @@ type TNode = {
   setVisible(visible: boolean): void;
   clone: (parent?: Node, name?: string) => TNode;
   destroy: () => void;
-
-  [key: string]: any; // TNode
 };
 
 type NodeProps = {
   name: string;
-  rect?: Vector2;
   active: boolean;
   visible: boolean;
   zIndex: number;
-  transform?: TransformProps;
+  transform: TransformProps;
 
+  rect?: Vector2;
   text?: TextProps;
   sprite?: SpriteProps;
   physics?: PhysicsProps;
@@ -319,9 +317,7 @@ type NodeProps = {
 
   script?: any;
 
-  children: NodeProps[]; // future
-
-  [key: string]: any; // NodeProps
+  children?: NodeProps[];
 };
 
 type TransformProps = {

@@ -1,4 +1,4 @@
-import { type TConfig, type TFile, type TObj, type TProject } from "../lib/types";
+import { type TConfig, type TFileFolder, type TObj, type TProject } from "../lib/types";
 import { buildJs } from "./jsCode";
 
 // build project
@@ -44,7 +44,7 @@ function fmtSize(n: number): string {
   return `${(n / 1000).toFixed(3)} kB`.padStart(12, ` `);
 }
 
-async function buildHtml(config: TConfig, files: TFile, jsCode: string): Promise<string> {
+async function buildHtml(config: TConfig, files: TFileFolder, jsCode: string): Promise<string> {
   const iconSrc = config.iconPath
     .split(`.`)
     .slice(1)

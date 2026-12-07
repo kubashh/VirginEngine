@@ -1,7 +1,7 @@
 import { version as virginEngineVersion } from "../../../package.json";
 import audioIconSrc from "./AudioIcon.png";
 import { boxSprite, happyBoxSprite, inpactSound } from "./rawSrc";
-import { type TFile, type TProject } from "../types";
+import { type TFileAudio, type TFileImg, type TFileNode, type TProject } from "../types";
 
 export { audioIconSrc, virginEngineVersion };
 
@@ -10,18 +10,18 @@ export const defaultAssets = {
     type: `img`,
     src: boxSprite,
     quality: 1,
-  } as TFile,
+  } as TFileImg,
   happyBoxImg: {
     type: `img`,
     src: happyBoxSprite,
     quality: 1,
-  } as TFile,
+  } as TFileImg,
   audio: {
     type: `audio`,
     src: ``,
     quality: 1,
-    audoplay: false,
-  } as TFile,
+    loop: false,
+  } as TFileAudio,
 };
 
 export function emptyProject(): TProject {
@@ -42,47 +42,48 @@ export function emptyProject(): TProject {
           name: `MainScene`,
           type: `scene`,
 
-          children: [],
-          Parent: {
-            type: `node`,
-            name: `Parent`,
-            active: true,
-            visible: true,
-            zIndex: 0,
-            transform: {
-              position: { x: 0, y: 0 },
-              rotation: 0,
-              scale: { x: 1, y: 1 },
-            },
-            script: `class ParentController {
+          children: [
+            {
+              type: `node`,
+              name: `Parent`,
+              active: true,
+              visible: true,
+              zIndex: 0,
+              transform: {
+                position: { x: 0, y: 0 },
+                rotation: 0,
+                scale: { x: 1, y: 1 },
+              },
+              script: `class ParentController {
   start() {
     for(let i = 0; i < 20; i++)
       Node.create(file(\`files.Prefabs.BoxPrefab\`), this.node);
   }
 }
   `,
-            children: [],
-          },
-          AudioController: {
-            type: `node`,
-            name: `AudioController`,
-            active: true,
-            visible: true,
-            zIndex: 0,
-            transform: {
-              position: { x: 0, y: 0 },
-              rotation: 0,
-              scale: { x: 1, y: 1 },
+              children: [],
             },
-            audio: { path: `files.Assets.Audio.InpactSound`, autoplay: false },
-            script: `class AudioController {
+            {
+              type: `node`,
+              name: `AudioController`,
+              active: true,
+              visible: true,
+              zIndex: 0,
+              transform: {
+                position: { x: 0, y: 0 },
+                rotation: 0,
+                scale: { x: 1, y: 1 },
+              },
+              audio: { path: `files.Assets.Audio.InpactSound`, loop: false },
+              script: `class AudioController {
   start() {
     this.node.audio.play(0);
   }
 }
 `,
-            children: [],
-          },
+              children: [],
+            },
+          ],
         },
       },
 
@@ -131,7 +132,8 @@ export function emptyProject(): TProject {
   }
 }
 `,
-        },
+          children: [],
+        } as TFileNode,
       },
     },
     config: {

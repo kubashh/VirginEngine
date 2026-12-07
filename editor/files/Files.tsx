@@ -22,5 +22,5 @@ export function Files() {
 function FilesComponent() {
   refreshFilesRef.refresh = useRefresh();
 
-  return <File file={files} name="files" deep={0} parent={{ type: `folder` }} />;
+  return <File parent={{ type: `folder` }} file={files} name="files" path="files" deep={0} />;
 }

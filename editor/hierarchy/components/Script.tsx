@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { type TFile } from "../../lib/types";
+import { type TFileNode, type TObj } from "../../lib/types";
 import { useRefresh } from "../../lib/hooks";
 import { InspectorSection } from "../../inspector/InspectorSection";
 
@@ -40,11 +40,11 @@ function ScriptInput({ object, access }: StringInputProps) {
 }
 
 type StringInputProps = {
-  object: TFile;
+  object: TObj<any>;
   access: string;
 };
 
 type ScriptProps = {
-  object: TFile;
+  object: TFileNode;
   refresh: () => void;
 };

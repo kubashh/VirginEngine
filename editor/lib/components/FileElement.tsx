@@ -1,6 +1,6 @@
 import { type ArrowSignal } from "../hooks";
 
-export function FileElement({ deep, name, ChildsElement, arrowSignal, ...props }: FileElementProps) {
+export function FileElement({ deep, name, ChildrenElement, arrowSignal, ...props }: FileElementProps) {
   const open = arrowSignal.use();
 
   return (
@@ -9,7 +9,7 @@ export function FileElement({ deep, name, ChildsElement, arrowSignal, ...props }
         {arrowSignal.component}
         <div className="cursor-pointer hover:text-zinc-400" {...props} children={name} />
       </div>
-      {open ? <ChildsElement /> : null}
+      {open ? <ChildrenElement /> : null}
     </>
   );
 }
@@ -17,6 +17,6 @@ export function FileElement({ deep, name, ChildsElement, arrowSignal, ...props }
 type FileElementProps = {
   deep: number;
   name: string;
-  ChildsElement: React.FC;
+  ChildrenElement: React.FC;
   arrowSignal: ArrowSignal;
 } & React.HTMLProps<HTMLDivElement>;
