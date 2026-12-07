@@ -91,6 +91,7 @@
 - **fixed** legacy child access (Parent.ChildName)
 - **add** `config.viewportSize` - editor only
 - **add** API `node.getChildByClass(childClass)`
+- **codespace** more explicit TypeInput
 
 ## 0.27.0 (5 Dec 2026) (https://github.com/kubashh/VirginEngine/commit/fb7a51d10e7e6042c0dadf14b490996987a07d4b, compiled 831.587 kB, 831.152 kB (0.439 kB (html) 18.754 kB (css) 776.443 kB (js) 35.516 kB (media)))
 

@@ -48,7 +48,7 @@ export function Node({ parent, name, object, deep = 0 }: NodeProps) {
     ChildsElement,
     onClick: () =>
       !isMain
-        ? setComponents({ parent, object, name })
+        ? setComponents({ object, name })
         : setInspector(<InspectorDisplay file={object} name={name} />),
     onMouseDown: () => {
       if (!isMain) setDragData({ from: `hierarchy`, parent, file: object, name });

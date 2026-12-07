@@ -1,24 +1,21 @@
 import { type TTransform } from "../../lib/consts";
 import { InspectorSection } from "../../inspector/InspectorSection";
+import { TypeInput } from "../../lib/typeInput/TypeInput";
 
 export function Transform({ transform }: TransformProps) {
   return (
     <>
-      <InspectorSection
-        text="Position"
-        childs={[
-          { object: transform.position, access: `x` },
-          { object: transform.position, access: `y` },
-        ]}
-      />
-      <InspectorSection text="Rotation" childs={[{ object: transform, access: `rotation` }]} />
-      <InspectorSection
-        text="Scale"
-        childs={[
-          { object: transform.scale, access: `x` },
-          { object: transform.scale, access: `y` },
-        ]}
-      />
+      <InspectorSection text="Position">
+        <TypeInput object={transform.position} access="x" type="number" />
+        <TypeInput object={transform.position} access="y" type="number" />
+      </InspectorSection>
+      <InspectorSection text="Rotation">
+        <TypeInput object={transform} access="rotation" type="number" />
+      </InspectorSection>
+      <InspectorSection text="Scale">
+        <TypeInput object={transform.scale} access="x" type="number" />
+        <TypeInput object={transform.scale} access="y" type="number" />
+      </InspectorSection>
     </>
   );
 }

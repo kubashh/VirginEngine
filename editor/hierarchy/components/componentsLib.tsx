@@ -1,5 +1,5 @@
 import { type TFile } from "../../lib/consts";
-import { capitalize, deepCopy } from "../../lib/util";
+import { capitalize, deepCopy, getType } from "../../lib/util";
 import { useRefresh } from "../../lib/hooks";
 import { TypeInput } from "../../lib/typeInput/TypeInput";
 import { Enum } from "../../lib/typeInput/EnumInput";
@@ -24,76 +24,69 @@ const physics: TComponent = { initValue: { gravity: true } };
 const audio: TComponent = { initValue: { path: ``, loop: false } };
 const script: TComponent = { initValue: `class MyScript {\n}\n` };
 
-const components: TObj<TComponent> = { rect, text, sprite, physics, audio, script };
-
 export function setComponents(props: ComponentsProps) {
   setInspector(<Components {...props} />);
 }
 
-function Components(props: ComponentsProps) {
+function Components({ name, object }: ComponentsProps) {
   const refresh = useRefresh();
 
   return (
-    <div key={JSON.stringify(props)}>
-      <h2 className="mb-3 ml-3 text-xl font-bold">{props.name}</h2>
-      <TypeInput object={props.object} access="active" type="boolean" />
-      <TypeInput object={props.object} access="visible" type="boolean" />
-      <TypeInput object={props.object} access="zIndex" type="number" />
-      <Transform transform={props.object.transform} />
-      {Object.keys(components)
-        .toSorted((a, b) => Number(!!props.object[b]) - Number(!!props.object[a]))
-        .map((key) => (
-          <Component refresh={refresh} {...props} key={key} name={key} />
-        ))}
+    <div key={`${name}${JSON.stringify(object)}`}>
+      <h2 className="mb-3 ml-3 text-xl font-bold">{name}</h2>
+      <TypeInput object={object} access="active" type="boolean" />
+      <TypeInput object={object} access="visible" type="boolean" />
+      <TypeInput object={object} access="zIndex" type="number" />
+      <Transform transform={object.transform} />
+
+      {/* components if exists */}
+      <Component object={object} name="rect" component={rect} refresh={refresh} />
+      <Component object={object} name="text" component={text} refresh={refresh} />
+      <Component object={object} name="sprite" component={sprite} refresh={refresh} />
+      <Component object={object} name="physics" component={physics} refresh={refresh} />
+      <Component object={object} name="audio" component={audio} refresh={refresh} />
+      <Component object={object} name="script" component={script} refresh={refresh} />
+
+      {/* add specific component if not exists */}
+      <AddComponent object={object} name="rect" component={rect} refresh={refresh} />
+      <AddComponent object={object} name="text" component={text} refresh={refresh} />
+      <AddComponent object={object} name="sprite" component={sprite} refresh={refresh} />
+      <AddComponent object={object} name="physics" component={physics} refresh={refresh} />
+      <AddComponent object={object} name="audio" component={audio} refresh={refresh} />
+      <AddComponent object={object} name="script" component={script} refresh={refresh} />
     </div>
   );
 }
 
-function Component({ name, refresh, required, ...props }: ComponentProps) {
-  const remove = () => {
-    if (components[name].remove) {
-      for (const key of components[name].remove) {
-        delete props.object[key];
+function Component({ object, name, component, refresh }: ComponentProps) {
+  const onRemove = () => {
+    if (component.remove) {
+      for (const key of component.remove) {
+        delete object[key];
       }
     }
-    delete props.object[name];
+    delete object[name];
     refresh();
   };
 
-  const addComponent = () => {
-    if (required) return;
+  completeObjectEmptyFileds(object, name, component);
 
-    props.object[name] = deepCopy(components[name].initValue);
-    if (components[name].deps) {
-      for (const key of components[name].deps) {
-        if (!props.object[key]) props.object[key] = deepCopy(components[key].initValue);
-      }
-    }
-
-    refresh();
-  };
-
-  completeObjectEmptyFileds(props.object, name);
-
-  return props.object[name] ? (
-    typeof components[name].initValue === `string` ? (
-      <Script object={props.object} refresh={refresh} />
+  return object[name] ? (
+    typeof component.initValue === `string` ? (
+      <Script object={object} refresh={refresh} />
     ) : (
-      <InspectorSection
-        key={name}
-        text={capitalize(name)}
-        childs={toChildren(props.object, name, components[name].initValue)}
-        {...{ ...props, onRemove: !required ? remove : undefined }}
-      />
+      <InspectorSection key={name} text={capitalize(name)} onRemove={onRemove}>
+        {toChildren(object, name, component.initValue).map((props) => (
+          <TypeInput key={props.access} object={props.object} access={props.access} type={props.type} />
+        ))}
+      </InspectorSection>
     )
-  ) : (
-    <AddComponent text={capitalize(name)} onClick={addComponent} />
-  );
+  ) : null;
 }
 
 // prevent object empty filed errer when some prop is added & remove legacy filds
-function completeObjectEmptyFileds(object: TObj<any>, name: string) {
-  const componentInitValue = components[name].initValue;
+function completeObjectEmptyFileds(object: TObj<any>, name: string, component: TComponent) {
+  const componentInitValue = component.initValue;
   if (typeof componentInitValue === `object`) {
     // add empty filed features
     for (const key in componentInitValue) {
@@ -110,23 +103,35 @@ function completeObjectEmptyFileds(object: TObj<any>, name: string) {
 
 function toChildren(object: TFile, name: string, obj: TObj<any>) {
   return Object.keys(obj).reduce(
-    (prev, e) => [
+    (prev, access) => [
       ...prev,
       {
         object: object[name],
-        access: e,
+        access: access,
+        type: getType(object[name][access]),
       },
     ],
-    [] as { object: TFile; access: string }[],
+    [] as { object: TFile; access: string; type: VTypes }[],
   );
 }
 
-function AddComponent({ text, onClick }: AddComponentProps) {
-  return (
-    <button className="mt-3 mb-6 px-3 py-2 hover:text-zinc-400" onClick={onClick}>
-      + {text}
+function AddComponent({ object, name, component, refresh }: AddComponentProps) {
+  const addComponent = () => {
+    object[name] = deepCopy(component.initValue);
+    if (component.deps) {
+      for (const key of component.deps) {
+        if (!object[key]) object[key] = deepCopy(component.initValue);
+      }
+    }
+
+    refresh();
+  };
+
+  return !object[name] ? (
+    <button className="mt-3 mb-6 px-3 py-2 hover:text-zinc-400" onClick={addComponent}>
+      + {capitalize(name)}
     </button>
-  );
+  ) : null;
 }
 
 type TComponent = {
@@ -135,21 +140,16 @@ type TComponent = {
   remove?: string[];
 };
 
-type AddComponentProps = {
-  text: string;
-  onClick: () => void;
-};
-
 type ComponentsProps = {
-  name: string;
-  parent: TFile;
   object: TFile;
+  name: string;
 };
 
 type ComponentProps = {
-  name: string;
-  required?: boolean;
-  refresh: () => void;
-  parent: TFile;
   object: TFile;
+  name: string;
+  component: TComponent;
+  refresh: () => void;
 };
+
+type AddComponentProps = ComponentProps;

@@ -1,7 +1,4 @@
-import { getType } from "../lib/util";
-import { TypeInput } from "../lib/typeInput/TypeInput";
-
-export function InspectorSection({ text, onRemove, childs, children }: InspectorSectionProps) {
+export function InspectorSection({ text, onRemove, children }: InspectorSectionProps) {
   return (
     <div className="mt-4 border-b-2 border-zinc-950 pb-2">
       <div className="flex">
@@ -12,14 +9,6 @@ export function InspectorSection({ text, onRemove, childs, children }: Inspector
           </button>
         ) : null}
       </div>
-      {childs?.map((props) => (
-        <TypeInput
-          key={props.access}
-          object={props.object}
-          access={props.access}
-          type={props.type ?? getType(props.object)}
-        />
-      ))}
       {children}
     </div>
   );
@@ -28,12 +17,5 @@ export function InspectorSection({ text, onRemove, childs, children }: Inspector
 type InspectorSectionProps = {
   text: string;
   onRemove?: () => void;
-  childs?: Variable[];
-  children?: React.ReactNode;
-};
-
-type Variable = {
-  object: TObj<any>;
-  access: string;
-  type?: VTypes;
+  children: React.ReactNode;
 };

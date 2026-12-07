@@ -68,7 +68,7 @@ export function File({ parent, file, name, deep, path = `files` }: FileProps) {
     onClick: () =>
       file.type !== `node`
         ? setInspector(<InspectorDisplay path={path} file={file} name={name} />)
-        : setComponents({ parent, object: file, name }),
+        : setComponents({ object: file, name }),
     onMouseDown: () => {
       if (!isMain) setDragData({ from: `files`, parent, file, name });
     },
