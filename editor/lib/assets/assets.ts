@@ -1,7 +1,7 @@
 import { version as virginEngineVersion } from "../../../package.json";
 import audioIconSrc from "./AudioIcon.png";
 import { boxSprite, happyBoxSprite, inpactSound } from "./rawSrc";
-import { type TFile, type TProject } from "../consts";
+import { type TFile, type TProject } from "../types";
 
 export { audioIconSrc, virginEngineVersion };
 

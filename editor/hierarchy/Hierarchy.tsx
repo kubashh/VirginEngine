@@ -1,5 +1,6 @@
+import { type TFile } from "../lib/types";
 import { createSignal } from "../lib/signal";
-import { files, type TFile } from "../lib/consts";
+import { files } from "../lib/consts";
 import { useRefresh } from "../lib/hooks";
 import { Window } from "../lib/components/Window";
 import { Node } from "./Node";

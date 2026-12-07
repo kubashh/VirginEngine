@@ -1,32 +1,35 @@
+import { type TObj, type VTypes } from "../types";
 import { useCreateSignal } from "../signal";
 import { camelToTitleCase, zswitch } from "../util";
 import { BooleanInput } from "./BooleanInput";
 import { NumberInput } from "./NumberInput";
 import { StringInput } from "./StringInput";
-import { EnumInput, type TEnum } from "./EnumInput";
+import { EnumInput, type TEnumType } from "./EnumInput";
 
 export function TypeInput({ object, access, type }: TypeInputProps) {
   const sig = useCreateSignal(object[access], () => {
     object[access] = sig.get();
   });
 
-  const strType: VTypes | `enum` = typeof type === `string` ? type : `enum`;
-
   return (
     <div className="grid w-full grid-cols-[auto_1fr] gap-3">
       <div className="flex gap-3">
         <span>{camelToTitleCase(access)}</span>
-        <span className="text-green-500">: {strType}</span>
+        <span className="text-green-500">: {type}</span>
         <span>=</span>
       </div>
-      {zswitch(strType, {
+      {zswitch(type, {
         boolean: () => <BooleanInput sig={sig} />,
         number: () => <NumberInput sig={sig} />,
         string: () => <StringInput sig={sig} />,
         array: () => null,
         object: () => null,
-        enum: () => <EnumInput sig={sig} />,
-        else: () => <div>Unsoported Element</div>,
+        else: () =>
+          type.startsWith(`Enum<`) ? (
+            <EnumInput sig={sig} type={type as TEnumType} />
+          ) : (
+            <div>Unsoported Element</div>
+          ),
       })}
     </div>
   );
@@ -35,5 +38,5 @@ export function TypeInput({ object, access, type }: TypeInputProps) {
 type TypeInputProps = {
   object: TObj<any>;
   access: string;
-  type: VTypes | TEnum<any>;
+  type: VTypes | TEnumType;
 };

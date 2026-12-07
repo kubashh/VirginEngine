@@ -1,5 +1,5 @@
 import { audioIconSrc, defaultAssets } from "../lib/assets/assets";
-import { type TFile } from "../lib/consts";
+import { type TFile } from "../lib/types";
 import { deepCopy } from "../lib/util";
 import { useArrow } from "../lib/hooks";
 import { FileElement } from "../lib/components/FileElement";

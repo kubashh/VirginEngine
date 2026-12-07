@@ -1,28 +1,52 @@
-import { type TFile } from "../../lib/consts";
-import { capitalize, deepCopy, getType } from "../../lib/util";
+import { type TFile, type TObj, type VTypes } from "../../lib/types";
+import { capitalize, deepCopy } from "../../lib/util";
 import { useRefresh } from "../../lib/hooks";
 import { TypeInput } from "../../lib/typeInput/TypeInput";
-import { Enum } from "../../lib/typeInput/EnumInput";
+import { type TEnumType } from "../../lib/typeInput/EnumInput";
 import { Script } from "./Script";
 import { Transform } from "./Transform";
 import { InspectorSection } from "../../inspector/InspectorSection";
 import { setInspector } from "../../inspector/Inspector";
 
-const rect: TComponent = { initValue: { x: Enum(0, -1, 0, 1), y: Enum(0, -1, 0, 1) }, remove: [`text`] };
+const rect: TComponent = {
+  initValue: { x: 0, y: 0 },
+  types: { x: `Enum<-1|0|1>`, y: `Enum<-1|0|1>` },
+  remove: [`text`],
+};
 const text: TComponent = {
   initValue: {
     value: ``,
     color: `white`,
     fontSize: 20,
-    textAlign: Enum(`center`, `left`, `center`, `right`),
-    textBaseline: Enum(`middle`, `bottom`, `middle`, `top`),
+    textAlign: `center`,
+    textBaseline: `middle`,
+  },
+  types: {
+    value: `string`,
+    color: `string`,
+    fontSize: `string`,
+    textAlign: `Enum<"left","center", "right">`,
+    textBaseline: `Enum<"bottom","middle", "top">`,
   },
   deps: [`rect`],
 };
-const sprite: TComponent = { initValue: { color: ``, path: `files.Assets.Images.BoxImage` } };
-const physics: TComponent = { initValue: { gravity: true } };
-const audio: TComponent = { initValue: { path: ``, loop: false } };
-const script: TComponent = { initValue: `class MyScript {\n}\n` };
+
+const sprite: TComponent = {
+  initValue: { color: ``, path: `files.Assets.Images.BoxImage` },
+  types: { color: `string`, path: `string` },
+};
+const physics: TComponent = {
+  initValue: { gravity: true },
+  types: { gravity: `boolean` },
+};
+const audio: TComponent = {
+  initValue: { path: ``, loop: false },
+  types: { path: `string`, loop: `boolean` },
+};
+const script: TComponent = {
+  initValue: `class MyScript {\n}\n`,
+  types: `string`,
+};
 
 export function setComponents(props: ComponentsProps) {
   setInspector(<Components {...props} />);
@@ -76,7 +100,7 @@ function Component({ object, name, component, refresh }: ComponentProps) {
       <Script object={object} refresh={refresh} />
     ) : (
       <InspectorSection key={name} text={capitalize(name)} onRemove={onRemove}>
-        {toChildren(object, name, component.initValue).map((props) => (
+        {toChildren(object, name, component).map((props) => (
           <TypeInput key={props.access} object={props.object} access={props.access} type={props.type} />
         ))}
       </InspectorSection>
@@ -101,14 +125,15 @@ function completeObjectEmptyFileds(object: TObj<any>, name: string, component: T
   }
 }
 
-function toChildren(object: TFile, name: string, obj: TObj<any>) {
-  return Object.keys(obj).reduce(
+function toChildren(object: TFile, name: string, component: TComponent) {
+  return Object.keys(component.initValue).reduce(
     (prev, access) => [
       ...prev,
       {
         object: object[name],
         access: access,
-        type: getType(object[name][access]),
+        // @ts-ignore
+        type: component.types[access],
       },
     ],
     [] as { object: TFile; access: string; type: VTypes }[],
@@ -136,6 +161,7 @@ function AddComponent({ object, name, component, refresh }: AddComponentProps) {
 
 type TComponent = {
   initValue: TObj<any> | string;
+  types: TObj<VTypes | TEnumType> | string;
   deps?: string[];
   remove?: string[];
 };

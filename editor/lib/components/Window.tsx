@@ -1,3 +1,4 @@
+import { type TObj } from "../types";
 import { type Signal } from "../signal";
 
 export function Window({ name, id, headerOptions, className, style, headerSig, children }: WindowProps) {

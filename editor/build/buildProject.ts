@@ -1,4 +1,4 @@
-import { type TConfig, type TFile, type TProject } from "../lib/consts";
+import { type TConfig, type TFile, type TObj, type TProject } from "../lib/types";
 import { buildJs } from "./jsCode";
 
 // build project

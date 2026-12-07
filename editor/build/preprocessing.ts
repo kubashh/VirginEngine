@@ -1,3 +1,4 @@
+import { type TObj } from "../lib/types";
 import { type BuildObject } from "./buildProject";
 
 let assetsPathsI: number;

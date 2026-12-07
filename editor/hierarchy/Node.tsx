@@ -1,4 +1,5 @@
-import { keywords, type TFile } from "../lib/consts";
+import { type TFile, type TObj } from "../lib/types";
+import { keywords } from "../lib/consts";
 import { deepCopy, isCapitalized } from "../lib/util";
 import { useArrow } from "../lib/hooks";
 import { FileElement } from "../lib/components/FileElement";
@@ -58,7 +59,7 @@ export function Node({ parent, name, object, deep = 0 }: NodeProps) {
       setContextMenu({
         x: pageX,
         y: pageY,
-        "New Object": () => {
+        "New Node": () => {
           setNameInput({
             cb: (newName: string) => {
               if (Object.keys(object).includes(newName)) return;

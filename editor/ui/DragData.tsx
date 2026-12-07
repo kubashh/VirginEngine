@@ -1,6 +1,6 @@
 import { useEffect } from "react";
+import { type TFile } from "../lib/types";
 import { createSignal } from "../lib/signal";
-import { type TFile } from "../lib/consts";
 import { setCursorPointer } from "../lib/util";
 
 const dragDataSignal = createSignal<TDragData | null>(null);

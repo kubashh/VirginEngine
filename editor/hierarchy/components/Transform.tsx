@@ -1,4 +1,4 @@
-import { type TTransform } from "../../lib/consts";
+import { type TTransform } from "../../lib/types";
 import { InspectorSection } from "../../inspector/InspectorSection";
 import { TypeInput } from "../../lib/typeInput/TypeInput";
 

@@ -1,4 +1,5 @@
-import { files, keywords, type TFile } from "./consts";
+import { type TFile, type TObj } from "./types";
+import { files, keywords } from "./consts";
 
 export function deepCopy<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
@@ -36,18 +37,6 @@ export function capitalize(str: string): string {
 }
 export function decapitalize(str: string): string {
   return str.replace(/^./, (char) => char.toLowerCase());
-}
-
-// type
-export function getType(data: any): VTypes {
-  if (typeof data !== `string`) return typeof data as VTypes;
-
-  if (Array.isArray(data) || data[0] === `[`) return `array`;
-  if (data.startsWith(`{`)) return `object`;
-  if (data.startsWith(`function`)) return `function`;
-  if (/^(import|class|public)/.test(data)) return `script`;
-  // if ([`"`, `'`, "`"].includes(data[0])) return `string`;
-  return `string`;
 }
 
 // get file by path

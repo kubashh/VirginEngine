@@ -1,5 +1,5 @@
+import { type TFile } from "../lib/types";
 import { useCreateSignal } from "../lib/signal";
-import { type TFile } from "../lib/consts";
 import { fileFromPath, zswitch } from "../lib/util";
 import { TypeInput } from "../lib/typeInput/TypeInput";
 import { AudioGrabber } from "../lib/components/AudioGrabber";

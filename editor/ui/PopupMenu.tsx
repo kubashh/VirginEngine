@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { type TObj } from "../lib/types";
 import { createSignal } from "../lib/signal";
 
 const popupMenuSignal = createSignal<TPopupMenu>({ label: `` });

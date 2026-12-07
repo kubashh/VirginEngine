@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { emptyProject, virginEngineVersion } from "../lib/assets/assets";
+import { type TProject } from "../lib/types";
 import { idbGetItem, idbGetKeys, idbRemoveItem, idbSetItem } from "../lib/idb";
 import { createSignal, type Signal } from "../lib/signal";
-import { config, files, project, type TProject } from "../lib/consts";
+import { config, files, project } from "../lib/consts";
 import { downloadFile } from "../lib/util";
 import { setHierarchy } from "../hierarchy/Hierarchy";
 import { refreshFiles } from "../files/Files";

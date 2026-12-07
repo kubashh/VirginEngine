@@ -1,6 +1,7 @@
 import { minify, type MinifyOptions } from "terser";
-import { optymalizeImageSrc } from "./util";
 import { core } from "./core";
+import { type TObj } from "../lib/types";
+import { optymalizeImageSrc } from "./util";
 import { type BuildObject } from "./buildProject";
 import { preprocessing } from "./preprocessing";
 
