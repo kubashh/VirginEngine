@@ -13,7 +13,7 @@ let engineLastTime: number = 0;
 
 export class VirginEngine {
   // API
-  public static updateDelta: number = 1 / 60;
+  public static updateDelta: number = 1 / (60 * engineVtimeScale);
 
   // API time
   // static readonly renderDelta: number = 1 / 60; TODO make actual value here

@@ -20,7 +20,7 @@ export class Sprite {
   }
 
   reload() {
-    if (this.node.scale.x !== 1 && this.node.scale.y !== 1) {
+    if (this.node.scale.x !== 1 || this.node.scale.y !== 1) {
       this.img = this.img.cloneNode() as HTMLImageElement;
       resizeImage(this.img, this.node.scale);
       this.img.onload = () => this.resize();

@@ -163,19 +163,20 @@ function deleteEmptyFolders(parent: TObj<any>, key: string, file: TObj<any>) {
 function getAllNodes(file: TObj<any>): TObj<any>[] {
   const nodes: TObj<any>[] = [];
 
-  for (const key in file) {
-    if (typeof file[key] === `object`) {
-      if ([`folder`].includes(file.type)) {
+  if (file.type === `folder`) {
+    for (const key in file) {
+      if (typeof file[key] === `object`) {
         nodes.push(...getAllNodes(file[key]));
-      } else if ([`node`, `scene`].includes(file.type)) {
-        for (const child of file.children ?? []) {
-          nodes.push(...getAllNodes(child));
-        }
       }
     }
+  } else if (file.type === `node` || file.type === `scene`) {
+    for (const child of file.children ?? []) {
+      nodes.push(...getAllNodes(child));
+    }
+
+    if (file.type === `node`) nodes.push(file);
   }
 
-  if (file.type === `node`) nodes.push(file);
   return nodes;
 }
 

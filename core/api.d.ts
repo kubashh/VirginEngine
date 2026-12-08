@@ -45,7 +45,7 @@ export class Timer {
 }
 
 type TimerInstance = {
-  destory: () => void;
+  destroy: () => void;
 };
 
 export class Enbeded {

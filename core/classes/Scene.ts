@@ -29,7 +29,7 @@ export class Scene {
     nodes.shift(); // remove root node
     activeNodes.shift(); // remove root node
     visibleNodes.shift(); // remove root node
-    visibleNodes.toSorted((a, b) => a.zIndex - b.zIndex); // sort visibility
+    visibleNodes.sort((a, b) => a.zIndex - b.zIndex); // sort visibility
 
     VirginEngine.timeScale = 1;
 

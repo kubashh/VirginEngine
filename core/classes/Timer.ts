@@ -15,7 +15,7 @@ export class Timer {
       repeating,
     };
 
-    timer.destory = () => timers.delete(timer);
+    timer.destroy = () => timers.delete(timer);
 
     timers.add(timer);
     return timer;
@@ -46,5 +46,5 @@ type TimerInstance = {
   remaining: number;
   repeating: boolean;
   cb: () => void;
-  destory: () => void;
+  destroy: () => void;
 };

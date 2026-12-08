@@ -49,6 +49,21 @@ export class AudioVE {
   get currentTime() {
     return this.audio.currentTime;
   }
+
+  destroy() {
+    this.pause();
+
+    for (let i = playAudioQueue.length - 1; i >= 0; i--) {
+      if (playAudioQueue[i][0] === this) playAudioQueue.splice(i, 1);
+    }
+
+    if (!isFirefox) {
+      URL.revokeObjectURL(this.audio.src);
+    }
+
+    this.audio.removeAttribute(`src`);
+    this.audio.load();
+  }
 }
 
 // for now is enough. if we want maximum performance we should call this function on audio creation.

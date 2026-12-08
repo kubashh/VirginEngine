@@ -23,6 +23,9 @@ export class Node implements TNode {
     const node: Node = new Node();
     node.name = props.name;
     node.id = nodeCounter++;
+    node.active = props.active ?? true;
+    node.visible = props.visible ?? true;
+    node.zIndex = props.zIndex || 0;
     node.parent = parent ?? Scene.current.root;
     node.parent.children?.push(node); // optional chaining for scene creation
     nodes.push(node);
@@ -95,7 +98,7 @@ export class Node implements TNode {
     if (this.vzIndex === value) return;
 
     this.vzIndex = value;
-    visibleNodes.toSorted((a, b) => a.zIndex - b.zIndex);
+    visibleNodes.sort((a, b) => a.zIndex - b.zIndex);
   }
 
   get position(): Vector2 {
@@ -147,7 +150,7 @@ export class Node implements TNode {
         activeNodes.push(this);
         if (this.visible && !visibleNodes.includes(this)) {
           visibleNodes.push(this);
-          visibleNodes.toSorted((a, b) => a.zIndex - b.zIndex);
+          visibleNodes.sort((a, b) => a.zIndex - b.zIndex);
         }
       } else {
         this.scriptInstance?.onDeactivate?.();
@@ -163,7 +166,7 @@ export class Node implements TNode {
       if (visible) {
         if (this.active && !visibleNodes.includes(this)) {
           visibleNodes.push(this);
-          visibleNodes.toSorted((a, b) => a.zIndex - b.zIndex);
+          visibleNodes.sort((a, b) => a.zIndex - b.zIndex);
         }
       } else {
         const index = visibleNodes.indexOf(this);
@@ -222,7 +225,7 @@ export class Node implements TNode {
 
     // create children
     for (const child of this.children) {
-      newNode.children.push(child.clone(newNode));
+      child.clone(newNode);
     }
 
     newNode.scriptInstance?.start?.(); // this is needed
@@ -234,6 +237,7 @@ export class Node implements TNode {
     for (const child of this.children) child.destroy();
 
     this.scriptInstance?.onDestroy?.();
+    this.audio?.destroy();
     this.children.length = 0;
     this.active = false;
 
