@@ -1,4 +1,12 @@
-import { type TConfig, type TFileFolder, type TObj, type TProject } from "../lib/types";
+import {
+  type TConfig,
+  type TFileAudio,
+  type TFileFolder,
+  type TFileImg,
+  type TFileScene,
+  type TObj,
+  type TProject,
+} from "../lib/types";
 import { buildJs } from "./jsCode";
 
 // build project
@@ -15,7 +23,6 @@ export async function buildProject(project: TProject, production: boolean): Prom
     scenes: {},
     images: {},
     audio: {},
-    declarations: [],
   };
 
   const jsCode = await buildJs(object);
@@ -78,8 +85,7 @@ export type BuildObject = {
   production: boolean;
   hydrate: string;
   files: TObj<any>;
-  scenes: TObj<any>;
-  images: TObj<any>;
-  audio: TObj<any>;
-  declarations: string[];
+  scenes: TObj<TFileScene>;
+  images: TObj<TFileImg>;
+  audio: TObj<TFileAudio>;
 };

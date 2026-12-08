@@ -25,8 +25,8 @@ const text: TComponent = {
     value: `string`,
     color: `string`,
     fontSize: `string`,
-    textAlign: `Enum<"left","center", "right">`,
-    textBaseline: `Enum<"bottom","middle", "top">`,
+    textAlign: `Enum<"left"|"center"|"right">`,
+    textBaseline: `Enum<"bottom"|"middle"|"top">`,
   },
   deps: [`rect`],
 };

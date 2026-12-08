@@ -1,12 +1,10 @@
 import { minify, type MinifyOptions } from "terser";
 import { core } from "./core";
-import { type TObj } from "../lib/types";
-import { optymalizeImageSrc } from "./util";
+import { type TFileImg, type TObj } from "../lib/types";
+import { minifyImageSrc } from "./util";
 import { type BuildObject } from "./buildProject";
 import { serializeNode } from "./serialize";
 import { preprocessing } from "./preprocessing";
-
-let declarations!: string[];
 
 const minifyOptions: MinifyOptions = {
   module: true, // size -10%
@@ -40,9 +38,6 @@ const minifyOptions: MinifyOptions = {
 };
 
 export async function buildJs(options: BuildObject): Promise<string> {
-  declarations = options.declarations;
-  preprocessing(options);
-
   const validCore = await buildValidCore(options);
 
   if (!options.production) return validCore;
@@ -55,44 +50,40 @@ export async function buildJs(options: BuildObject): Promise<string> {
 }
 
 async function buildValidCore(options: BuildObject): Promise<string> {
-  const images = await imagesToString(options.images);
-  audioToDeclarations(options.audio);
-  const scenes = serializeNode(options.scenes);
+  const { classesDeclarations } = preprocessing(options);
 
-  const validCore =
-    declarations.join(``) +
-    core
-      .replace(`REPLACE_DEVELOPMENT`, String(!options.production))
-      .replace(`REPLACE_PERFORMANCE_INFO`, String(options.performanceInfo))
-      .replace(`REPLACE_IMAGES`, images)
-      .replace(`REPLACE_SCENES`, scenes)
-      .replace(`REPLACE_STARTING_SCENE_NAME`, options.startingSceneName)
-      .replace(`REPLACE_CANVAS_ID`, options.hydrate || `canvas`);
+  const images: string = await imagesToString(options.images);
+  const audioDeclarations: string[] = Object.keys(options.audio).map(
+    (key) => `const ___${key} = ${JSON.stringify(options.audio[key].src)};`,
+  );
+  const scenes: string = serializeNode(options.scenes);
 
-  options.declarations.length = 0;
+  const replacements: Record<string, string> = {
+    REPLACE_DEVELOPMENT: String(!options.production),
+    REPLACE_PERFORMANCE_INFO: String(options.performanceInfo),
+    REPLACE_IMAGES: images,
+    REPLACE_SCENES: scenes,
+    REPLACE_STARTING_SCENE_NAME: options.startingSceneName,
+    REPLACE_CANVAS_ID: options.hydrate || `canvas`,
+  };
 
-  return validCore;
+  return [
+    ...audioDeclarations,
+    ...classesDeclarations,
+
+    core.replace(
+      /REPLACE_DEVELOPMENT|REPLACE_PERFORMANCE_INFO|REPLACE_IMAGES|REPLACE_SCENES|REPLACE_STARTING_SCENE_NAME|REPLACE_CANVAS_ID/g,
+      (key) => replacements[key],
+    ),
+  ].join("\n");
 }
 
 async function imagesToString(files: TObj<TFileImg>): Promise<string> {
   const entries = await Promise.all(
     Object.entries(files).map(async ([key, file]) => {
-      return [key, await optymalizeImageSrc(file.src, file.quality)] as const;
+      return [key, await minifyImageSrc(file.src, file.quality)];
     }),
   );
 
   return JSON.stringify(Object.fromEntries(entries));
 }
-
-function audioToDeclarations(audio: TObj<TFileAudio>) {
-  for (const key in audio) {
-    declarations.push(`const ___${key} = ${JSON.stringify(audio[key].src)};`);
-  }
-}
-
-// types
-
-type TFileImg = { type: `img`; src: string; quality: number };
-type TFileAudio = { type: `audio`; src: string };
-// type TFileScene = { type: `scene` } & TObj<TFileNode>;
-// type TFileNode = { type: `node` } & TObj<any>;

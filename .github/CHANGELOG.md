@@ -91,8 +91,36 @@
 - **breaking** it is not allowed to get node via direct reference like node.ChildNode
 - **improve** **optimize** Node: make children array
 - **codespace** editor stricter types
-- **fixed** `/editor/build/preprocessing.ts` `getAllNodes()`
-- **fixed** AudioVE memory leak on non-Firefox browsers; zIndex; Node.create active, visible, zIndex props
+- **fixed** `/editor/build/preprocessing.ts` `getAllNodes()` duplicate node traversal
+- **fixed** duplicated children in `Node.clone()`
+- **fixed** AudioVE memory leak on non-Firefox browsers
+- **fixed** initialize Node active, visible and zIndex properties
+- **fixed** safe Node removal from runtime arrays and parent children
+- **fixed** prevent multiple calls to `Node.destroy()`
+- **fixed** audio cleanup when destroying Node
+- **fixed** remove scene root from runtime arrays by reference
+- **fixed** clear timers on scene close
+- **fixed** Physics target initialization
+- **fixed** timeScale simulation speed (constant updateDelta)
+- **fixed** Sprite scaling, repeated scaling and rotated sprite culling
+- **fixed** recursive Node position, rotation and scale propagation
+- **fixed** global zIndex ordering for Script, Sprite and Text
+- **fixed** pending image load promises on image loading error
+- **fixed** incorrect prefab usage marking in project preprocessing
+- **fixed** nested prefab script serialization
+- **improve** extend `Node.clone()` to copy additional components
+- **improve** prevent cloning destroyed Nodes in development
+- **improve** safely quit engine without an active scene
+- **improve** AudioVE playback queue uses Map
+- **improve** unify scene and prefab serialization (`serializeNode()`)
+- **optimize** sort visibleNodes only when renderOrderDirty
+- **optimize** Sprite rendering uses shared source images
+- **optimize** merge runtime rendering loops
+- **optimize** merge script and physics update loops
+- **optimize** simplify performanceInfo
+- **breaking** Node active and visible properties are getter-only
+- **breaking** Node position and scale getters return new vectors
+- **breaking** `Node.create()` automatically calls script start()
 
 ## 0.27.0 (5 Dec 2026) (https://github.com/kubashh/VirginEngine/commit/fb7a51d10e7e6042c0dadf14b490996987a07d4b, compiled 831.587 kB, 831.152 kB (0.439 kB (html) 18.754 kB (css) 776.443 kB (js) 35.516 kB (media)))
 

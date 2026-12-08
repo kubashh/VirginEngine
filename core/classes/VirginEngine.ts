@@ -26,7 +26,7 @@ let engineLastTime: number = 0;
 
 export class VirginEngine {
   // API
-  public static updateDelta: number = UPDATE_DELTA;
+  public static readonly updateDelta: number = UPDATE_DELTA;
 
   // API time
   // static readonly renderDelta: number = 1 / 60; TODO make actual value here
@@ -56,12 +56,11 @@ export class VirginEngine {
 
   // API load scene
   static async loadScene(name: string): Promise<void> {
-    const props = scenes[name];
-    if (development && !props) throw new Error(`No such scene "${name}"!`);
+    if (!Object.hasOwn(scenes, name)) throw new Error(`No such scene "${name}"!`);
 
     Scene.current?.close();
 
-    Scene.current = new Scene(props);
+    Scene.current = new Scene(scenes[name]);
 
     VirginEngine.timeScale = 1;
   }
@@ -81,7 +80,13 @@ export class VirginEngine {
 
 export async function run() {
   engineRunning = true;
-  await loadAssets(); // need load assets before scene
+  try {
+    await loadAssets(); // need load assets before scene
+  } catch (error) {
+    engineRunning = false;
+    console.error(error);
+    return;
+  }
   await VirginEngine.loadScene(`REPLACE_STARTING_SCENE_NAME`);
 
   requestAnimationFrame(render);
@@ -95,7 +100,7 @@ export async function run() {
     engineLastTime = now;
     if (delta > 60) delta = 60;
 
-    while (delta >= 1) {
+    while (delta >= 1 && engineRunning && engineVtimeScale > 0) {
       update();
       performanceInfo && Log.updatesTemp++;
       delta--;
@@ -116,7 +121,7 @@ export async function run() {
   }
 }
 
-function loadAssets(): Promise<PromiseSettledResult<void>[]> {
+function loadAssets(): Promise<void[]> {
   const toLoad: Promise<void>[] = [];
 
   // images
@@ -143,7 +148,7 @@ function loadAssets(): Promise<PromiseSettledResult<void>[]> {
   }
 
   // todo not important if texture not found replace it with black box
-  return Promise.allSettled(toLoad);
+  return Promise.all(toLoad);
 }
 
 //
@@ -155,23 +160,23 @@ function update() {
 
   updateTimers();
 
-  // if (performanceInfo) {
-  //   PerformanceInfo.updateTimer.measure({ Nodes: updateNodes, Physics: updatePhysics });
-  // }
+  try {
+    for (const node of [...activeNodes]) {
+      // if scene changed, maybe later implement it before calling update() in run ane finish update and then load scene for perf reasons
+      if (Scene.current !== scene) return;
 
-  for (const node of activeNodes) {
-    // if scene changed, maybe later implement it before calling update() in run ane finish update and then load scene for perf reasons
-    if (Scene.current !== scene) return;
+      node.scriptInstance?.update?.();
+      if (!node.active) continue; // prevent run physics if destroyed
 
-    node.scriptInstance?.update?.();
-    node.physics?.update();
+      node.physics?.update();
+    }
+  } finally {
+    // clear events pressed
+    keysDown.clear();
+    keysUp.clear();
+    mouseButtonsDown.clear();
+    mouseButtonsUp.clear();
   }
-
-  // clear events pressed
-  keysDown.clear();
-  keysUp.clear();
-  mouseButtonsDown.clear();
-  mouseButtonsUp.clear();
 }
 
 //

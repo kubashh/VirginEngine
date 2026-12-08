@@ -1,11 +1,15 @@
 import { type Sprite } from "./Sprite";
 
 export class Animation {
-  currentFrame: number = 0;
+  private currentFrame: number = 0;
   frames: Sprite[];
+  fps: number;
+  loop: boolean;
 
   constructor(props: AnimationProps) {
     this.frames = props.frames;
+    this.fps = props.fps;
+    this.loop = props.loop;
   }
 
   render() {
@@ -23,9 +27,15 @@ export class Animation {
 
   getProps(): AnimationProps {
     return {
-      frames: this.frames,
+      frames: [...this.frames],
+      fps: this.fps,
+      loop: this.loop,
     };
   }
 }
 
-export type AnimationProps = { frames: Sprite[] };
+export type AnimationProps = {
+  frames: Sprite[];
+  fps: number;
+  loop: boolean;
+};

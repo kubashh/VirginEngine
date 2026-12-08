@@ -22,6 +22,7 @@ export function EnumInput<T>({ sig, type }: { sig: Signal<T>; type: TEnumType })
 }
 
 function enumTypeToOptions<T>(enumType: TEnumType): T[] {
+  console.log(enumType);
   return enumType
     .slice(`Enum<`.length, -`>`.length)
     .split(`|`)

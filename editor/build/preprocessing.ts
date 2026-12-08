@@ -7,8 +7,15 @@ let build!: BuildObject;
 let files: TObj<any>;
 let mediaPaths: AssetPathOut[];
 let nodes: TObj<any>[];
+let out: TPreprocessing;
 
-export function preprocessing(buildObject: BuildObject) {
+type TPreprocessing = {
+  classesDeclarations: string[];
+};
+
+export function preprocessing(buildObject: BuildObject): TPreprocessing {
+  out = { classesDeclarations: [] };
+
   build = buildObject;
   assetsPathsI = 0;
   files = build.files;
@@ -25,6 +32,8 @@ export function preprocessing(buildObject: BuildObject) {
   if (Object.keys(files).length > 1) {
     console.warn(`Files should be empty! files:`, files);
   }
+
+  return out;
 }
 
 function optimizeAssets() {
@@ -92,18 +101,28 @@ function optimizeNode(node: TObj<any>) {
 }
 
 function moveNodeScripts() {
+  const classes: Map<string, string> = new Map();
+
   for (const node of nodes) {
     const script = node.script;
+
     if (!script) continue;
-    if (script.startsWith(`class`)) {
-      const match = script.match(/\bclass\s+([A-Za-z_$][\w$]*)\b/);
-      const className = match?.[1];
-      if (!className) throw new Error(`this class doesn't have name!\n${script}`);
-      build.declarations.push(script);
-      node.script = className;
-    } else {
-      throw new Error(`Script must starts with 'class' key word!`);
+
+    const className = script.match(/^class\s+([A-Za-z_$][\w$]*)\b/)?.[1];
+
+    if (!className) throw new Error(`Script must start with a named class.`);
+
+    const previous = classes.get(className);
+
+    if (previous !== undefined && previous !== script)
+      throw new Error(`Conflicting script class: ${className}`);
+
+    if (previous === undefined) {
+      classes.set(className, script);
+      out.classesDeclarations.push(script);
     }
+
+    node.script = className;
   }
 }
 
@@ -121,7 +140,7 @@ function moveUsedAssets(file: TObj<any>, path: string) {
         // don't stringify script reference
         const serializedFile = serializeNode(mp.file);
 
-        build.declarations.push(`const ${mp.newName} = ${serializedFile};`);
+        out.classesDeclarations.push(`const ${mp.newName} = ${serializedFile};`);
       }
     }
 

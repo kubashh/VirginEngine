@@ -1,9 +1,15 @@
+import { type Node } from "../components/Node";
 import { VirginEngine } from "./VirginEngine";
 
 const timers: Set<TimerInstance> = new Set();
 
 export class Timer {
-  public static create(cb: () => void, seconds: number, repeating: boolean = false): TimerInstance {
+  public static create(
+    cb: () => void,
+    seconds: number,
+    repeating: boolean = false,
+    owner?: Node,
+  ): TimerInstance {
     if (!Number.isFinite(seconds) || seconds <= 0) throw new Error(`Invalid timer duration`);
 
     const timer: TimerInstance = {
@@ -13,6 +19,7 @@ export class Timer {
       seconds,
       remaining: seconds,
       repeating,
+      owner,
     };
 
     timer.destroy = () => timers.delete(timer);
@@ -25,6 +32,11 @@ export class Timer {
 export function updateTimers() {
   for (const timer of [...timers]) {
     if (!timers.has(timer)) continue;
+
+    if (timer.owner?.destroyed) {
+      timers.delete(timer);
+      continue;
+    }
 
     timer.remaining -= VirginEngine.updateDelta;
 
@@ -45,6 +57,7 @@ type TimerInstance = {
   seconds: number;
   remaining: number;
   repeating: boolean;
+  owner?: Node;
   cb: () => void;
   destroy: () => void;
 };

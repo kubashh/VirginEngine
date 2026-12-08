@@ -2,14 +2,9 @@ import { activeNodes, nodes, visibleNodes } from "../values/consts";
 import { onresize, removeFromArray } from "../util/basicFunctions";
 import { Node, renderOrderDirtyTrue } from "../components/Node";
 import { clearTimers } from "./Timer";
-import {
-  keysDown,
-  keysPressed,
-  keysUp,
-  mouseButtonsDown,
-  mouseButtonsPressed,
-  mouseButtonsUp,
-} from "./Input";
+import { clearInput } from "./Input";
+
+export let creatingScene: boolean = false;
 
 export class Scene {
   static current: Scene | undefined;
@@ -21,35 +16,38 @@ export class Scene {
   constructor(props: SceneProps) {
     onresize();
 
+    creatingScene = true;
     // @ts-ignore
     this.root = Node.create(props, {} as Node as any);
+    creatingScene = false;
     removeFromArray(nodes, this.root); // remove root node
     removeFromArray(activeNodes, this.root);
     removeFromArray(visibleNodes, this.root);
+
+    for (const node of [...nodes]) {
+      if (node.active) node.scriptInstance?.start?.();
+    }
 
     renderOrderDirtyTrue();
   }
 
   close() {
-    this.root.destroy();
+    try {
+      this.root.destroy();
+    } finally {
+      clearTimers();
 
-    clearTimers();
+      nodes.length = 0;
+      activeNodes.length = 0;
+      visibleNodes.length = 0;
 
-    nodes.length = 0;
-    activeNodes.length = 0;
-    visibleNodes.length = 0;
+      // clear Input
+      clearInput();
 
-    // clear Input
-    keysPressed.clear();
-    keysDown.clear();
-    keysUp.clear();
-    mouseButtonsPressed.clear();
-    mouseButtonsDown.clear();
-    mouseButtonsUp.clear();
-
-    // clear scene
-    for (const key in this) {
-      delete this[key];
+      // clear scene
+      for (const key in this) {
+        delete this[key];
+      }
     }
   }
 }

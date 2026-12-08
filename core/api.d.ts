@@ -5,7 +5,7 @@ type Vector2 = { x: number; y: number };
 
 // API comptime
 
-export function file(path: stirng): TFile; // this is comptime function for getting file like prefab from files (e.g. `file("Assets.Prefab1")`)
+export function file(path: string): TFile; // this is comptime function for getting file like prefab from files (e.g. `file("Assets.Prefab1")`)
 
 // API function
 
@@ -19,11 +19,11 @@ export function lerp(a: Vector2, b: Vector2, t: number): Vector2;
 // API static classes
 
 export class VirginEngine {
-  static updateDelta: number;
+  static readonly updateDelta: number;
   // TODO static renderDelta: number;
   static timeScale: number;
   static fullScreen: boolean;
-  static setFullScreen(fullScreen: boolean): void;
+  static setFullScreen(fullScreen: boolean): Promise<void>;
   static loadScene(name: string): Promise<void>;
   static quit(): void;
 }
@@ -35,13 +35,13 @@ export class Input {
   static isKeyDown(key: string): boolean;
   static isKeyUp(key: string): boolean;
 
-  static mouseButtonsPressed(button: number): boolean;
+  static isMousePressed(button: number): boolean;
   static isMouseDown(button: number): boolean;
   static isMouseUp(button: number): boolean;
 }
 
 export class Timer {
-  static create(cb: () => void, seconds: number, repeating: boolean = false): TimerInstance;
+  static create(cb: () => void, seconds: number, repeating: boolean = false, owner?: Node): TimerInstance;
 }
 
 type TimerInstance = {
@@ -60,8 +60,8 @@ export class Node {
   name: string;
   id: number;
   parent: Node;
-  active: boolean;
-  visible: boolean;
+  readonly active: boolean;
+  readonly visible: boolean;
   zIndex: number;
 
   position: Vector2;
@@ -82,9 +82,10 @@ export class Node {
 
   setActive: (active: boolean) => void;
   setVisible: (visible: boolean) => void;
-  getChildByClass: <T extends Node>(childClass: abstract new (...args: any[]) => T) => T | null;
+  getChildByClass: <T>(childClass: abstract new (...args: any[]) => T) => T | null;
+  getChildrenByClass: <T>(childClass: abstract new (...args: any[]) => T) => T[];
   clone: (parent?: Node) => Node;
-  destoy: () => void;
+  destroy: () => void;
 }
 
 type ScriptInstance = {

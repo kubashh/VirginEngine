@@ -41,6 +41,7 @@ export class AudioVE {
   }
 
   pause() {
+    playAudioQueue.delete(this);
     this.audio.pause();
   }
 
@@ -55,8 +56,6 @@ export class AudioVE {
   destroy() {
     this.pause();
 
-    playAudioQueue.delete(this);
-
     const src = this.audio.src;
 
     this.audio.removeAttribute(`src`);
@@ -70,7 +69,7 @@ export class AudioVE {
   getProps(): AudioProps {
     return {
       src: this.src,
-      loop: this.loop,
+      loop: this.audio.loop,
     };
   }
 }

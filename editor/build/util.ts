@@ -1,4 +1,4 @@
-export function optymalizeImageSrc(src: string, quality: number): Promise<string> {
+export function minifyImageSrc(src: string, quality: number): Promise<string> {
   const { resolve, promise } = Promise.withResolvers<string>();
 
   // runtime do not supports Image class
@@ -16,12 +16,13 @@ export function optymalizeImageSrc(src: string, quality: number): Promise<string
     const ctx = canvas.getContext(`2d`)!;
     ctx.drawImage(img, 0, 0, img.width, img.height);
 
-    const newSrc = canvas.toDataURL(`image/jpeg`, quality);
+    const newSrc = canvas.toDataURL(`image/webp`, quality);
 
     console.log(src.length, newSrc.length);
 
     resolve(newSrc.length < src.length ? newSrc : src);
   };
+  img.onerror = () => resolve(src);
 
   img.src = src;
 

@@ -46,8 +46,8 @@ export class Sprite {
 
     if (w <= 0 || h <= 0) return;
 
-    const x = this.xOffset - this.node.position.x;
-    const y = this.yOffset - this.node.position.y;
+    const x = this.xOffset + this.node.position.x;
+    const y = this.yOffset - this.node.position.y; // because of canvas rendering y is
 
     const rotation = this.node.rotation;
 

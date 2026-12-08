@@ -6,7 +6,7 @@ import { Animation, type AnimationProps } from "./Animation";
 import { AudioVE, type AudioProps } from "./AudioVE";
 import { development, nodes, activeNodes, type Vector2, visibleNodes } from "../values/consts";
 import { removeFromArray } from "../util/basicFunctions";
-import { Scene } from "../classes/Scene";
+import { creatingScene, Scene } from "../classes/Scene";
 
 let nodeCounter: number = 0;
 
@@ -25,6 +25,7 @@ export function updateRenderOrder(): void {
 
 export class Node implements TNode {
   static create(props: NodeProps, parent?: Node): Node {
+    if (development && parent?.destroyed) throw new Error(`Cannot create a node under a destroyed parent.`);
     if (development) {
       if (!Scene.current && !parent)
         throw new Error(
@@ -64,17 +65,20 @@ export class Node implements TNode {
       node.script = props.script;
       node.scriptInstance = new props.script();
       node.scriptInstance!.node = node;
-      node.scriptInstance?.start?.();
     }
 
     for (const child of props.children ?? []) {
       Node.create(child, node);
     }
 
+    if (!creatingScene && node.active) {
+      node.scriptInstance?.start?.();
+    }
+
     return node;
   }
 
-  private destroyed: boolean = false;
+  destroyed: boolean = false;
   name!: string;
   id!: number;
   parent!: Node;
@@ -85,8 +89,8 @@ export class Node implements TNode {
   private vpositionX: number = 0;
   private vpositionY: number = 0;
   private vrotation: number = 0;
-  private vscaleX: number = 0;
-  private vscaleY: number = 0;
+  private vscaleX: number = 1;
+  private vscaleY: number = 1;
 
   rect?: Vector2;
 
@@ -122,7 +126,7 @@ export class Node implements TNode {
     renderOrderDirty = true;
   }
 
-  get position(): Vector2 {
+  get position(): Readonly<Vector2> {
     return {
       x: this.vpositionX,
       y: this.vpositionY,
@@ -174,7 +178,7 @@ export class Node implements TNode {
     }
   }
 
-  get scale(): Vector2 {
+  get scale(): Readonly<Vector2> {
     return {
       x: this.vscaleX,
       y: this.vscaleY,
@@ -192,6 +196,11 @@ export class Node implements TNode {
     this.vscaleY = y;
 
     for (const child of this.children) {
+      child.position = {
+        x: this.vpositionX + (child.position.x - this.vpositionX) * sx,
+        y: this.vpositionY + (child.position.y - this.vpositionY) * sy,
+      };
+
       child.scale = {
         x: child.scale.x * sx,
         y: child.scale.y * sy,
@@ -205,12 +214,12 @@ export class Node implements TNode {
     if (this.destroyed || this.active === active) return;
 
     if (active) {
-      this.scriptInstance?.onActivate?.();
       activeNodes.push(this);
       if (this.visible && !visibleNodes.includes(this)) {
         visibleNodes.push(this);
         renderOrderDirty = true;
       }
+      this.scriptInstance?.onActivate?.();
     } else {
       this.scriptInstance?.onDeactivate?.();
       removeFromArray(activeNodes, this);
@@ -232,14 +241,14 @@ export class Node implements TNode {
     }
   }
 
-  getChildByClass<T extends Node>(childClass: abstract new (...args: any[]) => T): T | null {
+  getChildByClass<T>(childClass: abstract new (...args: any[]) => T): T | null {
     for (const child of this.children) {
       if (child.scriptInstance instanceof childClass) return child.scriptInstance as T;
     }
     return null;
   }
 
-  getChildrenByClass<T extends Node>(childClass: abstract new (...args: any[]) => T): T[] {
+  getChildrenByClass<T>(childClass: abstract new (...args: any[]) => T): T[] {
     const arr: T[] = [];
 
     for (const child of this.children) {
@@ -292,19 +301,19 @@ export class Node implements TNode {
     if (this.destroyed) return;
     this.destroyed = true;
 
-    while (this.children.length) {
-      this.children.at(-1)!.destroy();
+    removeFromArray(nodes, this);
+    this.setActive(false);
+    this.setVisible(false);
+
+    if (this.parent?.children) {
+      removeFromArray(this.parent.children, this);
     }
 
-    this.vActive = false;
-    this.vVisible = false;
-
-    if (this.parent?.children) removeFromArray(this.parent.children, this);
-    removeFromArray(nodes, this);
-    removeFromArray(activeNodes, this);
-    removeFromArray(visibleNodes, this);
-
     try {
+      while (this.children.length) {
+        this.children.at(-1)!.destroy();
+      }
+
       this.scriptInstance?.onDestroy?.();
     } finally {
       this.audio?.destroy();
@@ -369,7 +378,7 @@ type TransformProps = {
 };
 
 type TScriptChild = {
-  node: TNode;
+  node: Node;
   start?: () => {};
   update?: () => {};
   render?: () => {};

@@ -1,13 +1,22 @@
 import { type Vector2 } from "../values/consts";
 
-export const keysPressed: Set<string> = new Set(); // currently held
+const keysPressed: Set<string> = new Set(); // currently held
 export const keysDown: Set<string> = new Set(); // newly pressed this frame
 export const keysUp: Set<string> = new Set(); // newly pressed this frame
 
-// in moused 0 - left, 1 - middle, 2 - right
-export const mouseButtonsPressed: Set<number> = new Set();
+// in mouse 0 - left, 1 - middle, 2 - right
+const mouseButtonsPressed: Set<number> = new Set();
 export const mouseButtonsDown: Set<number> = new Set();
 export const mouseButtonsUp: Set<number> = new Set();
+
+export function clearInput() {
+  keysPressed.clear();
+  keysDown.clear();
+  keysUp.clear();
+  mouseButtonsPressed.clear();
+  mouseButtonsDown.clear();
+  mouseButtonsUp.clear();
+}
 
 export class Input {
   public static mousePosition: Vector2 = { x: 0, y: 0 };
@@ -71,6 +80,8 @@ window.addEventListener(`mousemove`, (e) => {
 // window.addEventListener(`mouseup`, () => delete eventsHover.click);
 
 // window.addEventListener(`click`, () => (events.click = true));
+
+window.addEventListener(`blur`, clearInput);
 
 // prevent right click context menu
 window.addEventListener(`contextmenu`, (e) => {
