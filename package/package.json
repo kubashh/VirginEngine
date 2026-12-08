@@ -1,6 +1,6 @@
 {
   "name": "virginengine",
-  "version": "0.28.0-dev.10",
+  "version": "0.28.0-dev.11",
   "bin": "./virginengine.js",
   "files": [
     "./virginengine.js"

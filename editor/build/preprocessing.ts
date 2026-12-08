@@ -1,5 +1,6 @@
 import { type TObj } from "../lib/types";
 import { type BuildObject } from "./buildProject";
+import { serializeNode } from "./serialize";
 
 let assetsPathsI: number;
 let build!: BuildObject;
@@ -73,13 +74,19 @@ function optimizeNode(node: TObj<any>) {
   }
   // for script replace `file("some.path")` to `_new.path`
   if (node.script?.includes(`file(`)) {
-    const inps = mediaPaths.filter((inp) => inp.file.type === `node`);
-    for (const inp of inps) {
+    for (const inp of mediaPaths) {
+      if (inp.file.type !== `node`) continue;
+
+      const original = node.script;
+
       node.script = node.script
-        .replaceAll(`file(\`${inp.prevPath}\`)`, inp.newName)
         .replaceAll(`file("${inp.prevPath}")`, inp.newName)
-        .replaceAll(`file('${inp.prevPath}')`, inp.newName);
-      inp.isUsed = true;
+        .replaceAll(`file('${inp.prevPath}')`, inp.newName)
+        .replaceAll(`file(\`${inp.prevPath}\`)`, inp.newName);
+
+      if (node.script !== original) {
+        inp.isUsed = true;
+      }
     }
   }
 }
@@ -112,9 +119,7 @@ function moveUsedAssets(file: TObj<any>, path: string) {
         build.audio[mp.newI] = mp.file;
       } else {
         // don't stringify script reference
-        const serializedFile = JSON.stringify(mp.file, (key, value) =>
-          key === `script` ? `REPLACE_SCRIPT` : value,
-        ).replace(/[\"\']REPLACE_SCRIPT[\"\']/, mp.file.script);
+        const serializedFile = serializeNode(mp.file);
 
         build.declarations.push(`const ${mp.newName} = ${serializedFile};`);
       }

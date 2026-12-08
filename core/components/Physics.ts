@@ -8,20 +8,17 @@ export class Physics {
   private node: Node;
 
   velocity: number = 0;
-  target = {} as Vector2;
+  target: Vector2;
   gravity: boolean;
 
   constructor({ gravity }: PhysicsProps, node: Node) {
     this.gravity = gravity;
     this.node = node;
 
-    setTimeout(
-      () =>
-        (this.target = {
-          x: node.position.x,
-          y: node.position.y,
-        }),
-    );
+    this.target = {
+      x: node.position.x,
+      y: node.position.y,
+    };
   }
 
   update() {

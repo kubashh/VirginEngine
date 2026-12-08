@@ -3,6 +3,7 @@ import { core } from "./core";
 import { type TObj } from "../lib/types";
 import { optymalizeImageSrc } from "./util";
 import { type BuildObject } from "./buildProject";
+import { serializeNode } from "./serialize";
 import { preprocessing } from "./preprocessing";
 
 let declarations!: string[];
@@ -56,8 +57,7 @@ export async function buildJs(options: BuildObject): Promise<string> {
 async function buildValidCore(options: BuildObject): Promise<string> {
   const images = await imagesToString(options.images);
   audioToDeclarations(options.audio);
-  const scenesArr = scenesToString(options.scenes, ``);
-  const scenes = scenesArr.join(``);
+  const scenes = serializeNode(options.scenes);
 
   const validCore =
     declarations.join(``) +
@@ -88,39 +88,6 @@ function audioToDeclarations(audio: TObj<TFileAudio>) {
   for (const key in audio) {
     declarations.push(`const ___${key} = ${JSON.stringify(audio[key].src)};`);
   }
-}
-
-function scenesToString(data: TObj<any> | string, name: string): string[] {
-  if (typeof data !== `object`) {
-    // if this is not script stringify it
-    return [name === `script` ? data : JSON.stringify(data)];
-  }
-
-  if (Array.isArray(data)) {
-    if (name !== `children`) throw new Error(`Unexpected array in Scenes!`);
-    return [`[`, data.map((value) => scenesToString(value, ``).join(``) + `,`).join(``), `]`];
-  }
-
-  // compile { type: `audio`, path: string, loop: boolean } into { src: string, loop: boolean }
-  if (name === `audio`) {
-    return [`{src:${data.path},loop:${data.loop ?? false}}`]; // later remove false
-    // TODO compile { type: `img`, path: string } into { src: string }
-  } else if (name === `sprite`) {
-    return [`{path:${data.path}}`];
-  } else if (data.type === `enum`) {
-    return [JSON.stringify(data.selected)];
-  }
-
-  return [
-    `{`,
-    ...Object.keys(data)
-      .filter((key) => key !== `type`)
-      .reduce((prev, key) => {
-        return [...prev, `${key}:`, ...scenesToString(data[key], key), `,`];
-      }, [] as string[])
-      .slice(0, -1),
-    `}`,
-  ];
 }
 
 // types

@@ -20,6 +20,12 @@ export function deepCopy<T>(data: T): T {
   return data;
 }
 
+// remove from array
+export function removeFromArray<T>(array: T[], value: T): void {
+  const index = array.indexOf(value);
+  if (index !== -1) array.splice(index, 1);
+}
+
 // draw on canvas
 export function drawText({
   text,

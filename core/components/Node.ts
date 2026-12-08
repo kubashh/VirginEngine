@@ -5,10 +5,23 @@ import { Physics, type PhysicsProps } from "./Physics";
 import { Animation, type AnimationProps } from "./Animation";
 import { AudioVE, type AudioProps } from "./AudioVE";
 import { development, nodes, activeNodes, type Vector2, visibleNodes } from "../values/consts";
-import { deepCopy } from "../util/basicFunctions";
+import { removeFromArray } from "../util/basicFunctions";
 import { Scene } from "../classes/Scene";
 
 let nodeCounter: number = 0;
+
+export let renderOrderDirty = false;
+
+export function renderOrderDirtyTrue() {
+  renderOrderDirty = true;
+}
+
+export function updateRenderOrder(): void {
+  if (!renderOrderDirty) return;
+
+  visibleNodes.sort((a, b) => a.zIndex - b.zIndex);
+  renderOrderDirty = false;
+}
 
 export class Node implements TNode {
   static create(props: NodeProps, parent?: Node): Node {
@@ -23,21 +36,19 @@ export class Node implements TNode {
     const node: Node = new Node();
     node.name = props.name;
     node.id = nodeCounter++;
-    node.active = props.active ?? true;
-    node.visible = props.visible ?? true;
-    node.zIndex = props.zIndex || 0;
+    node.setActive(props.active ?? true);
+    node.setVisible(props.visible ?? true);
+    node.zIndex = props.zIndex ?? 0;
+    // @ts-ignore this is checked in function start
     node.parent = parent ?? Scene.current.root;
     node.parent.children?.push(node); // optional chaining for scene creation
     nodes.push(node);
-    if (node.active) {
-      activeNodes.push(node);
-      if (node.visible) visibleNodes.push(node);
-    }
 
     if (props.transform) {
-      node.transform.p = new GSXY(props.transform.position);
+      node.vpositionX = props.transform.position.x;
+      node.position = props.transform.position;
       node.rotation = props.transform.rotation;
-      node.transform.s = new GSXY(props.transform.scale);
+      node.scale = props.transform.scale;
     }
 
     if (props.rect) node.rect = props.rect;
@@ -53,6 +64,7 @@ export class Node implements TNode {
       node.script = props.script;
       node.scriptInstance = new props.script();
       node.scriptInstance!.node = node;
+      node.scriptInstance?.start?.();
     }
 
     for (const child of props.children ?? []) {
@@ -62,18 +74,19 @@ export class Node implements TNode {
     return node;
   }
 
+  private destroyed: boolean = false;
   name!: string;
   id!: number;
-  parent!: TNode;
-  active: boolean = true;
-  visible: boolean = true;
+  parent!: Node;
+  private vActive: boolean = false; // false to trigger change
+  private vVisible: boolean = false;
   private vzIndex: number = 0;
 
-  private transform = {
-    p: {} as Vector2,
-    rz: 0,
-    s: {} as Vector2,
-  };
+  private vpositionX: number = 0;
+  private vpositionY: number = 0;
+  private vrotation: number = 0;
+  private vscaleX: number = 0;
+  private vscaleY: number = 0;
 
   rect?: Vector2;
 
@@ -90,6 +103,14 @@ export class Node implements TNode {
 
   children: Node[] = [];
 
+  get active(): boolean {
+    return this.vActive;
+  }
+
+  get visible(): boolean {
+    return this.vVisible;
+  }
+
   get zIndex(): number {
     return this.vzIndex;
   }
@@ -98,81 +119,116 @@ export class Node implements TNode {
     if (this.vzIndex === value) return;
 
     this.vzIndex = value;
-    visibleNodes.sort((a, b) => a.zIndex - b.zIndex);
+    renderOrderDirty = true;
   }
 
   get position(): Vector2 {
-    return this.transform.p;
+    return {
+      x: this.vpositionX,
+      y: this.vpositionY,
+    };
   }
   set position({ x, y }) {
-    for (const child of this.children) {
-      child.position.x += -this.position.x + x;
-      child.position.y += -this.position.y + y;
-    }
+    const dx = x - this.position.x;
+    const dy = y - this.position.y;
 
-    this.transform.p.x = x;
-    this.transform.p.y = y;
+    this.vpositionX = x;
+    this.vpositionY = y;
+
+    for (const child of this.children) {
+      child.position = {
+        x: child.position.x + dx,
+        y: child.position.y + dy,
+      };
+    }
   }
 
   get rotation(): number {
-    return this.transform.rz;
+    return this.vrotation;
   }
-  set rotation(z: number) {
-    z %= 360;
-    if (z < 0) z += 360;
+  set rotation(value: number) {
+    const rotation = ((value % 360) + 360) % 360;
+    const delta = rotation - this.rotation;
+
+    if (!delta) return;
+
+    const rad = (delta * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+
+    const px = this.position.x;
+    const py = this.position.y;
+
+    this.vrotation = rotation;
 
     for (const child of this.children) {
-      child.rotation = child.rotation - this.rotation + z;
-    }
+      const dx = child.position.x - px;
+      const dy = child.position.y - py;
 
-    this.transform.rz = z;
+      child.position = {
+        x: px + dx * cos - dy * sin,
+        y: py + dx * sin + dy * cos,
+      };
+
+      child.rotation += delta;
+    }
   }
 
   get scale(): Vector2 {
-    return this.transform.s;
+    return {
+      x: this.vscaleX,
+      y: this.vscaleY,
+    };
   }
   set scale({ x, y }) {
-    for (const child of this.children) {
-      child.scale.x = (child.scale.x / this.scale.x) * x;
-      child.scale.y = (child.scale.y / this.scale.y) * y;
+    if (development && (!Number.isFinite(x) || !Number.isFinite(y) || x <= 0 || y <= 0)) {
+      throw new Error(`Invalid node scale`);
     }
 
-    this.transform.s.x = x;
-    this.transform.s.y = y;
+    const sx = x / this.scale.x;
+    const sy = y / this.scale.y;
+
+    this.vscaleX = x;
+    this.vscaleY = y;
+
+    for (const child of this.children) {
+      child.scale = {
+        x: child.scale.x * sx,
+        y: child.scale.y * sy,
+      };
+    }
 
     this.sprite?.reload();
   }
 
   setActive(active: boolean) {
-    if (this.active !== active) {
-      if (active) {
-        this.scriptInstance?.onActivate?.();
-        activeNodes.push(this);
-        if (this.visible && !visibleNodes.includes(this)) {
-          visibleNodes.push(this);
-          visibleNodes.sort((a, b) => a.zIndex - b.zIndex);
-        }
-      } else {
-        this.scriptInstance?.onDeactivate?.();
-        activeNodes.splice(activeNodes.indexOf(this), 1); // it need to be in activeNodes
-        const index = visibleNodes.indexOf(this);
-        if (index >= 0) visibleNodes.splice(visibleNodes.indexOf(this), 1); // check needed
+    if (this.destroyed || this.active === active) return;
+
+    if (active) {
+      this.scriptInstance?.onActivate?.();
+      activeNodes.push(this);
+      if (this.visible && !visibleNodes.includes(this)) {
+        visibleNodes.push(this);
+        renderOrderDirty = true;
       }
-      this.active = active;
+    } else {
+      this.scriptInstance?.onDeactivate?.();
+      removeFromArray(activeNodes, this);
+      removeFromArray(visibleNodes, this);
     }
+    this.vActive = active;
   }
   setVisible(visible: boolean) {
     if (this.visible !== visible) {
       if (visible) {
         if (this.active && !visibleNodes.includes(this)) {
           visibleNodes.push(this);
-          visibleNodes.sort((a, b) => a.zIndex - b.zIndex);
+          renderOrderDirty = true;
         }
       } else {
-        const index = visibleNodes.indexOf(this);
-        if (index >= 0) visibleNodes.splice(visibleNodes.indexOf(this), 1); // check needed
+        removeFromArray(visibleNodes, this);
       }
-      this.visible = visible;
+      this.vVisible = visible;
     }
   }
 
@@ -194,11 +250,19 @@ export class Node implements TNode {
   }
 
   clone(parent?: Node): Node {
-    const newProps: NodeProps = {
+    if (development && parent?.destroyed) throw new Error(`Cannot create a node under a destroyed parent.`);
+    if (development && this.destroyed) throw new Error(`Cannot clone a destroyed node.`);
+
+    return Node.create(this.getProps(), parent ?? this.parent);
+  }
+
+  private getProps(): NodeProps {
+    return {
       name: this.name,
       active: this.active,
       visible: this.visible,
       zIndex: this.zIndex,
+
       transform: {
         position: {
           x: this.position.x,
@@ -210,67 +274,41 @@ export class Node implements TNode {
           y: this.scale.y,
         },
       },
-      rect: this.rect,
+
+      rect: this.rect ? { ...this.rect } : undefined,
       sprite: this.sprite?.getProps(),
       text: this.text?.getProps(),
-      children: [],
+      audio: this.audio?.getProps(),
+      physics: this.physics ? { gravity: this.physics.gravity } : undefined,
+      animation: this.animation?.getProps(),
+      collider: this.collider ? {} : undefined,
+
+      script: this.script,
+      children: this.children.map((child) => child.getProps()),
     };
-
-    const props: NodeProps = deepCopy(newProps);
-
-    const newNode = Node.create(
-      Object.assign(props, { script: this.script }),
-      parent ?? (this.parent as Node),
-    );
-
-    // create children
-    for (const child of this.children) {
-      child.clone(newNode);
-    }
-
-    newNode.scriptInstance?.start?.(); // this is needed
-
-    return newNode;
   }
 
   destroy() {
-    for (const child of this.children) child.destroy();
+    if (this.destroyed) return;
+    this.destroyed = true;
 
-    this.scriptInstance?.onDestroy?.();
-    this.audio?.destroy();
-    this.children.length = 0;
-    this.active = false;
+    while (this.children.length) {
+      this.children.at(-1)!.destroy();
+    }
 
-    for (const key in this) delete this[key];
-    nodes.splice(nodes.indexOf(this), 1);
-    const activeIndex = activeNodes.indexOf(this);
-    if (activeIndex >= 0) activeNodes.splice(activeIndex, 1);
-    const visibleIndex = visibleNodes.indexOf(this);
-    if (visibleIndex >= 0) visibleNodes.splice(visibleIndex, 1);
-  }
-}
+    this.vActive = false;
+    this.vVisible = false;
 
-class GSXY {
-  private vx;
-  private vy;
+    if (this.parent?.children) removeFromArray(this.parent.children, this);
+    removeFromArray(nodes, this);
+    removeFromArray(activeNodes, this);
+    removeFromArray(visibleNodes, this);
 
-  constructor(props: Vector2) {
-    this.vx = props.x;
-    this.vy = props.y;
-  }
-
-  get x(): number {
-    return this.vx;
-  }
-  set x(v: number) {
-    this.vx = v;
-  }
-
-  get y(): number {
-    return this.vy;
-  }
-  set y(v: number) {
-    this.vy = v;
+    try {
+      this.scriptInstance?.onDestroy?.();
+    } finally {
+      this.audio?.destroy();
+    }
   }
 }
 

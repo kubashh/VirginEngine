@@ -1,8 +1,21 @@
 import { PerformanceInfo } from "./PerformanceInfo";
-import { ctx, nodes, Log, performanceInfo, images, activeNodes, visibleNodes } from "../values/consts";
+import {
+  ctx,
+  Log,
+  performanceInfo,
+  images,
+  activeNodes,
+  visibleNodes,
+  development,
+  scenes,
+} from "../values/consts";
 import { Scene } from "./Scene";
 import { keysDown, keysUp, mouseButtonsDown, mouseButtonsUp } from "./Input";
 import { updateTimers } from "./Timer";
+import { renderOrderDirty, updateRenderOrder } from "../components/Node";
+
+const UPDATE_RATE = 60;
+const UPDATE_DELTA = 1 / UPDATE_RATE;
 
 let engineRunning: boolean = false;
 let renderFrameId: number = 0;
@@ -13,7 +26,7 @@ let engineLastTime: number = 0;
 
 export class VirginEngine {
   // API
-  public static updateDelta: number = 1 / (60 * engineVtimeScale);
+  public static updateDelta: number = UPDATE_DELTA;
 
   // API time
   // static readonly renderDelta: number = 1 / 60; TODO make actual value here
@@ -22,10 +35,13 @@ export class VirginEngine {
   }
 
   static set timeScale(scale: number) {
+    if (development && (!Number.isFinite(scale) || scale < 0)) {
+      throw new Error(`Invalid timeScale`);
+    }
+
     engineVtimeScale = scale;
-    VirginEngine.updateDelta = 1 / (60 * engineVtimeScale);
-    const ms = 1000 * VirginEngine.updateDelta;
-    engineMsdiv = 1 / ms;
+    engineMsdiv = (UPDATE_RATE * scale) / 1000;
+
     engineLastTime = performance.now();
   }
 
@@ -40,15 +56,22 @@ export class VirginEngine {
 
   // API load scene
   static async loadScene(name: string): Promise<void> {
+    const props = scenes[name];
+    if (development && !props) throw new Error(`No such scene "${name}"!`);
+
     Scene.current?.close();
-    Scene.current = new Scene(name);
+
+    Scene.current = new Scene(props);
+
+    VirginEngine.timeScale = 1;
   }
 
   // API quit game
   static quit() {
     engineRunning = false;
     cancelAnimationFrame(renderFrameId);
-    Scene.current.close();
+    Scene.current?.close();
+    Scene.current = undefined;
   }
 }
 
@@ -65,7 +88,7 @@ export async function run() {
 
   performanceInfo && (Log.timer = performance.now());
   performanceInfo && (Log.updatesTemp = 0);
-  let delta = 0;
+  let delta: number = 0;
   while (engineRunning) {
     const now = performance.now();
     delta += (now - engineLastTime) * engineMsdiv; // minimal performance boost
@@ -86,8 +109,6 @@ export async function run() {
         Log.frames = Log.framesTemp >> 1;
         Log.updatesTemp = 0;
         Log.framesTemp = 0;
-        PerformanceInfo.updateTimer.reset();
-        PerformanceInfo.renderTimer.reset();
       }
     }
 
@@ -95,31 +116,33 @@ export async function run() {
   }
 }
 
-async function loadAssets() {
+function loadAssets(): Promise<PromiseSettledResult<void>[]> {
   const toLoad: Promise<void>[] = [];
 
   // images
   for (const key in images) {
     toLoad.push(
-      new Promise((resolve) => {
+      new Promise((resolve, reject) => {
         const img = new Image();
         img.src = images[key];
         img.onload = () => {
           img.onload = null;
+          img.onerror = null;
           images[key] = img;
           resolve();
+        };
+
+        img.onerror = () => {
+          img.onload = null;
+          img.onerror = null;
+
+          reject(new Error(`Failed to load image "${key}"`));
         };
       }),
     );
   }
 
-  // audio
-  // for (const key in audio) {
-  //   const value = audio[key];
-  //   audio[key] = new Audio(value);
-  //   audio[key].onload = null;
-  // }
-
+  // todo not important if texture not found replace it with black box
   return Promise.allSettled(toLoad);
 }
 
@@ -128,13 +151,20 @@ async function loadAssets() {
 //
 
 function update() {
+  const scene = Scene.current;
+
   updateTimers();
 
-  if (performanceInfo) {
-    PerformanceInfo.updateTimer.measure({ Nodes: updateNodes, Physics: updatePhysics });
-  } else {
-    updatePhysics();
-    updateNodes();
+  // if (performanceInfo) {
+  //   PerformanceInfo.updateTimer.measure({ Nodes: updateNodes, Physics: updatePhysics });
+  // }
+
+  for (const node of activeNodes) {
+    // if scene changed, maybe later implement it before calling update() in run ane finish update and then load scene for perf reasons
+    if (Scene.current !== scene) return;
+
+    node.scriptInstance?.update?.();
+    node.physics?.update();
   }
 
   // clear events pressed
@@ -144,50 +174,27 @@ function update() {
   mouseButtonsUp.clear();
 }
 
-function updateNodes() {
-  for (const node of activeNodes) node.scriptInstance?.update?.();
-}
-
-function updatePhysics() {
-  for (const node of activeNodes) node.physics?.update();
-}
-
 //
 // render
 //
 
 function render() {
   if (!engineRunning) return;
+  if (renderOrderDirty) updateRenderOrder();
 
   // clear ctx
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
+  for (const node of visibleNodes) {
+    node.scriptInstance?.render?.();
+    node.sprite?.render();
+    node.text?.render();
+  }
   if (performanceInfo) {
-    PerformanceInfo.renderTimer.measure({
-      Nodes: renderNodes,
-      Sprite: renderSprite,
-      Text: renderText,
-    });
     PerformanceInfo.renderPerformanceInfo();
     Log.framesTemp++;
-  } else {
-    renderNodes();
-    renderSprite();
-    renderText();
   }
 
   // recall render
   renderFrameId = requestAnimationFrame(render);
-}
-
-function renderNodes() {
-  for (const node of nodes) if (node.active && node.visible) node.scriptInstance?.render?.();
-}
-
-function renderSprite() {
-  for (const node of visibleNodes) node.sprite?.render();
-}
-
-function renderText() {
-  for (const node of nodes) if (node.active && node.visible) node.text?.render();
 }

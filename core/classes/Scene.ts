@@ -1,7 +1,7 @@
-import { Node } from "../components/Node";
-import { activeNodes, nodes, scenes, visibleNodes } from "../values/consts";
-import { deepCopy, onresize } from "../util/basicFunctions";
-import { VirginEngine } from "./VirginEngine";
+import { activeNodes, nodes, visibleNodes } from "../values/consts";
+import { onresize, removeFromArray } from "../util/basicFunctions";
+import { Node, renderOrderDirtyTrue } from "../components/Node";
+import { clearTimers } from "./Timer";
 import {
   keysDown,
   keysPressed,
@@ -12,32 +12,28 @@ import {
 } from "./Input";
 
 export class Scene {
-  static current: Scene;
+  static current: Scene | undefined;
 
   root: Node;
 
   camera = { position: { x: 0, y: 0 } }; // on change update root pos = update all pos + shaking + resize
 
-  constructor(name: string) {
+  constructor(props: SceneProps) {
     onresize();
-    VirginEngine.timeScale = 0;
 
-    const props: SceneProps = scenes[name];
-    if (!props) throw new Error(`No such scene "${name}"!`);
     // @ts-ignore
-    this.root = Node.create(deepCopy(props), {} as Node as any, name);
-    nodes.shift(); // remove root node
-    activeNodes.shift(); // remove root node
-    visibleNodes.shift(); // remove root node
-    visibleNodes.sort((a, b) => a.zIndex - b.zIndex); // sort visibility
+    this.root = Node.create(props, {} as Node as any);
+    removeFromArray(nodes, this.root); // remove root node
+    removeFromArray(activeNodes, this.root);
+    removeFromArray(visibleNodes, this.root);
 
-    VirginEngine.timeScale = 1;
-
-    for (const node of nodes) node.scriptInstance?.start?.(); // run start scripts after scene created
+    renderOrderDirtyTrue();
   }
 
   close() {
     this.root.destroy();
+
+    clearTimers();
 
     nodes.length = 0;
     activeNodes.length = 0;

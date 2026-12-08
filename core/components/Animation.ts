@@ -20,6 +20,12 @@ export class Animation {
   }
 
   stop() {}
+
+  getProps(): AnimationProps {
+    return {
+      frames: this.frames,
+    };
+  }
 }
 
 export type AnimationProps = { frames: Sprite[] };

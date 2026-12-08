@@ -3,14 +3,14 @@ import { development } from "../values/consts";
 const isFirefox = navigator.userAgent.includes(`Firefox`);
 
 let canPlayAudio: boolean = false;
-const playAudioQueue: [AudioVE, number][] = [];
+const playAudioQueue: Map<AudioVE, number> = new Map();
 
 function onMouseDown() {
   canPlayAudio = true;
   for (const [audio, currentTime] of playAudioQueue) {
     audio.play(currentTime);
   }
-  playAudioQueue.length = 0;
+  playAudioQueue.clear();
 
   window.removeEventListener(`mousedown`, onMouseDown);
 }
@@ -18,9 +18,11 @@ window.addEventListener(`mousedown`, onMouseDown);
 
 export class AudioVE {
   private audio: HTMLAudioElement;
+  src: string;
 
   constructor(props: AudioProps) {
-    this.audio = new Audio(getValidAudioSrc(props.src));
+    this.src = props.src;
+    this.audio = new Audio(getValidAudioSrc(this.src));
     this.audio.loop = props.loop;
   }
 
@@ -30,7 +32,7 @@ export class AudioVE {
       throw new Error(`To play audio pass number as first argument! In 90% cases 0`);
 
     if (!canPlayAudio) {
-      playAudioQueue.push([this, currentTime]);
+      playAudioQueue.set(this, currentTime);
       return;
     }
 
@@ -53,16 +55,23 @@ export class AudioVE {
   destroy() {
     this.pause();
 
-    for (let i = playAudioQueue.length - 1; i >= 0; i--) {
-      if (playAudioQueue[i][0] === this) playAudioQueue.splice(i, 1);
-    }
+    playAudioQueue.delete(this);
 
-    if (!isFirefox) {
-      URL.revokeObjectURL(this.audio.src);
-    }
+    const src = this.audio.src;
 
     this.audio.removeAttribute(`src`);
     this.audio.load();
+
+    if (src.startsWith(`blob:`)) {
+      URL.revokeObjectURL(src);
+    }
+  }
+
+  getProps(): AudioProps {
+    return {
+      src: this.src,
+      loop: this.loop,
+    };
   }
 }
 

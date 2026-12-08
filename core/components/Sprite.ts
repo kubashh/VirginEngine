@@ -1,83 +1,99 @@
-import { Camera, ctx, images, type Vector2 } from "../values/consts";
+import { Camera, ctx, images } from "../values/consts";
 import { type Node } from "./Node";
 
-const divPI: number = Math.PI / 180;
+const DEG_TO_RAD = Math.PI / 180;
 
 export class Sprite {
   private node: Node;
-  private staticDrawProps = { x: 0, y: 0 };
-  private img: HTMLImageElement;
+  private img!: HTMLImageElement;
+
+  private xOffset = 0;
+  private yOffset = 0;
+
+  private w = 0;
+  private h = 0;
+  private scaled = false;
 
   path: string;
-  private w: number = 0;
-  private h: number = 0;
 
   constructor({ path }: SpriteProps, node: Node) {
     this.node = node;
-    this.img = images[path];
     this.path = path;
+
     this.reload();
   }
 
-  reload() {
-    if (this.node.scale.x !== 1 || this.node.scale.y !== 1) {
-      this.img = this.img.cloneNode() as HTMLImageElement;
-      resizeImage(this.img, this.node.scale);
-      this.img.onload = () => this.resize();
-    } else this.resize();
+  reload(): void {
+    this.img = images[this.path];
+    this.resize();
   }
 
-  resize() {
-    this.staticDrawProps = {
-      x: Camera.xOffset - this.img.width * 0.5,
-      y: Camera.yOffset - this.img.height * 0.5,
-    };
+  resize(): void {
+    const { x, y } = this.node.scale;
 
-    this.w = this.img.width; // * this.node.scale.x;
-    this.h = this.img.height; // * this.node.scale.x;
+    this.w = this.img.width * x;
+    this.h = this.img.height * y;
+
+    this.scaled = x !== 1 || y !== 1;
+
+    this.xOffset = Camera.xOffset - this.w * 0.5;
+    this.yOffset = Camera.yOffset - this.h * 0.5;
   }
 
-  render() {
-    const x = this.staticDrawProps.x - this.node.position.x;
-    const y = this.staticDrawProps.y - this.node.position.y;
-    if (
-      0 < x + this.w &&
-      x - this.w < 2 * Camera.xOffset &&
-      0 < y + this.h &&
-      y - this.h < 2 * Camera.yOffset
-    ) {
-      // this if/else boost pefromance up to x1.8 for non rotated sprites
-      if (this.node.rotation === 0) {
-        ctx.drawImage(this.img, x, y);
+  render(): void {
+    const w = this.w;
+    const h = this.h;
+
+    if (w <= 0 || h <= 0) return;
+
+    const x = this.xOffset - this.node.position.x;
+    const y = this.yOffset - this.node.position.y;
+
+    const rotation = this.node.rotation;
+
+    // fast path: no rotation.
+    if (!rotation) {
+      if (x + w <= 0 || y + h <= 0 || x >= ctx.canvas.width || y >= ctx.canvas.height) return;
+
+      if (this.scaled) {
+        ctx.drawImage(this.img, x, y, w, h);
       } else {
-        ctx.save();
-        ctx.translate(x + (this.w >> 1), y + (this.h >> 1));
-        ctx.rotate(this.node.rotation * divPI);
-
-        ctx.drawImage(this.img, -(this.w >> 1), -(this.h >> 1), this.w, this.h);
-        ctx.restore();
+        ctx.drawImage(this.img, x, y);
       }
+
+      return;
     }
+
+    // conservative culling for rotated sprites.
+    const cx = x + w * 0.5;
+    const cy = y + h * 0.5;
+    const radius = Math.hypot(w, h) * 0.5;
+
+    if (
+      cx + radius <= 0 ||
+      cy + radius <= 0 ||
+      cx - radius >= ctx.canvas.width ||
+      cy - radius >= ctx.canvas.height
+    )
+      return;
+
+    ctx.save();
+
+    ctx.translate(cx, cy);
+    ctx.rotate(rotation * DEG_TO_RAD);
+
+    ctx.drawImage(this.img, -w * 0.5, -h * 0.5, w, h);
+
+    ctx.restore();
   }
 
-  getProps() {
+  getProps(): SpriteProps {
     return {
       path: this.path,
     };
   }
 }
 
-let resizeImageCtx = document.createElement(`canvas`).getContext(`2d`)!;
-resizeImageCtx.canvas.style.display = `none`;
-function resizeImage(image: HTMLImageElement, { x, y }: Vector2) {
-  const newWidth = image.width * x;
-  const newHeight = image.height * y;
-
-  resizeImageCtx.canvas.width = newWidth;
-  resizeImageCtx.canvas.height = newHeight;
-
-  resizeImageCtx.drawImage(image, 0, 0, newWidth, newHeight);
-  image.src = resizeImageCtx.canvas.toDataURL();
-}
-
-export type SpriteProps = { path: string };
+export type SpriteProps = {
+  path: string;
+};
