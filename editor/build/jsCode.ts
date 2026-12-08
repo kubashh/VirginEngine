@@ -50,7 +50,7 @@ export async function buildJs(options: BuildObject): Promise<string> {
 }
 
 async function buildValidCore(options: BuildObject): Promise<string> {
-  const { classesDeclarations } = preprocessing(options);
+  const preprocessingDeclarations = preprocessing(options);
 
   const images: string = await imagesToString(options.images);
   const audioDeclarations: string[] = Object.keys(options.audio).map(
@@ -69,7 +69,7 @@ async function buildValidCore(options: BuildObject): Promise<string> {
 
   return [
     ...audioDeclarations,
-    ...classesDeclarations,
+    ...preprocessingDeclarations,
 
     core.replace(
       /REPLACE_DEVELOPMENT|REPLACE_PERFORMANCE_INFO|REPLACE_IMAGES|REPLACE_SCENES|REPLACE_STARTING_SCENE_NAME|REPLACE_CANVAS_ID/g,

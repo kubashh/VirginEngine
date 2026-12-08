@@ -7,15 +7,8 @@ let build!: BuildObject;
 let files: TObj<any>;
 let mediaPaths: AssetPathOut[];
 let nodes: TObj<any>[];
-let out: TPreprocessing;
 
-type TPreprocessing = {
-  classesDeclarations: string[];
-};
-
-export function preprocessing(buildObject: BuildObject): TPreprocessing {
-  out = { classesDeclarations: [] };
-
+export function preprocessing(buildObject: BuildObject): string[] {
   build = buildObject;
   assetsPathsI = 0;
   files = build.files;
@@ -23,7 +16,7 @@ export function preprocessing(buildObject: BuildObject): TPreprocessing {
 
   nodes = getAllNodes(files);
 
-  optimizeAssets();
+  const declarations: string[] = optimizeAssets();
 
   moveScenes();
 
@@ -33,10 +26,10 @@ export function preprocessing(buildObject: BuildObject): TPreprocessing {
     console.warn(`Files should be empty! files:`, files);
   }
 
-  return out;
+  return declarations;
 }
 
-function optimizeAssets() {
+function optimizeAssets(): string[] {
   setAssetsPaths(files, `files`);
 
   // replace node used assets with optimized paths
@@ -44,8 +37,10 @@ function optimizeAssets() {
     optimizeNode(node);
   }
 
-  moveNodeScripts();
-  moveUsedAssets(files, `files`);
+  const classDeclarations: string[] = moveNodeScripts();
+  const prefabDeclarations: string[] = moveUsedAssets(files, `files`);
+
+  return [...classDeclarations, ...prefabDeclarations];
 }
 
 function setAssetsPaths(file: TObj<any>, path: string) {
@@ -100,7 +95,8 @@ function optimizeNode(node: TObj<any>) {
   }
 }
 
-function moveNodeScripts() {
+function moveNodeScripts(): string[] {
+  const classDeclarations: string[] = [];
   const classes: Map<string, string> = new Map();
 
   for (const node of nodes) {
@@ -119,14 +115,18 @@ function moveNodeScripts() {
 
     if (previous === undefined) {
       classes.set(className, script);
-      out.classesDeclarations.push(script);
+      classDeclarations.push(script);
     }
 
     node.script = className;
   }
+
+  return classDeclarations;
 }
 
-function moveUsedAssets(file: TObj<any>, path: string) {
+function moveUsedAssets(file: TObj<any>, path: string): string[] {
+  const prefabDeclarations: string[] = [];
+
   if ([`img`, `audio`, `node`].includes(file.type)) {
     // move asset if is used
     const mp = mediaPaths.find((mp) => mp.prevPath === path);
@@ -140,7 +140,7 @@ function moveUsedAssets(file: TObj<any>, path: string) {
         // don't stringify script reference
         const serializedFile = serializeNode(mp.file);
 
-        out.classesDeclarations.push(`const ${mp.newName} = ${serializedFile};`);
+        prefabDeclarations.push(`const ${mp.newName} = ${serializedFile};`);
       }
     }
 
@@ -153,13 +153,15 @@ function moveUsedAssets(file: TObj<any>, path: string) {
   } else {
     for (const key in file) {
       if (typeof file[key] === `object` && file.type !== `scene`) {
-        moveUsedAssets(file[key], `${path}.${key}`);
+        prefabDeclarations.push(...moveUsedAssets(file[key], `${path}.${key}`));
       }
     }
   }
+
+  return prefabDeclarations;
 }
 
-function moveScenes() {
+function moveScenes(): void {
   const scenes = files.Scenes;
   delete scenes.type;
   build.scenes = scenes;

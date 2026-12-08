@@ -71,14 +71,14 @@ export class Node implements TNode {
       Node.create(child, node);
     }
 
-    if (!creatingScene && node.active) {
-      node.scriptInstance?.start?.();
-    }
+    node.tryStart();
 
     return node;
   }
 
+  private started = false;
   destroyed: boolean = false;
+
   name!: string;
   id!: number;
   parent!: Node;
@@ -210,6 +210,13 @@ export class Node implements TNode {
     this.sprite?.reload();
   }
 
+  tryStart(): void {
+    if (this.started || this.destroyed || !this.active || creatingScene) return;
+
+    this.started = true;
+    this.scriptInstance?.start?.();
+  }
+
   setActive(active: boolean) {
     if (this.destroyed || this.active === active) return;
 
@@ -219,26 +226,28 @@ export class Node implements TNode {
         visibleNodes.push(this);
         renderOrderDirty = true;
       }
+      this.tryStart();
       this.scriptInstance?.onActivate?.();
     } else {
       this.scriptInstance?.onDeactivate?.();
       removeFromArray(activeNodes, this);
       removeFromArray(visibleNodes, this);
+
+      this.scriptInstance?.onDeactivate?.();
     }
     this.vActive = active;
   }
   setVisible(visible: boolean) {
-    if (this.visible !== visible) {
-      if (visible) {
-        if (this.active && !visibleNodes.includes(this)) {
-          visibleNodes.push(this);
-          renderOrderDirty = true;
-        }
-      } else {
-        removeFromArray(visibleNodes, this);
+    if (this.destroyed || this.vVisible === visible) return;
+    if (visible) {
+      if (this.active && !visibleNodes.includes(this)) {
+        visibleNodes.push(this);
+        renderOrderDirty = true;
       }
-      this.vVisible = visible;
+    } else {
+      removeFromArray(visibleNodes, this);
     }
+    this.vVisible = visible;
   }
 
   getChildByClass<T>(childClass: abstract new (...args: any[]) => T): T | null {
@@ -301,9 +310,12 @@ export class Node implements TNode {
     if (this.destroyed) return;
     this.destroyed = true;
 
+    this.vActive = false;
+    this.vVisible = false;
+
     removeFromArray(nodes, this);
-    this.setActive(false);
-    this.setVisible(false);
+    removeFromArray(activeNodes, this);
+    removeFromArray(visibleNodes, this);
 
     if (this.parent?.children) {
       removeFromArray(this.parent.children, this);

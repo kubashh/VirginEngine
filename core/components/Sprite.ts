@@ -1,7 +1,7 @@
 import { Camera, ctx, images } from "../values/consts";
 import { type Node } from "./Node";
 
-const DEG_TO_RAD = Math.PI / 180;
+const DEG_TO_RAD: number = Math.PI / 180;
 
 export class Sprite {
   private node: Node;

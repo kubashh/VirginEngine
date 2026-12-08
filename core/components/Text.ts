@@ -1,7 +1,7 @@
 import { Camera, ctx } from "../values/consts";
 import { type Node } from "./Node";
 
-const divPI: number = Math.PI / 180;
+const DEG_TO_RAD: number = Math.PI / 180;
 
 export class Text {
   private node: Node;
@@ -35,7 +35,7 @@ export class Text {
 
     if (this.node.rotation) {
       ctx.translate(x, y);
-      ctx.rotate(this.node.rotation * divPI);
+      ctx.rotate(this.node.rotation * DEG_TO_RAD);
       ctx.fillText(this.value, 0, 0);
     } else {
       ctx.fillText(this.value, x, y);

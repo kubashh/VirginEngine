@@ -41,7 +41,7 @@ export class Input {
 }
 
 export class Timer {
-  static create(cb: () => void, seconds: number, repeating: boolean = false, owner?: Node): TimerInstance;
+  static create(cb: () => void, seconds: number, repeating: boolean, owner?: Node): TimerInstance;
 }
 
 type TimerInstance = {
@@ -64,9 +64,9 @@ export class Node {
   readonly visible: boolean;
   zIndex: number;
 
-  position: Vector2;
+  position: Readonly<Vector2>;
   rotation: number;
-  scale: Vector2;
+  scale: Readonly<Vector2>;
 
   rect?: Vector2;
   text?: Text;

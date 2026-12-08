@@ -61,6 +61,7 @@ export class VirginEngine {
     Scene.current?.close();
 
     Scene.current = new Scene(scenes[name]);
+    Scene.current.start();
 
     VirginEngine.timeScale = 1;
   }
@@ -163,10 +164,14 @@ function update() {
   try {
     for (const node of [...activeNodes]) {
       // if scene changed, maybe later implement it before calling update() in run ane finish update and then load scene for perf reasons
-      if (Scene.current !== scene) return;
+
+      if (Scene.current !== scene) return; // Scene.current !== scene implicates !engineRunning
+      if (!node.active || node.destroyed) continue;
 
       node.scriptInstance?.update?.();
       if (!node.active) continue; // prevent run physics if destroyed
+      if (Scene.current !== scene) return;
+      if (!node.active || node.destroyed) continue;
 
       node.physics?.update();
     }

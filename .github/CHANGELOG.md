@@ -121,6 +121,35 @@
 - **breaking** Node active and visible properties are getter-only
 - **breaking** Node position and scale getters return new vectors
 - **breaking** `Node.create()` automatically calls script start()
+- **fixed** scale child positions relative to parent
+- **fixed** Sprite and Text coordinate consistency
+- **fixed** Node skipping caused by runtime array removal during update
+- **fixed** Physics update after Node destroys itself
+- **fixed** pending updates after engine pause or quit
+- **fixed** validate scene name before closing current scene
+- **fixed** scene cleanup when Node destruction throws
+- **fixed** engine startup on failed image loading
+- **fixed** AudioVE.loop property when cloning Node
+- **fixed** cancel queued audio playback on pause
+- **fixed** audio declaration order in project builds
+- **fixed** concurrent project builds sharing declarations
+- **fixed** duplicate script class declarations
+- **fixed** image minification hanging on invalid image
+- **fixed** preserve image transparency during minification (WebP)
+- **fixed** Input keys remaining pressed after window loses focus
+- **fixed** Text enum declarations in editor
+- **add** optional Node owner in Timer.create()
+- **add** Animation.fps and Animation.loop properties
+- **improve** defer start() during scene hierarchy creation
+- **improve** Node position and scale getters return Readonly vectors
+- **improve** detect conflicting script class names during build
+- **improve** API declarations
+- **optimize** deduplicate identical script classes
+- **codespace** stronger BuildObject types
+- **codespace** refactor project build declarations
+- **breaking** unify runtime coordinates (positive X right, positive Y up)
+- **breaking** VirginEngine.updateDelta is readonly
+- **breaking** start() is not called for initially inactive Nodes
 
 ## 0.27.0 (5 Dec 2026) (https://github.com/kubashh/VirginEngine/commit/fb7a51d10e7e6042c0dadf14b490996987a07d4b, compiled 831.587 kB, 831.152 kB (0.439 kB (html) 18.754 kB (css) 776.443 kB (js) 35.516 kB (media)))
 

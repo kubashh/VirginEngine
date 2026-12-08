@@ -17,18 +17,27 @@ export class Scene {
     onresize();
 
     creatingScene = true;
-    // @ts-ignore
-    this.root = Node.create(props, {} as Node as any);
-    creatingScene = false;
+    try {
+      // @ts-ignore
+      this.root = Node.create(props, {} as Node as any);
+    } finally {
+      creatingScene = false;
+    }
     removeFromArray(nodes, this.root); // remove root node
     removeFromArray(activeNodes, this.root);
     removeFromArray(visibleNodes, this.root);
 
-    for (const node of [...nodes]) {
-      if (node.active) node.scriptInstance?.start?.();
-    }
-
     renderOrderDirtyTrue();
+  }
+
+  start() {
+    for (const node of [...nodes]) {
+      if (Scene.current !== this) break;
+
+      if (node.active && !node.destroyed) {
+        node.tryStart();
+      }
+    }
   }
 
   close() {
