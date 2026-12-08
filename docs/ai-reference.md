@@ -1,10 +1,16 @@
-# VirginEngine project reference for coding agents
+# VirginEngine — AI project reference
 
-Target: `0.28.0-dev.10`, revision `15d5a97`. Deliver editable projects as UTF-8 JSON with the extension `.virginengine`. Script fields contain JavaScript source strings. For editor actions, component properties and examples see [the developer guide](docs.md).
+Target **0.28.0-dev.12**, source commit `69fd2d8f98cbe5eaa297e4d91c5c481d9f336ff7` plus subsequent maintainer-confirmed activation fixes. For coding agents that generate or modify importable projects. Runtime and exporter source take precedence over older declarations and documentation. See [developer guide](docs.md) for human-facing explanations.
 
-## Complete text-only project
+## 1. Output contract
 
-Save the following JSON as `Counter.virginengine`. Import it, choose Test, focus the game and release Space. The centered label should change to 1, then 2. This example exercises scene selection, nested nodes, scalar alignment fields, input and Text with empty asset folders.
+Deliver a UTF-8 JSON file named `*.virginengine`, not HTML renamed to that extension. Use a proper JSON encoder. No comments, trailing commas, functions outside script strings, `undefined`, NaN or Infinity. Store assets inside the project, with actual data URLs. Use meaningful node/file names and organize assets and prefabs into folders. Preserve the user's game version separately from `metadata.editorVersion`, which must be `0.28.0-dev.12` for this target. Set `modifiedDate` to `Date.now()` when generating a real file.
+
+Do not invent engine APIs or rely on Unity-style APIs. JavaScript scripts are embedded named classes, not TypeScript, modules, separate HTML or standalone files. Prefer Scene, Node, Sprite, Text, Audio and Timer features over recreating the entire engine in a custom canvas script. Custom canvas drawing is supported when necessary.
+
+## 2. Complete minimal project
+
+Save this valid JSON as `Counter.virginengine`. Import, test, focus the game and release Space. The label should count releases. This example intentionally uses empty media folders and nested scene nodes.
 
 ```json
 {
@@ -18,43 +24,21 @@ Save the following JSON as `Counter.virginengine`. Import it, choose Test, focus
         "children": [
           {
             "type": "node",
+            "name": "Counter",
             "active": true,
             "visible": true,
             "zIndex": 0,
-            "transform": {
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "rotation": 0,
-              "scale": {
-                "x": 1,
-                "y": 1
-              }
-            },
-            "script": "class CounterScript { start() { this.count = 0; this.label = this.node.children.find((child) => child.name === 'Label'); } update() { if (Input.isKeyUp(' ')) this.label.text.value = String(++this.count); } }",
-            "name": "Counter",
+            "transform": { "position": { "x": 0, "y": 0 }, "rotation": 0, "scale": { "x": 1, "y": 1 } },
+            "script": "class CounterScript { start() { this.count = 0; this.label = this.node.children.find(child => child.name === 'Label'); } update() { if (Input.isKeyUp(' ')) this.label.text.value = String(++this.count); } }",
             "children": [
               {
                 "type": "node",
+                "name": "Label",
                 "active": true,
                 "visible": true,
-                "zIndex": 0,
-                "transform": {
-                  "position": {
-                    "x": 0,
-                    "y": 0
-                  },
-                  "rotation": 0,
-                  "scale": {
-                    "x": 1,
-                    "y": 1
-                  }
-                },
-                "rect": {
-                  "x": 0,
-                  "y": 0
-                },
+                "zIndex": 10,
+                "transform": { "position": { "x": 0, "y": 0 }, "rotation": 0, "scale": { "x": 1, "y": 1 } },
+                "rect": { "x": 0, "y": 0 },
                 "text": {
                   "value": "Release Space to count",
                   "color": "#ffffff",
@@ -62,7 +46,6 @@ Save the following JSON as `Counter.virginengine`. Import it, choose Test, focus
                   "textAlign": "center",
                   "textBaseline": "middle"
                 },
-                "name": "Label",
                 "children": []
               }
             ]
@@ -72,16 +55,10 @@ Save the following JSON as `Counter.virginengine`. Import it, choose Test, focus
     },
     "Assets": {
       "type": "folder",
-      "Images": {
-        "type": "folder"
-      },
-      "Audio": {
-        "type": "folder"
-      }
+      "Images": { "type": "folder" },
+      "Audio": { "type": "folder" }
     },
-    "Prefabs": {
-      "type": "folder"
-    }
+    "Prefabs": { "type": "folder" }
   },
   "config": {
     "gameName": "Counter",
@@ -95,69 +72,226 @@ Save the following JSON as `Counter.virginengine`. Import it, choose Test, focus
     "devPerformanceInfo": false
   },
   "metadata": {
-    "editorVersion": "0.28.0-dev.10",
-    "modifiedDate": 0
+    "modifiedDate": 0,
+    "editorVersion": "0.28.0-dev.12"
   }
 }
 ```
 
-Set `modifiedDate` to `Date.now()` when saving. Preserve the game's version separately from the editor version. Give independent projects unique game names because the editor uses them as storage keys. When migrating older JSON, convert named node properties to `children` arrays, move the old keys into each node’s `name`, flatten enum objects to their selected scalars, and update script child lookups and old `Node.create` calls. Add missing config fields such as `iconPath` and `viewportSize`. The editor’s version prompt updates the version label without migrating these structures.
+## 3. File tree schema
 
-## Tree and build rules
+The top-level keys are `files`, `config`, `metadata`. A folder is an object containing `"type": "folder"` and named entries. `files.Scenes` is a special folder whose direct children are scenes; do not nest folders inside it. Scene objects contain `type: "scene"`, `name` and `children`. Match the scene key and name. Each node contains its own name and ordered `children` array. Use unique sibling names for predictable lookup; prefer simple safe keys without dots, quotes, backticks or reserved names such as `type`, `__proto__`, `constructor`.
 
-| Input                      | Export behavior                                                                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `files.Scenes.MainScene`   | Each scene is a direct named entry under Scenes. Match its key to its name and use that key in scene loads.                                                                           |
-| `children: NodeProps[]`    | Scenes and nodes store their direct descendants in an ordered array. Each node stores its own `name`. Access children through `node.children` or script-class lookups.                |
-| Lowercase component key    | Recognized components are constructed by Node. Keep arbitrary game state on the script instance.                                                                                      |
-| Alignment values           | Save scalar values. Rect uses numbers such as `0`; Text uses strings such as `"center"` and `"middle"`. The scene serializer accepts arrays under `children`.                         |
-| `script`                   | Must begin at character zero with a named `class`. Use a unique class name across scene and prefab scripts. Class declarations are prepended to the generated module.                 |
-| `files.Assets.Images.Name` | Store an image as an object with `type: "img"`, a valid data URL in `src` and numeric `quality`. Set quality to 1 to preserve transparency and source bytes.                          |
-| `files.Assets.Audio.Name`  | Store an audio object with `type: "audio"` and a data URL in `src`. Prefer editor-imported audio. The non-Firefox playback path assumes 32 kHz stereo 16-bit PCM when building a WAV. |
+The following TypeScript describes the editable JSON shape, not code to paste into a script:
 
-A scene node's image component takes `{"sprite":{"path":"files.Assets.Images.Token"}}`. Its audio component takes `{"audio":{"path":"files.Assets.Audio.Pickup","loop":false}}`. The build resolves these paths to internal image IDs or audio source declarations. Use `node.audio.play(0)` after a mouse gesture. Put an optional favicon image path in `config.iconPath`. The standalone HTML builder reads it from the original project tree.
+```ts
+type Vector2 = { x: number; y: number };
+type Transform = { position: Vector2; rotation: number; scale: Vector2 };
+type FileNode = {
+  type: "node";
+  name: string;
+  active: boolean;
+  visible: boolean;
+  zIndex: number;
+  transform: Transform;
+  rect?: Vector2;
+  text?: {
+    value: string;
+    color: string;
+    fontSize: number;
+    textAlign: "left" | "center" | "right";
+    textBaseline: "bottom" | "middle" | "top";
+  };
+  sprite?: { path: string; color?: string };
+  audio?: { path: string; loop?: boolean };
+  physics?: { gravity: boolean };
+  script?: string;
+  children?: FileNode[];
+};
+type FileScene = { type: "scene"; name: string; children: FileNode[] };
+type FileImage = { type: "img"; src: string; quality: number };
+type FileAudio = { type: "audio"; src: string; quality: number };
+```
+
+Use all transform fields; default position is `{x:0,y:0}`, rotation 0, scale `{x:1,y:1}`. Keep `children: []` for leaves. Omit unused components entirely. Sprite color is an editor field, not implemented as a runtime drawing mode. Collider and Animation are intentionally omitted from the recommended file schema: Collider is empty, the Animation editor schema and runtime disagree, and the serializer rejects arrays other than `children`.
+
+Enum values are scalars, not old `{type:"enum",selected:...}` objects. Rect values are numeric; Text alignment and baseline are strings; `fontSize` must be a number even if an editor input treats it as text.
+
+## 4. Assets and prefab references
+
+### Images
+
+`files.Assets.Images.Token` must be an object with `type: "img"`, `src` as a valid complete image data URL and `quality` (0–1). Prefer PNG for pixel art and use quality 1 for original bytes; browser image optimization uses WebP at lower quality and keeps the original when smaller. Bun CLI builds bypass browser image optimization. Do not use external URLs or placeholder base64 text.
+
+Reference images through the editable component:
+
+```json
+{ "sprite": { "path": "files.Assets.Images.Token" } }
+```
+
+The compiler converts this path to a numeric-string image ID. At runtime `sprite.path` is that ID, and `sprite.reload()` reloads the shared image. Do not hardcode numeric IDs in generated scripts. Use prefabs with preconfigured sprites, or copy a known runtime Sprite path from another node. Runtime image loading happens before scene startup; any failed image rejects startup.
+
+### Audio
+
+`files.Assets.Audio.Pickup` must be an object with `type: "audio"`, `src` and numeric `quality`. Prefer editor-imported audio. The non-Firefox runtime decodes the base64 payload as raw signed 16-bit little-endian PCM, then wraps it in a WAV header assuming 32 kHz, stereo. Do not place an ordinary MP3, WAV-with-header or Ogg payload into this custom raw PCM path. Match the editor's source MIME convention (Firefox uses `src` directly); test both browser families if generating audio yourself.
+
+Editable component:
+
+```json
+{ "audio": { "path": "files.Assets.Audio.Pickup", "loop": false } }
+```
+
+Runtime audio props use `{ src, loop }` instead of `{ path, loop }`. Call `node.audio.play(0)` and `pause()`. `currentTime` is a getter in seconds; `loop` is a setter without a getter. Before the first mouse press the latest playback request per component is queued. Pause cancels queued playback; destroy releases resources. Autoplay may still be rejected. Do not rely on audio being paused when its node becomes inactive.
 
 ### Prefabs
 
-A prefab is an ordinary node outside Scenes. Put the following entry in `files.Prefabs` alongside the folder's `type` property:
+A prefab is a normal `type: "node"` file outside `files.Scenes`, for example `files.Prefabs.Token`. It may contain nested scripted nodes, Sprite, Text, Audio and Physics. Create it from an exact compile-time literal:
 
-```json
-{
-  "Token": {
-    "type": "node",
-    "name": "Token",
-    "children": [],
-    "active": true,
-    "visible": true,
-    "zIndex": 0,
-    "transform": { "position": { "x": 0, "y": 0 }, "rotation": 0, "scale": { "x": 1, "y": 1 } }
+```js
+const token = Node.create(file("files.Prefabs.Token"), this.node);
+```
+
+The compiler recognizes exact single-quoted, double-quoted and backtick literal calls, with no extra whitespace. `file ("...")`, `file( "..." )`, variable paths, concatenations and template interpolation are not supported. `file()` is replaced with a generated variable; no runtime `files` tree is exposed. Only prefab nodes are supported by this replacement. Do not use it to read image/audio files directly.
+
+To customize a prefab, shallow-copy the top-level object and any nested structures you modify. The compiler shares prefab properties across instances, and `rect` is assigned by reference at runtime; avoid mutating shared properties in place. Use explicit `parent` as second argument. `Node.create()` starts active runtime nodes automatically; never manually invoke `start()` again.
+
+## 5. Scripts and exporter semantics
+
+Each script source must begin at character zero with a named class (`class EnemyController { ... }`). Use simple valid JavaScript identifiers, globally unique class names for distinct definitions, and no imports/exports or TypeScript syntax. Identical classes with the same name are deduplicated; differing definitions with the same name are rejected. Avoid eager static initializers referencing engine, prefab or later class bindings, because declarations precede the core. Put runtime initialization inside hooks.
+
+The build scans scene and prefab node trees, resolves sprite/audio paths, replaces literal prefab calls, moves scripts into class declarations and serializes scenes and used prefabs with `serializeNode()`. Generated declarations are ordered audio sources, classes, prefabs, core. Only `children` arrays are accepted by the serializer. Do not add arbitrary arrays to node properties; keep arrays and game data in scripts instead. A `script` field becomes a class reference, `audio.path` becomes a source reference and Sprite path becomes a string. Unused-prefab elimination is not fully transitive; do not assume unused scripts or their assets will be stripped.
+
+The generated game is a JavaScript module, optionally minified with Terser. Do not rely on reflection over class names, source text or minified identifiers. Production removes console calls and debugging code. Avoid literal `</script>` sequences and unsafe names/metadata in standalone HTML, since the current HTML/template generation does not fully escape arbitrary inputs. Treat imported scripts as executable code and use trusted projects only.
+
+## 6. Runtime contract
+
+### Engine and utilities
+
+```ts
+VirginEngine.updateDelta; // readonly, 1 / 60 seconds
+VirginEngine.timeScale; // finite nonnegative number, default 1
+VirginEngine.loadScene(name: string): Promise<void>;
+VirginEngine.quit(): void;
+VirginEngine.fullScreen; // boolean getter
+VirginEngine.setFullScreen(show: boolean): Promise<void>;
+Timer.create(cb: () => void, seconds: number, repeating?: boolean, owner?: Node): TimerInstance;
+// TimerInstance.destroy(): void
+wait(ms: number): Promise<void>;
+random(min: number, max: number): number;
+randomInt(min: number, max: number): number;
+lerp(a: Vector2, b: Vector2, t: number): Vector2;
+Enbeded.ctx; // CanvasRenderingContext2D; exact spelling
+Camera.xOffset; // half canvas width
+Camera.yOffset; // half canvas height
+```
+
+These are signature illustrations, not a standalone TypeScript file. These APIs are available in the generated module's scope; do not import them in user scripts.
+
+`timeScale` changes tick frequency, not fixed delta. Zero pauses update and timers but not render; at scale 2, target UPS is 120. Scene load resets timeScale to 1 after startup. Timers use seconds, update before nodes, are cleared on scene close and cancel on the next timer update after their owner is destroyed. Inactive owners continue running. Repeating timers fire at most once per tick. `wait()` uses browser milliseconds and is not scene-cancelled. Use owner timers for gameplay and cancel manually on teardown when immediate cancellation matters.
+
+`random`/`randomInt` use an exclusive upper endpoint for increasing bounds; `max = 0` triggers the one-bound fallback. `lerp` creates a new vector. Fullscreen changes require a browser user gesture and may reject.
+
+### Node and script APIs
+
+| Member                                                                | Contract                                                                                                                            |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `Node.create(props, parent?)`                                         | Creates node, attaches components/script, recursively creates children and attempts startup. Defaults parent to current scene root. |
+| `node.clone(parent?)`                                                 | Copies configuration and hierarchy, creates fresh scripts, not arbitrary runtime state.                                             |
+| `node.destroy()`                                                      | Removes node from all runtime arrays and parent, destroys descendants, calls teardown and releases audio. Idempotent.               |
+| `node.name`, `node.id`                                                | Name and numeric runtime identifier.                                                                                                |
+| `node.parent`, `node.children`                                        | Parent and direct child array; don't edit directly.                                                                                 |
+| `node.getChildByClass(Class)`                                         | First direct matching script instance or null.                                                                                      |
+| `node.getChildrenByClass(Class)`                                      | Array of direct matching script instances.                                                                                          |
+| `node.active`, `node.visible`                                         | Getter-only; use `setActive(bool)`, `setVisible(bool)`.                                                                             |
+| `node.destroyed`                                                      | Destruction flag; treat as read-only.                                                                                               |
+| `node.position`, `node.scale`                                         | New readonly snapshots; assign entire vectors.                                                                                      |
+| `node.rotation`, `node.zIndex`                                        | Degrees and global render order.                                                                                                    |
+| `node.rect`, `node.sprite`, `node.text`, `node.audio`, `node.physics` | Optional components. Guard accesses unless known present.                                                                           |
+| `node.script`, `node.scriptInstance`                                  | Class reference and object instance.                                                                                                |
+
+Runtime NodeProps omit the editor `type` marker; `script` is a class, `audio` uses `src`, and `sprite.path` is an already compiled image ID. Parent is a separate argument, not part of props. Always provide name, flags, zIndex and complete transform for manually created nodes.
+
+### Lifecycle — implemented behavior, not intended behavior
+
+- Scene construction suppresses startup via `creatingScene`. After construction the new scene is assigned to `Scene.current`, then active nodes start from a snapshot. The root is not in ordinary runtime lists. Startup stops if the current scene changes.
+- Runtime node creation invokes `tryStart()` after creating its children. Each active child starts before its parent and before later siblings exist. Do not depend on later siblings from runtime child hooks. For cross-child setup, do it in the parent after construction.
+- `tryStart()` marks a node started before calling its optional script hook and skips destroyed, inactive, already-started or scene-creation nodes. On first activation, the active flag is set before `tryStart()`, so initially inactive nodes initialize automatically. Do not manually call `start()`; subsequent activations do not repeat it.
+- `setActive(false)` invokes `onDeactivate()` once per active-to-inactive transition. Avoid recursive lifecycle setter calls. Initial creation does not invoke `onActivate()`.
+- Activation and visibility are per node, not inherited. A hidden active node updates, an inactive node is absent from both lists. Owned timers and audio are independent of activation. Never attach children to destroyed parents, even if a production check is absent.
+- Update takes a snapshot of active nodes and checks scene identity and active/destroyed flags around script updates. Timers run first, then each script update and its Physics. Render iterates a live visible array. Avoid structural mutation or scene switching inside render callbacks. Queue such actions for a controlled update.
+- Scene changes close the old scene immediately. Node destruction unregisters before recursively destroying children; exceptions in descendant callbacks can still interrupt later cleanup. Do not throw from teardown hooks. Async work may outlive its node; check `destroyed` before accessing it.
+
+A normal initialization pattern:
+
+```js
+class EnemyController {
+  start() {
+    this.hp = 100;
+  }
+
+  update() {
+    const { x, y } = this.node.position;
+    this.node.position = { x: x + 40 * VirginEngine.updateDelta, y };
   }
 }
 ```
 
-Inside a scene script use `Node.create(file("files.Prefabs.Token"), this.node)`. The preprocessor matches exact literal calls with single quotes, double quotes or backticks. Dynamic paths and added whitespace bypass replacement. The parent is the optional second argument and the name comes from the prefab properties. Use an explicit parent inside scene startup. A root-only prefab script is supported. Prefabs use a separate serializer that replaces only the first script placeholder and skips scene audio conversion. Use plain scalar Text values and keep nested scripted hierarchies and audio on scene nodes when possible. The exporter can visit nested nodes more than once in both scenes and prefabs. A scripted child may fail with “Script must starts with 'class' key word!” after its first visit has already replaced the source with a class name. Put scripts on top-level scene nodes and let them control plain children when targeting this revision.
+### Input and coordinates
 
-## Runtime contract
+`Input.isKeyPressed(key)`, `isKeyDown(key)`, `isKeyUp(key)` use browser `event.key`. Held keys are separate from down/up transitions, but auto-repeat can produce repeated down events. `Input.isMousePressed(button)`, `isMouseDown(button)`, `isMouseUp(button)` accept 0/1/2 for left/middle/right. Mouse position uses viewport client coordinates. Input transitions clear after simulation updates; blur and scene closure clear all sets.
 
-| API                                                                    | Semantics for generated scripts                                                                                                        |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `VirginEngine.loadScene(name)`, `quit()`                               | Scene change tears down the old root and clears input. Scene startup invokes `start()` on scripts.                                     |
-| `VirginEngine.updateDelta`, `timeScale`                                | Update delta is in seconds. Scale defaults to 1, zero pauses simulation. Render runs separately.                                       |
-| `VirginEngine.fullScreen`, `setFullScreen(show)`                       | Read fullscreen state or request a change from a user gesture. Setter returns a promise at runtime.                                    |
-| `Node.create(props, parent?)`, `node.children`                         | Returns a new node. Class lookups on a parent return direct children's script instances. Use `node.destroy()` for teardown.            |
-| `start`, `update`, `render`, `onActivate`, `onDeactivate`, `onDestroy` | Optional script methods. The engine sets `this.node` after construction. Direct runtime creation does not itself call start.           |
-| `setActive(bool)`, `setVisible(bool)`                                  | Affect only the target node. Use the methods for list bookkeeping. Creation currently initializes both flags to true.                  |
-| `Input.isKeyPressed/Down/Up`                                           | Actual method names are `isKeyPressed`, `isKeyDown`, `isKeyUp`. Use browser key strings. Transitions clear after each simulation tick. |
-| `Input.isMousePressed/Down/Up`, `mousePosition`                        | Methods follow the same naming pattern. Use numeric browser button codes and viewport client coordinates.                              |
-| `Timer.create(cb, seconds, repeating?)`, `wait(ms)`                    | Simulation timer vs. browser delay. Store timer handle and call `destory()` on teardown.                                               |
-| `random`, `randomInt`, `lerp`                                          | Float range, floored range, and component-wise vector interpolation.                                                                   |
-| `Enbeded.ctx`                                                          | Canvas 2D context. Save/restore state in render. Built-in sprites and text are drawn afterward.                                        |
+World X right, world Y up. Positive rotation moves child positions counterclockwise, but Sprite/Text currently render positive rotation clockwise (Canvas convention). This mismatch is a known bug. Sprite draws at viewport center + world X, viewport center - world Y. Text draws at Rect anchor + X, anchor - Y. Rect anchors X/Y use -1/0/1 for left/center/right and top/middle/bottom. Sprite ignores Rect. Convert mouse to world for the standard full-window canvas:
 
-Text positions add to Rect anchors. Sprite positions subtract from the canvas center. Separate draw passes and the ineffective z-index setter make a single custom render pass preferable when objects must interleave. Collider is a stub. Physics interpolates toward a target, and Animation has no automatic render pass.
+```js
+const mx = Input.mousePosition.x - Camera.xOffset;
+const my = Camera.yOffset - Input.mousePosition.y;
+```
 
-## Validate a generated project
+Canvas uses X right/Y down, so custom draw calls need the inverse Y conversion and negative rotation radians to match mathematical world orientation, or positive radians to match the current built-in Sprite/Text orientation. Position and scale getters return fresh snapshots: never write `node.position.x` or `node.scale.y` directly. Assign full vectors. Parent changes propagate through descendants, with world-space positions and world-axis scale ratios, not a complete local/world affine transform model. Initial child transforms are supplied world values. Use positive finite scale and finite rotation/position.
 
-1. Parse JSON, resolve the starting scene and every media/prefab path, and check class names, node names, child arrays and node transforms. Use simple identifier keys for scene names because the exporter emits object keys unquoted. Use empty asset folders for games that draw only text or canvas primitives.
-2. Build development HTML and production output. Empty `hydrateCanvasId` selects standalone HTML. A nonempty ID selects JavaScript in production and requires a host canvas with that exact ID. `viewportSize` controls editor preview choices. The runtime canvas follows window dimensions.
-3. Exercise input, resize, spawn, destroy and scene changes in the browser. Confirm timers stop with their owners and audio starts after a mouse press. For hydrated games, also exercise the host page.
-4. For exporter discrepancies inspect [preprocessing](../editor/build/preprocessing.ts), [scene serialization](../editor/build/jsCode.ts) and [HTML generation](../editor/build/buildProject.ts). For runtime discrepancies consult [Node](../core/components/Node.ts), [the engine loop](../core/classes/VirginEngine.ts) and [timers](../core/classes/Timer.ts). The [API declarations](../core/api.d.ts) contain older signatures.
+### Rendering and components
+
+The engine clears the canvas each frame and sorts active visible nodes by ascending `zIndex` when dirty. For each node: `scriptInstance.render()`, `sprite.render()`, `text.render()`. Draw HUD at higher z-index. Save/restore Canvas state in custom render. Use component-based rendering for sprites and text. Custom rendering should not drive game progression.
+
+Text accepts `value`, `color`, numeric `fontSize`, `textAlign` and `textBaseline`, uses serif, supports rotation but does not scale font size with the node. Sprite uses shared images, destination scaling, center rotation and culling. Physics initializes target synchronously, updates gravity/vertical velocity and interpolates toward the target; `addForce` shifts target position, not physical acceleration. Collider is empty. Animation is incomplete (no engine render call, no working FPS/loop/stop behavior, shared frame Sprite objects on clone); implement game-specific animation/collision in scripts.
+
+## 7. Export settings
+
+Always supply the entire config object shown in the example. Set `startingSceneName` to an existing direct scene key. `viewportSize` controls editor preview, not exported runtime dimensions; accept `WIDTHxHEIGHT` or `MIN_WIDTH-MAX_WIDTHxHEIGHT`. `iconPath` is a full image path or `""`. `hydrateCanvasId: ""` exports standalone HTML; a nonempty ID exports JS only for production and needs a matching pre-existing canvas. Development builds are HTML. `devPerformanceInfo` displays node counts, FPS and UPS in development only. Canvas dimensions follow the browser window.
+
+From the matching source checkout with Bun, dependencies and generated core:
+
+```sh
+bun package/virginengine.ts build Counter.virginengine Counter.html
+bun package/virginengine.ts build Counter.virginengine Counter.html --dev
+```
+
+Use a `.js` path with hydration enabled for production. The CLI accepts extensions but does not infer output mode from them. Build both development and production and check the browser console. The installed npm/hosted editor version may lag the target source.
+
+## 8. Migration checklist
+
+When upgrading an older project:
+
+- Convert named child objects to `children` arrays and put the former key into `name`. Replace `node.ChildName` with array/class lookup. Use `Node.create(props, parent?)` with `name` in props.
+- Flatten legacy enum values to scalars. Add `zIndex`, `active`, `visible`, full transforms and missing config fields.
+- Change `node.position.x += ...` and scale-field mutations to whole-vector assignment. Read getters as snapshots.
+- Migrate to world X right/Y up for both Sprite and Text; review old movement, anchors and rotation signs. `zIndex` now orders all three render types together.
+- Remove manually invoked `start()` after create/clone. Initially inactive nodes now start automatically on first activation. Use `timer.destroy()`, not `destory()`. Convert timing to constant delta and simulation seconds.
+- Use `Input.isMousePressed()`, not `mouseButtonsPressed()`, and `setFullScreen(boolean)` with promise handling. Update editorVersion independently from the game version.
+
+## 9. Validation before delivery
+
+1. Parse JSON, ensure all folder/node tags and required properties are valid, verify scene names and complete transforms. Use finite values, numeric zIndex/fontSize, positive scale and scalar alignment.
+2. Resolve every asset path to the correct file type, every literal prefab path to a node outside Scenes, and optional icon path to an image. Verify real media data and audio encoding. Validate script syntax and class conflicts; check every class lookup references an emitted class.
+3. Check startup dependencies for complete scene trees versus runtime prefab trees, safe inactive activation, owner timers, and scene transitions. Avoid calling hooks manually, mutating child arrays or using nonexistent engine APIs.
+4. Export both development and production; open the game in a browser and exercise menu, scene switching, spawn/clone/destroy, input, resize, audio, pause, timers, render ordering and fullscreen. Test browser-specific media paths. A valid JSON file alone does not guarantee a playable build.
+5. Report any untested or incomplete features honestly. For a project file, include the actual `.virginengine` artifact, not only code or a screenshot.
+
+## 10. Authoritative source map
+
+- [Project format and types](../editor/lib/types.ts), [documentation instructions](README.md), [changelog](../.github/CHANGELOG.md)
+- [Node lifecycle and transforms](../core/components/Node.ts), [Scene](../core/classes/Scene.ts), [engine loop](../core/classes/VirginEngine.ts)
+- [Timer](../core/classes/Timer.ts), [Input](../core/classes/Input.ts), [utilities](../core/util/api.ts), [runtime values](../core/values/consts.ts)
+- [Sprite](../core/components/Sprite.ts), [Text](../core/components/Text.ts), [AudioVE](../core/components/AudioVE.ts), [Physics](../core/components/Physics.ts), [Animation](../core/components/Animation.ts)
+- [Preprocessing](../editor/build/preprocessing.ts), [serializer](../editor/build/serialize.ts), [JS build](../editor/build/jsCode.ts), [HTML build](../editor/build/buildProject.ts), [CLI](../package/virginengine.ts)
+- [API declarations](../core/api.d.ts): useful but incomplete; runtime has priority, especially for `NodeProps`, script types, owner timers and components.

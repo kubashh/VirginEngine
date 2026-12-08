@@ -220,6 +220,7 @@ export class Node implements TNode {
   setActive(active: boolean) {
     if (this.destroyed || this.active === active) return;
 
+    this.vActive = active;
     if (active) {
       activeNodes.push(this);
       if (this.visible && !visibleNodes.includes(this)) {
@@ -229,13 +230,11 @@ export class Node implements TNode {
       this.tryStart();
       this.scriptInstance?.onActivate?.();
     } else {
-      this.scriptInstance?.onDeactivate?.();
       removeFromArray(activeNodes, this);
       removeFromArray(visibleNodes, this);
 
       this.scriptInstance?.onDeactivate?.();
     }
-    this.vActive = active;
   }
   setVisible(visible: boolean) {
     if (this.destroyed || this.vVisible === visible) return;
