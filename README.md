@@ -69,3 +69,11 @@ For VirginEngine games you can use AI, but you must link them documentation and 
 Project uses only those html tags, because of styles optimizations and code consistency
 
 - `div` `html` `head` `body` `iframe` `a` `meta` `title` `link` `script` `header` `main` `h1` `h2` `h3` `button` `input` `textarea` `img` `label` `section` `select` `option` `span` `code` `pre` `canvas` `audio`
+
+## Licenses
+
+VirginEngin in under MIT license but depends on
+
+- React - MIT (editor)
+- TailwindCSS - MIT (editor)
+- Terser - BSD-2-Clause (buildProject)
