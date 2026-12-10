@@ -7,6 +7,7 @@ import { config, files, project } from "../lib/consts";
 import { downloadFile } from "../lib/util";
 import { setHierarchy } from "../hierarchy/Hierarchy";
 import { refreshFiles } from "../files/Files";
+import { setInspector } from "../inspector/Inspector";
 import { addNotification } from "./Notifications";
 import { setPopupMenu } from "./PopupMenu";
 import { setNameInput } from "./NameInput";
@@ -90,6 +91,7 @@ const projectsSignal = createSignal<LDProject[]>([]);
 export function setSetUp(setUp: boolean): void {
   if (!setUp) {
     document.title = `VirgineEngine v${virginEngineVersion}`;
+    setInspector(null); // close Inspector
     getSetProjects();
   } else {
     for (const project of projectsSignal.get()) {

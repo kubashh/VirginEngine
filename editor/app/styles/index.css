@@ -1,4 +1,4 @@
-@import "./preflight.css";
+@import "./setup.css";
 @import "tailwindcss/theme.css";
 @import "tailwindcss/utilities.css";
 
@@ -30,11 +30,6 @@
   .scrollbar-y {
     scrollbar-width: thin;
   }
-}
-
-/* other */
-button {
-  cursor: pointer;
 }
 
 /* notifications */
@@ -119,6 +114,10 @@ button {
   p,
   ol,
   pre {
+    font-family: ui-monospace;
+    font-feature-settings: normal;
+    font-variation-settings: normal;
+    font-size: 1em;
     margin-bottom: 1rem;
   }
 

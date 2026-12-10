@@ -1,0 +1,99 @@
+/* basic reset */
+*,
+::after,
+::before,
+::backdrop,
+::file-selector-button {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+
+/* html */
+html,
+:host {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  font-family:
+    -apple-system, BlinkMacSystemFont, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* headers */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* reset links */
+a {
+  color: inherit;
+  -webkit-text-decoration: inherit;
+  text-decoration: inherit;
+}
+
+/* modern Firefox focus style for all focusable elements */
+:-moz-focusring:where(:not(iframe)) {
+  outline: auto;
+}
+
+/* replaced elements default: `display: block` */
+/* better default: `vertical-align: middle;`  */
+img,
+canvas,
+audio,
+iframe {
+  display: block;
+  vertical-align: middle;
+}
+
+/* max width but same aspect ratio */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* inherit font settings */
+/* remove border radious */
+/* transparent background color */
+/* consistant opacity */
+button,
+input,
+select,
+textarea,
+::file-selector-button {
+  font: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  border-radius: 0;
+  background-color: transparent;
+  opacity: 1;
+}
+
+/* space after button */
+::file-selector-button {
+  margin-inline-end: 4px;
+}
+
+/* reset the default placeholder opacity in Firefox */
+::placeholder {
+  opacity: 1;
+}
+
+/* button appearance */
+button {
+  cursor: pointer;
+  appearance: button;
+}
