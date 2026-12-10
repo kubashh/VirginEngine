@@ -40,6 +40,7 @@ For VirginEngine games you can use AI, but you must link them documentation and 
 - no `import type { X }` (use `import { type X }`)
 - classes | ReactComponents | types - PascalCase
 - variables | properties | functions | methods | objects - camelCase
+- In every function use expicit return type exept constructors, setters and function components
 
 ### Project Structure
 

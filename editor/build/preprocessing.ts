@@ -43,7 +43,7 @@ function optimizeAssets(): string[] {
   return [...classDeclarations, ...prefabDeclarations];
 }
 
-function setAssetsPaths(file: TObj<any>, path: string) {
+function setAssetsPaths(file: TObj<any>, path: string): void {
   if ([`img`, `audio`, `node`].includes(file.type)) {
     mediaPaths.push({
       prevPath: path,
@@ -63,7 +63,7 @@ function setAssetsPaths(file: TObj<any>, path: string) {
 }
 
 // it need to be node
-function optimizeNode(node: TObj<any>) {
+function optimizeNode(node: TObj<any>): void {
   if (node.sprite?.path) {
     const inp = mediaPaths.find((inp) => inp.prevPath === node.sprite.path);
     if (!inp) throw new Error(`BuildError: can't find path when optiming nodes sprite!`);
@@ -168,7 +168,7 @@ function moveScenes(): void {
   delete files.Scenes;
 }
 
-function deleteEmptyFolders(parent: TObj<any>, key: string, file: TObj<any>) {
+function deleteEmptyFolders(parent: TObj<any>, key: string, file: TObj<any>): void {
   for (const key in file) {
     if (typeof file[key] === `object` && file[key].type === `folder`) {
       if (Object.keys(file[key]).length <= 1) {

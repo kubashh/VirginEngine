@@ -4,7 +4,7 @@ import { createSignal } from "../lib/signal";
 
 const popupMenuSignal = createSignal<TPopupMenu>({ label: `` });
 
-export function setPopupMenu(props: TPopupMenu) {
+export function setPopupMenu(props: TPopupMenu): void {
   popupMenuSignal.set(props);
 }
 
@@ -53,7 +53,7 @@ function PopupMenuOptions({ options }: { options?: TObj<() => void> }) {
     : null;
 }
 
-function onMouseDown({ target }: MouseEvent) {
+function onMouseDown({ target }: MouseEvent): void {
   const element = document.getElementById(`popup-menu`);
   if (element && !element.contains(target as Node)) {
     setPopupMenu({ label: ``, options: {} });

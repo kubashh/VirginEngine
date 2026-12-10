@@ -5,7 +5,7 @@ const isFirefox = navigator.userAgent.includes(`Firefox`);
 let canPlayAudio: boolean = false;
 const playAudioQueue: Map<AudioVE, number> = new Map();
 
-function onMouseDown() {
+function onMouseDown(): void {
   canPlayAudio = true;
   for (const [audio, currentTime] of playAudioQueue) {
     audio.play(currentTime);
@@ -26,7 +26,7 @@ export class AudioVE {
     this.audio.loop = props.loop;
   }
 
-  play(currentTime: number) {
+  play(currentTime: number): void {
     // in development peoples may use play without passing currentTime value
     if (development && typeof currentTime !== `number`)
       throw new Error(`To play audio pass number as first argument! In 90% cases 0`);
@@ -40,7 +40,7 @@ export class AudioVE {
     this.audio.play();
   }
 
-  pause() {
+  pause(): void {
     playAudioQueue.delete(this);
     this.audio.pause();
   }
@@ -49,11 +49,11 @@ export class AudioVE {
     this.audio.loop = loop;
   }
 
-  get currentTime() {
+  get currentTime(): number {
     return this.audio.currentTime;
   }
 
-  destroy() {
+  destroy(): void {
     this.pause();
 
     const src = this.audio.src;
@@ -126,7 +126,7 @@ function createWAVHeader(dataLength: number): ArrayBuffer {
   return buffer;
 }
 
-function writeString(view: DataView, offset: number, text: string) {
+function writeString(view: DataView, offset: number, text: string): void {
   for (let i = 0; i < text.length; i++) {
     view.setUint8(offset + i, text.charCodeAt(i));
   }

@@ -2,7 +2,7 @@
 
 import { minify } from "terser";
 
-export async function buildCore() {
+export async function buildCore(): Promise<void> {
   const { outputs } = await Bun.build({
     entrypoints: [`./core/core.js`],
     minify: false,

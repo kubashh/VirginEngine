@@ -21,7 +21,7 @@ export class Text {
     this.textBaseline = props.textBaseline;
   }
 
-  render() {
+  render(): void {
     const x = ((this.node.rect?.x || 0) + 1) * Camera.xOffset + this.node.position.x;
     const y = ((this.node.rect?.y || 0) + 1) * Camera.yOffset - this.node.position.y; // because of canvas rendering y is -y
     const font = `serif`;

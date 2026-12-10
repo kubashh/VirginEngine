@@ -29,7 +29,7 @@ export class Timer {
   }
 }
 
-export function updateTimers() {
+export function updateTimers(): void {
   for (const timer of [...timers]) {
     if (!timers.has(timer)) continue;
 
@@ -49,7 +49,7 @@ export function updateTimers() {
   }
 }
 
-export function clearTimers() {
+export function clearTimers(): void {
   timers.clear();
 }
 

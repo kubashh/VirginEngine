@@ -17,12 +17,12 @@ export function Docs() {
   );
 }
 
-export function showDocs() {
+export function showDocs(): void {
   const docsElement = document.getElementById(`docs`);
   if (docsElement) docsElement.style.display = ``;
 }
 
-function hideDocs() {
+function hideDocs(): void {
   const docsElement = document.getElementById(`docs`);
   if (docsElement) docsElement.style.display = `none`;
 }

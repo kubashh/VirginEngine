@@ -9,7 +9,7 @@ const mouseButtonsPressed: Set<number> = new Set();
 export const mouseButtonsDown: Set<number> = new Set();
 export const mouseButtonsUp: Set<number> = new Set();
 
-export function clearInput() {
+export function clearInput(): void {
   keysPressed.clear();
   keysDown.clear();
   keysUp.clear();

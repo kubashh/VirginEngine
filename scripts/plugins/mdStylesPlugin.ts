@@ -32,7 +32,7 @@ const mdStylesPlugin: Bun.BunPlugin = {
   },
 };
 
-function addHtmlScriptStyles(html: string) {
+function addHtmlScriptStyles(html: string): string {
   const lines: string[] = [];
 
   for (let i = 0; i < html.length; i++) {
@@ -50,7 +50,7 @@ function addHtmlScriptStyles(html: string) {
   return lines.join(``);
 }
 
-function styleCode(html: string, isTs: boolean) {
+function styleCode(html: string, isTs: boolean): string {
   // length is same for js and ts element
   const code = html.slice(`<pre><code class="language-ts">`.length, -`</code></pre>`.length);
 
@@ -81,7 +81,7 @@ function styleCode(html: string, isTs: boolean) {
   return [`<pre><code class="lang">`, lines.join(`\n`), `</code></pre>`].join(``);
 }
 
-function addColor(str: string, color: string, spliceIndex = 0) {
+function addColor(str: string, color: string, spliceIndex = 0): string {
   return `${str.slice(0, spliceIndex)}<span style="color:${color};">${str.slice(spliceIndex)}</span>`;
 }
 

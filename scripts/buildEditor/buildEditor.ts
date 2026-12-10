@@ -3,7 +3,7 @@ import { version as virginEngineVersion } from "../../package.json";
 import { minifyCss } from "./minifyCss";
 import { minifyJs } from "./minifyJs";
 
-export async function buildEditor() {
+export async function buildEditor(): Promise<void> {
   const twPlugin = (await import("bun-plugin-tailwind")).default;
   const mdStylesPlugin = (await import("../plugins/mdStylesPlugin")).default;
 
@@ -100,7 +100,7 @@ function removeScriptsAndComments(text: string): string {
 }
 
 // function minified html skipping <script> tag content
-function minifyHtmlSyntax(text: string) {
+function minifyHtmlSyntax(text: string): string {
   const scripts: string[] = [];
   const token = (i: number) => `__SCRIPT_BLOCK_${i}__`;
 
@@ -136,7 +136,7 @@ function removeCrossorgin(text: string): string {
   return text.replaceAll(/\s+crossorigin/g, ``);
 }
 
-async function printSize(paths: string[]) {
+async function printSize(paths: string[]): Promise<void> {
   const compile: boolean = !paths.find((p) => p.endsWith(`.js`));
   let sizeHtml = 0;
   let sizeCss = 0;
@@ -229,7 +229,7 @@ function stringBytesLength(str: string): number {
   return Buffer.byteLength(str, `utf8`);
 }
 
-function printOutputSize(label: string, bytes: number) {
+function printOutputSize(label: string, bytes: number): void {
   const space = bytes < 10000 ? `  ` : bytes < 100000 ? ` ` : ``;
   console.log(`${label}   ${space}${(bytes / 1000).toFixed(3)} kB`);
 }

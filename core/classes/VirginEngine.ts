@@ -30,7 +30,7 @@ export class VirginEngine {
 
   // API time
   // static readonly renderDelta: number = 1 / 60; TODO make actual value here
-  static get timeScale() {
+  static get timeScale(): number {
     return engineVtimeScale;
   }
 
@@ -67,7 +67,7 @@ export class VirginEngine {
   }
 
   // API quit game
-  static quit() {
+  static quit(): void {
     engineRunning = false;
     cancelAnimationFrame(renderFrameId);
     Scene.current?.close();
@@ -79,7 +79,7 @@ export class VirginEngine {
 // run engine
 //
 
-export async function run() {
+export async function run(): Promise<void> {
   engineRunning = true;
   try {
     await loadAssets(); // need load assets before scene
@@ -156,7 +156,7 @@ function loadAssets(): Promise<void[]> {
 // update
 //
 
-function update() {
+function update(): void {
   const scene = Scene.current;
 
   updateTimers();
@@ -188,7 +188,7 @@ function update() {
 // render
 //
 
-function render() {
+function render(): void {
   if (!engineRunning) return;
   if (renderOrderDirty) updateRenderOrder();
 

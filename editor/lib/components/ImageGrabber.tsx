@@ -13,7 +13,7 @@ export function ImageGrabber({ srcSignal, name }: ImageGrabberProps) {
   );
 }
 
-function imgToSrc(image: File) {
+function imgToSrc(image: File): Promise<string> {
   return new Promise<string>((resolve) => {
     const reader = new FileReader();
 

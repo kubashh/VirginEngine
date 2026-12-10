@@ -30,7 +30,7 @@ export class Scene {
     renderOrderDirtyTrue();
   }
 
-  start() {
+  start(): void {
     for (const node of [...nodes]) {
       if (Scene.current !== this) break;
 
@@ -40,7 +40,7 @@ export class Scene {
     }
   }
 
-  close() {
+  close(): void {
     try {
       this.root.destroy();
     } finally {

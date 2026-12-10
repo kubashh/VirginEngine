@@ -22,7 +22,7 @@ const editorOpctions = {
   },
 };
 
-export function setInspector(node: React.ReactNode) {
+export function setInspector(node: React.ReactNode): void {
   inspectorSignal.set(node);
 }
 

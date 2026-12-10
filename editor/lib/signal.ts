@@ -5,11 +5,11 @@ export function createSignal<T>(defaultValue: T, fn?: Listener): Signal<T> {
   let value = defaultValue;
   const listeners = new Set<Listener>(fn ? [fn] : undefined);
 
-  function get() {
+  function get(): T {
     return value;
   }
 
-  function subscribe(listener: Listener) {
+  function subscribe(listener: Listener): () => void {
     listeners.add(listener);
     return () => listeners.delete(listener);
   }

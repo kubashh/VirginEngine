@@ -21,7 +21,7 @@ export class Physics {
     };
   }
 
-  update() {
+  update(): void {
     if (this.gravity) {
       this.velocity -= Physics.gravitySpeed;
       this.target.y += this.velocity;
@@ -30,7 +30,7 @@ export class Physics {
     this.node.position = lerp(this.node.position, this.target, 0.5);
   }
 
-  addForce({ x, y }: Vector2) {
+  addForce({ x, y }: Vector2): void {
     this.target.x += x;
     this.target.y += y;
   }

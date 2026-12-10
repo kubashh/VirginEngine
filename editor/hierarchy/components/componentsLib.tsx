@@ -105,7 +105,7 @@ function Component({ object, name, component, refresh }: ComponentProps) {
 }
 
 // prevent object empty filed errer when some prop is added & remove legacy filds
-function completeObjectEmptyFileds(object: TObj<any>, name: string, component: TComponent) {
+function completeObjectEmptyFileds(object: TObj<any>, name: string, component: TComponent): void {
   const componentInitValue = component.initValue;
   if (typeof componentInitValue === `object`) {
     // add empty filed features

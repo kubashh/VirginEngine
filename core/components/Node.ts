@@ -10,9 +10,9 @@ import { creatingScene, Scene } from "../classes/Scene";
 
 let nodeCounter: number = 0;
 
-export let renderOrderDirty = false;
+export let renderOrderDirty: boolean = false;
 
-export function renderOrderDirtyTrue() {
+export function renderOrderDirtyTrue(): void {
   renderOrderDirty = true;
 }
 
@@ -217,7 +217,7 @@ export class Node implements TNode {
     this.scriptInstance?.start?.();
   }
 
-  setActive(active: boolean) {
+  setActive(active: boolean): void {
     if (this.destroyed || this.active === active) return;
 
     this.vActive = active;
@@ -236,7 +236,7 @@ export class Node implements TNode {
       this.scriptInstance?.onDeactivate?.();
     }
   }
-  setVisible(visible: boolean) {
+  setVisible(visible: boolean): void {
     if (this.destroyed || this.vVisible === visible) return;
     if (visible) {
       if (this.active && !visibleNodes.includes(this)) {
@@ -305,7 +305,7 @@ export class Node implements TNode {
     };
   }
 
-  destroy() {
+  destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
 

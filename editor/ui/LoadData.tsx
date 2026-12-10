@@ -40,7 +40,7 @@ class LDProject {
     this.setUp();
   }
 
-  async setUp() {
+  async setUp(): Promise<void> {
     const projectBuf = await idbGetItem<string>(this.name);
     if (!projectBuf) {
       // await localforage.removeItem(this.name);
@@ -55,7 +55,7 @@ class LDProject {
     this.timeout(0);
   }
 
-  async rename(newName: string) {
+  async rename(newName: string): Promise<void> {
     if (this.name === newName) return;
     for (const project of projectsSignal.get()) {
       if (project.name === newName) return;
@@ -74,7 +74,7 @@ class LDProject {
     }
   }
 
-  timeout(ms: number) {
+  timeout(ms: number): void {
     this.timeoutId = setTimeout(() => {
       const diff = Date.now() - this.modifiedDate;
       const time = diff < MINUTE ? SECOND : diff < HOUR ? MINUTE : Infinity;
@@ -87,7 +87,7 @@ class LDProject {
 
 const projectsSignal = createSignal<LDProject[]>([]);
 
-export function setSetUp(setUp: boolean) {
+export function setSetUp(setUp: boolean): void {
   if (!setUp) {
     document.title = `VirgineEngine v${virginEngineVersion}`;
     getSetProjects();
@@ -147,7 +147,7 @@ export function LoadData() {
   );
 }
 
-async function onDrop(e: React.DragEvent<HTMLElement>) {
+async function onDrop(e: React.DragEvent<HTMLElement>): Promise<void> {
   e.preventDefault();
   const file = e.dataTransfer.files[0];
   if (!file.name.endsWith(`.virginengine`)) {
@@ -227,7 +227,7 @@ function Project({ project }: { project: LDProject }) {
   );
 }
 
-function ModifiedDate({ modifiedDateSignal }: { modifiedDateSignal: Signal<string> }) {
+function ModifiedDate({ modifiedDateSignal }: { modifiedDateSignal: Signal<string> }): string {
   const modifiedDate = modifiedDateSignal.use();
   return modifiedDate;
 }
@@ -243,7 +243,7 @@ function LoadDataButton({ label, onClick }: { label: string; onClick: React.Mous
   );
 }
 
-async function getSetProjects() {
+async function getSetProjects(): Promise<void> {
   const keys = await idbGetKeys();
 
   const projects: LDProject[] = keys.map(
@@ -274,7 +274,7 @@ function timeAgoHealper(label: string, time: number): string {
   return `${time} ${label}s ago`;
 }
 
-function sortByDate() {
+function sortByDate(): void {
   projectsSignal.set((projects) => projects.toSorted((a, b) => b.modifiedDate - a.modifiedDate)); // create new array to trigger update
 }
 
@@ -331,7 +331,7 @@ async function openProject(data: TProject): Promise<void> {
   document.title = `${data.config.gameName} - VirginEngine`;
 }
 
-function openMainScene() {
+function openMainScene(): void {
   setSetUp(true);
 
   const scene =
@@ -347,7 +347,7 @@ export function saveProject(): Promise<void> {
 }
 
 // save to file
-export function saveProjectFile() {
+export function saveProjectFile(): void {
   downloadFile(`${config.gameName}.virginengine`, getProjectJsonString());
   addNotification(`Downloading project '${config.gameName}'...`);
 }

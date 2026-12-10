@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useCreateSignal, type Signal } from "./signal";
 
-export function useRefresh() {
+export function useRefresh(): () => void {
   const f = useState(false)[1];
   return () => f((prev) => !prev);
 }
 
-export function useConst<T>(value: T) {
+export function useConst<T>(value: T): T {
   return useState(value)[0];
 }
 

@@ -37,7 +37,7 @@ export function drawText({
   rect = { x: 0, y: 0 },
   font = `serif`,
   ...rest
-}: TdrawTextProps) {
+}: TdrawTextProps): void {
   ctx.save();
 
   ctx.fillStyle = color;
@@ -53,7 +53,7 @@ export function drawText({
   ctx.restore();
 }
 
-export function onresize() {
+export function onresize(): void {
   ctx.canvas.width = window.innerWidth;
   ctx.canvas.height = window.innerHeight;
   Camera.xOffset = window.innerWidth * 0.5;

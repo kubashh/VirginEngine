@@ -7,7 +7,7 @@ const notificationsSignal = createSignal<Notification[]>([], () => {
   if (element) element.style.display = notificationsSignal.get().length > 0 ? `` : `none`;
 });
 
-export function addNotification(label: string) {
+export function addNotification(label: string): void {
   notificationsSignal.set((prev) => [
     ...prev,
     {

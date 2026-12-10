@@ -95,7 +95,7 @@ export function Node({ parent, name, object, deep }: NodeProps) {
   });
 }
 
-function deleteNode(parent: TFileNode, object: TFileNode) {
+function deleteNode(parent: TFileNode, object: TFileNode): void {
   parent.children!.splice(parent.children!.indexOf(object), 1);
 }
 

@@ -5,7 +5,7 @@ import { File } from "./File";
 
 const refreshFilesRef = { refresh() {} };
 
-export function refreshFiles() {
+export function refreshFiles(): void {
   refreshFilesRef.refresh();
 }
 

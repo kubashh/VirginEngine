@@ -25,7 +25,7 @@ if (firstArg === `build`) {
   printUsageExit(`bad command pased!`, 1);
 }
 
-function printUsageExit(msg: string, code: number) {
+function printUsageExit(msg: string, code: number): void {
   console.error(`error: ${msg}`);
   console.error(`usage:
   virginengine build <input_path> <output_path>

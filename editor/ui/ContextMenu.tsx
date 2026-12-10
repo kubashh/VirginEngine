@@ -3,7 +3,7 @@ import { createSignal } from "../lib/signal";
 
 const contextMenuSignal = createSignal<TContextMenu | null>(null);
 
-export function setContextMenu(props: TContextMenu | null) {
+export function setContextMenu(props: TContextMenu | null): void {
   contextMenuSignal.set(props);
 }
 

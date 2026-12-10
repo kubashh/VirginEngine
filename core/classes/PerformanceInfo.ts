@@ -1,7 +1,7 @@
 import { activeNodes, Camera, ctx, Log, nodes, visibleNodes } from "../values/consts";
 
 export class PerformanceInfo {
-  static renderPerformanceInfo() {
+  static renderPerformanceInfo(): void {
     const props = {
       x: 6,
       y: 6,

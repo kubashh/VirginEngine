@@ -65,3 +65,11 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
 ```
+
+## Licenses
+
+VirginEngin in under MIT license but depends on
+
+- React - MIT (editor)
+- TailwindCSS - MIT (editor)
+- Terser - BSD-2-Clause (buildProject)

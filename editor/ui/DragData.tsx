@@ -4,11 +4,11 @@ import { setCursorPointer } from "../lib/util";
 
 const dragDataSignal = createSignal<TDragData | null>(null);
 
-export function setDragData(props: TDragData | null) {
+export function setDragData(props: TDragData | null): void {
   return dragDataSignal.set(props);
 }
 
-export function getDragData() {
+export function getDragData(): TDragData | null {
   return dragDataSignal.get();
 }
 
@@ -20,7 +20,7 @@ export function DragData() {
   );
 }
 
-function DragDataValue() {
+function DragDataValue(): string {
   const dragData = dragDataSignal.use();
   setCursorPointer(!!dragData);
 
@@ -41,7 +41,7 @@ function DragDataValue() {
   return dragData?.name || ``;
 }
 
-function handleMouseMove({ clientX, clientY, buttons }: MouseEvent) {
+function handleMouseMove({ clientX, clientY, buttons }: MouseEvent): void {
   if (buttons !== 1) return;
 
   const follower = document.getElementById(`drag-data`);
@@ -52,12 +52,12 @@ function handleMouseMove({ clientX, clientY, buttons }: MouseEvent) {
   follower.style.top = `${clientY + 3}px`;
 }
 
-function onMouseDown() {
+function onMouseDown(): void {
   const follower = document.getElementById(`drag-data`);
   if (follower) follower.style.display = `none`; // disable unnecessary showing
 }
 
-function handleMouseUp() {
+function handleMouseUp(): void {
   setDragData(null);
 }
 

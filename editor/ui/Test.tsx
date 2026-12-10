@@ -2,7 +2,7 @@ import { buildProject } from "../build/buildProject";
 import { project } from "../lib/consts";
 import { Window } from "../lib/components/Window";
 
-export function changeViewportSize(viewportSize: string) {
+export function changeViewportSize(viewportSize: string): void {
   const arr = viewportSize.split(`-`);
   if (arr.length !== 2)
     throw new Error(`viewportSize must contain one '-', 'width-height'. e.g. '1920x1080`);
@@ -14,7 +14,7 @@ const widthArr = arr[0].split(`-`);
 
 const opctions = [`${widthArr[0]}/${height}`, ...(widthArr[1] ? [`${widthArr[1]}/${height}`] : [])];
 
-export function setTestSceneSignal(srcdoc: string) {
+export function setTestSceneSignal(srcdoc: string): void {
   const element = document.getElementById(`test`);
   if (element) {
     element.style.display = srcdoc ? `` : `none`;
@@ -39,7 +39,7 @@ const headerOptions = {
   },
 };
 
-function setAspectRatio(ratio: string) {
+function setAspectRatio(ratio: string): void {
   const iframeElement = document.getElementById(`test-frame`);
   if (iframeElement instanceof HTMLIFrameElement) {
     iframeElement.style.aspectRatio = ratio;

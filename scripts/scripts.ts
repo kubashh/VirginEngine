@@ -4,7 +4,7 @@ import { buildCore } from "./buildCore/buildCore";
 import { buildEditor } from "./buildEditor/buildEditor";
 
 await Bun.$`bun check core editor package scripts`;
-await Bun.$`bun fmt core editor package package/package.json scripts package.json`;
+await Bun.$`bun fmt **/*.md .github/CHANGELOG.md core editor package package/package.json scripts package.json`;
 await buildCore();
 await updateVEVersionHtml();
 
@@ -16,7 +16,7 @@ if (process.argv[2] === `dev`) {
   await deploy(process.argv[3], process.argv[4]);
 }
 
-async function updateVEVersionHtml() {
+async function updateVEVersionHtml(): Promise<void> {
   const htmlFile = Bun.file(`./editor/app/index.html`);
   let htmlText = await htmlFile.text();
 
@@ -28,7 +28,7 @@ async function updateVEVersionHtml() {
   await Bun.write(`./editor/app/indexUpdated.html`, htmlText);
 }
 
-async function dev() {
+async function dev(): Promise<void> {
   const html = await import("../editor/app/indexUpdated.html");
 
   const coreListener = fs.watch(`core`, { recursive: true }, async () => {
@@ -52,7 +52,7 @@ async function dev() {
   });
 }
 
-async function deploy(commitRange: string | undefined, commitMessage: string | undefined) {
+async function deploy(commitRange: string | undefined, commitMessage: string | undefined): Promise<void> {
   if (!commitRange) throw new Error(`provide commit range for 'git add <RANGE>'`);
   if (!commitMessage) throw new Error(`provide commit message for 'git commit -m <MESSAGE>'`);
 

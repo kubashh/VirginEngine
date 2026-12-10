@@ -15,7 +15,7 @@ export function minifyCss(css: string): string {
 //
 
 function inlineVariables(css: string): string {
-  const variables = getVariables(css);
+  const variables: Record<string, string> = getVariables(css);
 
   for (const [name, variable] of Object.entries(variables)) {
     css = css.replaceAll(`var(${name})`, variable);
@@ -47,15 +47,17 @@ function removeUnusedVariables(css: string): string {
 function getVariables(css: string): Record<string, string> {
   const variables: Record<string, string> = {};
 
-  const roots = getRoots(css);
+  const roots: string[] = getRoots(css);
 
-  const varStrings = roots
+  const varStrings: string[] = roots
     .join(`;`)
     .split(`;`)
     .filter((s) => s);
-  const varsArr = varStrings.map((s) => s.split(`:`).map((s) => s.trim()));
+  const varsArr: string[][] = varStrings.map((s) => s.split(`:`).map((s) => s.trim()));
   // those are arguments defined once so we can inline and delete them
-  const validArgs = varsArr.filter((p) => css.indexOf(p[0] + `:`, css.indexOf(p[0] + `:`) + 1) < 0);
+  const validArgs: string[][] = varsArr.filter(
+    (p) => css.indexOf(p[0] + `:`, css.indexOf(p[0] + `:`) + 1) < 0,
+  );
   for (const [name, value] of validArgs) {
     variables[name] = value;
   }
@@ -66,8 +68,8 @@ function getVariables(css: string): Record<string, string> {
 function getRoots(css: string): string[] {
   const roots: string[] = [];
 
-  const rootStartIndexes = [];
-  for (let i = css.indexOf(`:root`); i >= 0; i = css.indexOf(`:root`, i + 7)) {
+  const rootStartIndexes: number[] = [];
+  for (let i: number = css.indexOf(`:root`); i >= 0; i = css.indexOf(`:root`, i + 7)) {
     rootStartIndexes.push(i);
   }
 
@@ -90,27 +92,27 @@ function removeEmptyRoots(css: string): string {
 
 // exec basic calc function
 function exeCalc(css: string): string {
-  const arr = css.matchAll(/calc\(.*?\)/g);
-  const calcExpressions = new Set(arr.toArray().map((arr) => arr[0]));
+  const arr: RegExpStringIterator<RegExpExecArray> = css.matchAll(/calc\(.*?\)/g);
+  const calcExpressions: Set<string> = new Set(arr.toArray().map((arr) => arr[0]));
 
   for (const exp of calcExpressions.values()) {
-    const slice = exp.slice(5, -1).trim();
-    const ops = [`+`, `-`, `*`, `/`];
-    let opI = -1;
-    for (let i = 0; i < ops.length && opI < 0; i++) {
+    const slice: string = exp.slice(5, -1).trim();
+    const ops: string[] = [`+`, `-`, `*`, `/`];
+    let opI: number = -1;
+    for (let i: number = 0; i < ops.length && opI < 0; i++) {
       opI = slice.indexOf(ops[i]);
     }
-    let aSlice = slice.slice(0, opI).trim();
-    let op = slice[opI];
-    let bSlice = slice.slice(opI + 1).trim();
+    let aSlice: string = slice.slice(0, opI).trim();
+    let op: string = slice[opI];
+    let bSlice: string = slice.slice(opI + 1).trim();
     let unit: string = ``;
-    let a = Number(aSlice);
-    let b = Number(bSlice);
+    let a: number = Number(aSlice);
+    let b: number = Number(bSlice);
 
     if (Number.isNaN(a) && Number.isNaN(b)) continue;
 
     if (Number.isNaN(a)) {
-      let ind = aSlice.length;
+      let ind: number = aSlice.length;
       while (Number.isNaN(Number(aSlice[ind]))) {
         ind--;
       }
@@ -119,7 +121,7 @@ function exeCalc(css: string): string {
       unit = aSlice.slice(ind);
     }
     if (Number.isNaN(b)) {
-      let ind = bSlice.length;
+      let ind: number = bSlice.length;
       while (Number.isNaN(Number(bSlice[ind]))) {
         ind--;
       }
@@ -128,12 +130,13 @@ function exeCalc(css: string): string {
       unit = bSlice.slice(ind);
     }
 
-    const result = op === `+` ? a + b : op === `-` ? a - b : op === `*` ? a * b : a / b;
+    const result: number = op === `+` ? a + b : op === `-` ? a - b : op === `*` ? a * b : a / b;
 
-    if (typeof result === `number` && !Number.isNaN(result)) {
+    if (!Number.isNaN(result)) {
       if (result === 0) unit = ``;
-      const newNumber = Number(result.toFixed(3));
-      const str = newNumber < 1 && newNumber !== 0 ? newNumber.toString().slice(1) : newNumber; // remove trallin zero
+      const newNumber: number = Number(result.toFixed(3));
+      const str: string =
+        newNumber < 1 && newNumber !== 0 ? newNumber.toString().slice(1) : String(newNumber); // remove trailing zero
       css = css.replaceAll(exp, `${str}${unit}`);
     }
   }
@@ -151,14 +154,14 @@ function exeCalc(css: string): string {
 //
 
 function minifyColors(css: string): string {
-  const oklchs = css
+  const oklchs: string[] = css
     .matchAll(/oklch\(.*?\)/g)
     .toArray()
     .map((r) => r[0]);
 
   for (const color of oklchs) {
     const [LPr, C, h] = color.slice(6, -1).split(` `);
-    const hexColor = oklchToHex(Number(LPr.slice(0, -1)) / 100, Number(C), Number(h));
+    const hexColor: string = oklchToHex(Number(LPr.slice(0, -1)) / 100, Number(C), Number(h));
 
     css = css.replaceAll(color, hexColor);
   }
@@ -166,20 +169,20 @@ function minifyColors(css: string): string {
   return css;
 }
 
-function oklchToHex(L: number, C: number, h: number) {
-  const radians = (h * Math.PI) / 180;
-  const a = C * Math.cos(radians);
-  const b = C * Math.sin(radians);
+function oklchToHex(L: number, C: number, h: number): string {
+  const radians: number = (h * Math.PI) / 180;
+  const a: number = C * Math.cos(radians);
+  const b: number = C * Math.sin(radians);
 
-  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
-  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
-  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+  const l_: number = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_: number = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_: number = L - 0.0894841775 * a - 1.291485548 * b;
 
-  const l = l_ ** 3;
-  const m = m_ ** 3;
-  const s = s_ ** 3;
+  const l: number = l_ ** 3;
+  const m: number = m_ ** 3;
+  const s: number = s_ ** 3;
 
-  const linearRgb = [
+  const linearRgb: [number, number, number] = [
     4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
@@ -197,7 +200,7 @@ function oklchToHex(L: number, C: number, h: number) {
   );
 }
 
-function toSrgb(x: number) {
+function toSrgb(x: number): number {
   x = Math.max(0, Math.min(1, x)); // clip to sRGB gamut
   return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
 }

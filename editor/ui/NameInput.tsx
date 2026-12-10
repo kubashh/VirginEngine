@@ -4,7 +4,7 @@ import { capitalize, decapitalize, isValidName } from "../lib/util";
 
 const nameInputSignal = createSignal<TNameInput | null>(null);
 
-export function setNameInput(props: TNameInput | null) {
+export function setNameInput(props: TNameInput | null): void {
   nameInputSignal.set(props);
 }
 
@@ -23,7 +23,7 @@ export function NameInput() {
   ) : null;
 }
 
-function useNameInput(ref: React.RefObject<HTMLInputElement | null>) {
+function useNameInput(ref: React.RefObject<HTMLInputElement | null>): TInputProps | null {
   const nameInput = nameInputSignal.use();
   const { cb, value, lowerCase } = getPropsSave(nameInput);
 
@@ -52,7 +52,7 @@ function useNameInput(ref: React.RefObject<HTMLInputElement | null>) {
   );
 }
 
-function onReturn(nameInput: TNameInput | null) {
+function onReturn(nameInput: TNameInput | null): void {
   const { cb, value } = getPropsSave(nameInput);
   if (cb && isValidName(value) && /[a-zA-Z]/i.test(value[0])) {
     cb(value);
@@ -60,11 +60,7 @@ function onReturn(nameInput: TNameInput | null) {
   setNameInput(null);
 }
 
-function getPropsSave(nameInput: TNameInput | null): {
-  cb: ((arg: string) => void) | null;
-  value: string;
-  lowerCase?: boolean;
-} {
+function getPropsSave(nameInput: TNameInput | null): TSafeProps {
   return {
     cb: nameInput && nameInput.cb,
     value: (nameInput && nameInput.value) || ``,
@@ -73,3 +69,15 @@ function getPropsSave(nameInput: TNameInput | null): {
 }
 
 type TNameInput = { cb: (arg: string) => void; value?: string; lowerCase?: boolean };
+
+type TSafeProps = {
+  cb: ((arg: string) => void) | null;
+  value: string;
+  lowerCase?: boolean;
+};
+
+type TInputProps = {
+  value: string;
+  onChange: (e: { target: { value: string } }) => void;
+  onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+};

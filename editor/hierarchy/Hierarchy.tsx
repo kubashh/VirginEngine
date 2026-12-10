@@ -12,11 +12,11 @@ const hierarchySignal = createSignal<TFileScene>(files.Scenes.MainScene, () => {
 
 const refreshHierarchyRef = { refresh() {} };
 
-export function setHierarchy(file: TFileScene) {
+export function setHierarchy(file: TFileScene): void {
   hierarchySignal.set(file);
 }
 
-export function refreshHierarchy() {
+export function refreshHierarchy(): void {
   refreshHierarchyRef.refresh();
 }
 

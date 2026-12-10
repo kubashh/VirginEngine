@@ -5,11 +5,11 @@ export function deepCopy<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
 }
 
-export function setCursorPointer(pointer: boolean) {
+export function setCursorPointer(pointer: boolean): void {
   document.body.style.cursor = pointer ? `pointer` : ``;
 }
 
-export function downloadFile(name: string, text: string) {
+export function downloadFile(name: string, text: string): void {
   const elemnet = document.createElement(`a`);
   elemnet.href = `data:text;charset=utf-8,${encodeURIComponent(text)}`;
   elemnet.download = name;
@@ -44,7 +44,7 @@ export function fileFromPath<T = TFile>(path: string): T {
 }
 
 // zig-like switch
-export function zswitch<T>(value: number | string, rest: TObj<() => T>) {
+export function zswitch<T>(value: number | string, rest: TObj<() => T>): T {
   return (rest[value] ?? rest.else)();
 }
 
