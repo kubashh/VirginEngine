@@ -61,9 +61,15 @@ function handleMouseUp(): void {
   setDragData(null);
 }
 
-type TDragData = {
-  name: string;
-  from: `hierarchy` | `files`;
-  file: any;
-  parent: any;
-};
+type TDragData =
+  | {
+      name: string;
+      from: `files`;
+      path: string;
+    }
+  | {
+      name: string;
+      from: `hierarchy`;
+      file: any;
+      parent: any;
+    };

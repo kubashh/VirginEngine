@@ -1,4 +1,5 @@
 import { type TFileNode } from "../lib/types";
+import { readFile } from "../lib/editorfs";
 import { useArrow } from "../lib/hooks";
 import { FileElement } from "../lib/components/FileElement";
 import { refreshHierarchy } from "./Hierarchy";
@@ -19,16 +20,20 @@ export function Node({ parent, name, object, deep }: NodeProps) {
   const onMouseUp = () => {
     const dragData = getDragData();
 
-    if (!dragData || dragData.name === name || dragData.file.type !== `node`) return;
+    if (!dragData || dragData.name === name) return;
 
     for (const child of children) {
       if (child.name === dragData.name) return;
     }
 
-    object.children.push(dragData.file);
     // hierarchy to hierarchy is moving
     if (dragData.from === `hierarchy`) {
+      object.children.push(dragData.file);
       deleteNode(dragData.parent, dragData.file);
+    } else {
+      const dragDataFile = readFile(dragData.path)!;
+      if (dragDataFile.type !== `node`) return;
+      object.children.push(dragDataFile);
     }
 
     refreshHierarchy();

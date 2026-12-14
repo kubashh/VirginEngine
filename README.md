@@ -40,7 +40,7 @@ For VirginEngine games you can use AI, but you must link them documentation and 
 - no `import type { X }` (use `import { type X }`)
 - classes | ReactComponents | types - PascalCase
 - variables | properties | functions | methods | objects - camelCase
-- In every function use expicit return type exept constructors, setters and function components
+- In every function use expicit return type exept constructors, setters, function components and arrow functions
 
 ### Project Structure
 
@@ -56,7 +56,7 @@ For VirginEngine games you can use AI, but you must link them documentation and 
 2. enbeded files like `img.png` `package.json`
 3. code from `editor/build/`
 4. code from `editor/lib/assets/`
-5. code from `editor/lib/` - `types` `idb` `signal` `consts` `util` `hooks`
+5. code from `editor/lib/` - `types` `idb` `signal` `consts` `editorfs` `util` `hooks`
 6. code from `editor/lib/typeInput/`
 7. code from `editor/lib/components/`
 8. code from `editor/lib/docs/`

@@ -26,12 +26,12 @@ export type ProjectMetadata = {
   editorVersion: string;
 };
 
-export type TFile = TFileNode | TFileScene | TFileImg | TFileAudio | TFileFolder;
+export type TFile = TFileNode | TFileScene | TFileImg | TFileAudio;
 
 export type TFileFolder = {
   // @ts-ignore
   type: `folder`;
-  [key: string]: TFile | any;
+  [key: string]: TFileFolder | TFile | any;
 };
 
 export type TFileNode = {

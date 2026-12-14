@@ -153,6 +153,9 @@
 - **codespace** add expicit return types to every function exept constructors, setters and function components
 - **fixed** editor open LoadData trigger Inspector close (prev no effect)
 - **improve** better setup styles
+- **fixed** editor refresh closes all folders on creating new, rename, delete
+- **codespace** exlicit editor file system api (bridge for new file system)
+- **improve** DragData
 
 ## 0.27.0 (5 Dec 2026) (https://github.com/kubashh/VirginEngine/commit/fb7a51d10e7e6042c0dadf14b490996987a07d4b, compiled 831.587 kB, 831.152 kB (0.439 kB (html) 18.754 kB (css) 776.443 kB (js) 35.516 kB (media)))
 

@@ -1,5 +1,4 @@
-import { type TFile, type TObj } from "./types";
-import { files } from "./consts";
+import { type TObj } from "./types";
 
 export function deepCopy<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
@@ -33,14 +32,6 @@ export function capitalize(str: string): string {
 }
 export function decapitalize(str: string): string {
   return str.replace(/^./, (char) => char.toLowerCase());
-}
-
-// get file by path
-export function fileFromPath<T = TFile>(path: string): T {
-  return path
-    .split(`.`)
-    .slice(1)
-    .reduce((prev, key) => prev[key], files) as T;
 }
 
 // zig-like switch

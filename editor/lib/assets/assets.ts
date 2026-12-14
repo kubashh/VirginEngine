@@ -1,28 +1,9 @@
 import { version as virginEngineVersion } from "../../../package.json";
 import audioIconSrc from "./AudioIcon.png";
-import { boxSprite, happyBoxSprite, inpactSound } from "./rawSrc";
-import { type TFileAudio, type TFileImg, type TProject } from "../types";
+import { boxSpriteSrc, happyBoxSpriteSrc, inpactSoundSrc } from "./rawSrc";
+import { type TProject } from "../types";
 
-export { audioIconSrc, virginEngineVersion };
-
-export const defaultAssets = {
-  boxImg: {
-    type: `img`,
-    src: boxSprite,
-    quality: 1,
-  } as TFileImg,
-  happyBoxImg: {
-    type: `img`,
-    src: happyBoxSprite,
-    quality: 1,
-  } as TFileImg,
-  audio: {
-    type: `audio`,
-    src: ``,
-    quality: 1,
-    loop: false,
-  } as TFileAudio,
-};
+export { audioIconSrc, boxSpriteSrc, inpactSoundSrc, virginEngineVersion };
 
 export function emptyProject(): TProject {
   return {
@@ -91,8 +72,8 @@ export function emptyProject(): TProject {
         type: `folder`,
         Images: {
           type: `folder`,
-          BoxImage: defaultAssets.boxImg,
-          HappyBoxImage: defaultAssets.happyBoxImg,
+          BoxImage: { type: `img`, src: boxSpriteSrc, quality: 1 },
+          HappyBoxImage: { type: `img`, src: happyBoxSpriteSrc, quality: 1 },
           Icons: {
             type: `folder`,
           },
@@ -101,7 +82,7 @@ export function emptyProject(): TProject {
           type: `folder`,
           InpactSound: {
             type: `audio`,
-            src: inpactSound,
+            src: inpactSoundSrc,
             quality: 1,
           },
         },
@@ -126,9 +107,9 @@ export function emptyProject(): TProject {
   }
 
   update() {
-    const x = this.node.position.x - random(0, 2);
+    const x = this.node.position.x + random(0, 2);
     const y = this.node.position.y - random(0, 0.3);
-    this.node.position = { x: x < -Camera.xOffset ? Camera.xOffset : x, y: y < -Camera.yOffset ? Camera.yOffset : y };
+    this.node.position = { x: x > Camera.xOffset ? -Camera.xOffset : x, y: y < -Camera.yOffset ? Camera.yOffset : y };
   }
 }
 `,

@@ -1,11 +1,11 @@
 // declarations
 
-module "*.png" {
+declare module "*.png" {
   const src: string;
   export default src;
 }
 
-module "*.md" {
+declare module "*.md" {
   const html: string;
   export default html;
 }
