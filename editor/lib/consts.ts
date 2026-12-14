@@ -1,14 +1,7 @@
-import { type TProject } from "./types";
+import { type TConfig, type TFileFolder, type TProject } from "./types";
 import { emptyProject } from "./assets/assets";
 
 export const project: TProject = emptyProject();
 
-export const files = project.files;
-export const config = project.config;
-
-export const editor = {
-  selectedElement: {
-    type: ``,
-    value: ``,
-  },
-};
+export const files: TFileFolder = project.files;
+export const config: TConfig = project.config;

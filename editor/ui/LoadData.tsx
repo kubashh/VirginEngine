@@ -108,7 +108,7 @@ export function LoadData() {
   return (
     <section
       id="load-data"
-      className="scrollbar-y flex h-screen w-screen flex-col bg-[#000c] px-4 pt-4 sm:px-20"
+      className="scrollbar-y flex h-screen w-screen flex-col bg-[#000c] px-20 pt-4"
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDrop}
     >
@@ -181,7 +181,7 @@ function Project({ project }: { project: LDProject }) {
   const [name, setName] = useState(project.name);
   return (
     <div
-      className="mb-2 flex cursor-pointer justify-between rounded-xl bg-black px-3 py-1.5 text-base hover:bg-zinc-800 sm:px-5 sm:py-2.5"
+      className="mb-2 flex cursor-pointer justify-between rounded-xl bg-black px-3 py-1.5 text-base hover:bg-zinc-800"
       onClick={async () => {
         const data = await idbGetItem<string>(name);
         if (data) openProject(JSON.parse(data));
@@ -198,33 +198,25 @@ function Project({ project }: { project: LDProject }) {
               },
               value: name,
             }),
+          Delete: () =>
+            setPopupMenu({
+              label: `Delete ${name}?`,
+              options: {
+                Yes: () => {
+                  idbRemoveItem(name).then(() => {
+                    addNotification(`Successfully deleted '${name}'.`);
+                    projectsSignal.set((prev) => prev.filter((p) => p.name !== name));
+                  });
+                },
+              },
+            }),
         })
       }
     >
-      <div className="w-32 border-0 sm:w-52">{name}</div>
-      <div className="w-30">
+      <div className="border-0">{name}</div>
+      <div>
         <ModifiedDate modifiedDateSignal={project.modifiedDateSignal} />
       </div>
-      <button
-        className="hover:text-emerald-800"
-        onClick={(e) => {
-          e.stopPropagation();
-
-          setPopupMenu({
-            label: `Delete ${name}?`,
-            options: {
-              Yes: () => {
-                idbRemoveItem(name).then(() => {
-                  addNotification(`Successfully deleted '${name}'.`);
-                  projectsSignal.set((prev) => prev.filter((p) => p.name !== name));
-                });
-              },
-            },
-          });
-        }}
-      >
-        Delete
-      </button>
     </div>
   );
 }
@@ -237,7 +229,7 @@ function ModifiedDate({ modifiedDateSignal }: { modifiedDateSignal: Signal<strin
 function LoadDataButton({ label, onClick }: { label: string; onClick: React.MouseEventHandler }) {
   return (
     <button
-      className="float-right my-auto rounded-xl border-0 border-zinc-600 bg-emerald-800 px-1 py-0.5 text-xs font-semibold hover:bg-emerald-900 sm:px-2 sm:py-1 sm:text-sm"
+      className="float-right my-auto rounded-xl border-0 border-zinc-600 bg-emerald-800 px-2 py-1 text-sm font-semibold hover:bg-emerald-900"
       onClick={onClick}
     >
       {label}
