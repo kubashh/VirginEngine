@@ -12,6 +12,7 @@ import { addNotification } from "./Notifications";
 import { setPopupMenu } from "./PopupMenu";
 import { setNameInput } from "./NameInput";
 import { setContextMenu } from "./ContextMenu";
+import { updateViewportSize } from "./Test";
 
 const SECOND = 1000;
 const MINUTE = 60 * 1000;
@@ -117,8 +118,9 @@ export function LoadData() {
         <div className="flex *:first:mr-4">
           <LoadDataButton
             label="Add project from disk"
-            onClick={() => {
-              loadProjectFromDisk().then((project) => project && openProject(project));
+            onClick={async () => {
+              const projectFromDisk = await loadProjectFromDisk();
+              if (projectFromDisk) openProject(projectFromDisk);
             }}
           />
           <LoadDataButton
@@ -322,6 +324,7 @@ async function openProject(data: TProject): Promise<void> {
   await saveProject();
 
   openMainScene();
+  updateViewportSize();
   document.title = `${data.config.gameName} - VirginEngine`;
 }
 

@@ -71,6 +71,7 @@ export class Node implements TNode {
       Node.create(child, node);
     }
 
+    node.started = false; // this is needed. node.started is set to true and I don't know why
     node.tryStart();
 
     return node;

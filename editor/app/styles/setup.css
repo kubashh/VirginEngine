@@ -6,15 +6,14 @@
 ::file-selector-button {
   box-sizing: border-box;
   margin: 0;
-  padding: 0;
   border: 0 solid;
+  padding: 0;
 }
 
 /* html */
 html,
 :host {
   line-height: 1.5;
-  -webkit-text-size-adjust: 100%;
   tab-size: 4;
   font-family:
     -apple-system, BlinkMacSystemFont, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",

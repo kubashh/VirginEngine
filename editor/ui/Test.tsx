@@ -1,52 +1,35 @@
 import { buildProject } from "../build/buildProject";
+import { createSignal, type Signal } from "../lib/signal";
 import { project } from "../lib/consts";
 import { Window } from "../lib/components/Window";
 
-export function changeViewportSize(viewportSize: string): void {
-  const arr = viewportSize.split(`-`);
+const optionsSignal: Signal<string[]> = createSignal<string[]>([]);
+
+export function updateViewportSize(): void {
+  const arr = project.config.viewportSize.split(`x`);
   if (arr.length !== 2)
-    throw new Error(`viewportSize must contain one '-', 'width-height'. e.g. '1920x1080`);
-}
+    throw new Error(`viewportSize must contain one 'x', 'WIDTHxHEIGHT'. e.g. '1920x1080`);
+  const height = arr[1];
+  const widthArr = arr[0].split(`-`);
 
-const arr = project.config.viewportSize.split(`x`);
-const height = arr[1];
-const widthArr = arr[0].split(`-`);
-
-const opctions = [`${widthArr[0]}/${height}`, ...(widthArr[1] ? [`${widthArr[1]}/${height}`] : [])];
-
-export function setTestSceneSignal(srcdoc: string): void {
-  const element = document.getElementById(`test`);
-  if (element) {
-    element.style.display = srcdoc ? `` : `none`;
-  }
-
-  const iframeElement = document.getElementById(`test-frame`);
-  if (iframeElement instanceof HTMLIFrameElement) {
-    iframeElement.srcdoc = srcdoc;
-  }
-}
-
-const headerOptions = {
-  ...opctions.reduce((old, key) => ({ ...old, [key]: () => setAspectRatio(key) }), {}),
-  Restart: () => {
-    setTestSceneSignal(``);
-    setTimeout(testProject);
-    console.clear();
-  },
-  Exit: () => {
-    setTestSceneSignal(``);
-    console.clear();
-  },
-};
-
-function setAspectRatio(ratio: string): void {
-  const iframeElement = document.getElementById(`test-frame`);
-  if (iframeElement instanceof HTMLIFrameElement) {
-    iframeElement.style.aspectRatio = ratio;
-  }
+  optionsSignal.set([`${widthArr[0]}/${height}`, ...(widthArr[1] ? [`${widthArr[1]}/${height}`] : [])]);
 }
 
 export function Test() {
+  const options = optionsSignal.use();
+  const headerOptions = {
+    ...options.reduce((old, key) => ({ ...old, [key]: () => setAspectRatio(key) }), {}),
+    Restart: () => {
+      setTestSceneSignal(``);
+      setTimeout(testProject);
+      console.clear();
+    },
+    Exit: () => {
+      setTestSceneSignal(``);
+      console.clear();
+    },
+  };
+
   return (
     <Window
       name="Test"
@@ -60,11 +43,30 @@ export function Test() {
           title="scene"
           id="test-frame"
           className="box-content border-x border-zinc-400"
-          style={{ aspectRatio: opctions[0], maxHeight: window.innerHeight - 24 }}
+          style={{ aspectRatio: options[0], maxHeight: window.innerHeight - 24 }}
         />
       </div>
     </Window>
   );
+}
+
+export function setTestSceneSignal(srcdoc: string): void {
+  const element = document.getElementById(`test`);
+  if (element) {
+    element.style.display = srcdoc ? `` : `none`;
+  }
+
+  const iframeElement = document.getElementById(`test-frame`);
+  if (iframeElement instanceof HTMLIFrameElement) {
+    iframeElement.srcdoc = srcdoc;
+  }
+}
+
+function setAspectRatio(ratio: string): void {
+  const iframeElement = document.getElementById(`test-frame`);
+  if (iframeElement instanceof HTMLIFrameElement) {
+    iframeElement.style.aspectRatio = ratio;
+  }
 }
 
 export async function testProject(): Promise<void> {

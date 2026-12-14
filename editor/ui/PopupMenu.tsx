@@ -23,7 +23,7 @@ export function PopupMenu() {
   return popupMenu.label ? (
     <div className="flex h-screen w-screen justify-center bg-[#000b] px-4">
       <div id="popup-menu" className="mt-[24vh] mb-auto flex flex-col p-2 *:mx-auto">
-        <div className="mb-4 text-center text-xl sm:text-2xl">{popupMenu.label}</div>
+        <div className="mb-4 text-center text-2xl">{popupMenu.label}</div>
         <div
           style={{ display: !popupMenu.description ? `none` : `` }}
           className="mb-4 text-center text-base"
