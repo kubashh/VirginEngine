@@ -1,12 +1,12 @@
 import { type TFileScene } from "../lib/types";
 import { createSignal } from "../lib/signal";
-import { files } from "../lib/consts";
+import { readFile } from "../lib/editorfs";
 import { useRefresh } from "../lib/hooks";
 import { Window } from "../lib/components/Window";
 import { Node } from "./Node";
 import { setInspector } from "../inspector/Inspector";
 
-const hierarchySignal = createSignal<TFileScene>(files.Scenes.MainScene, () => {
+const hierarchySignal = createSignal<TFileScene | null>(null, () => {
   setInspector(null); // close inspector
 });
 
@@ -34,5 +34,6 @@ function HierarchyComponent() {
   const currentScene = hierarchySignal.use();
   refreshHierarchyRef.refresh = useRefresh();
 
-  return <Node object={currentScene} parent={files.Scenes} name={currentScene.name} deep={0} />;
+  if (!currentScene) return null;
+  return <Node object={currentScene} parent={readFile(`files.Scenes`)} name={currentScene.name} deep={0} />;
 }

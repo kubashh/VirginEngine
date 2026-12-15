@@ -1,4 +1,3 @@
-import { files } from "../lib/consts";
 import { useRefresh } from "../lib/hooks";
 import { Window } from "../lib/components/Window";
 import { File } from "./File";
@@ -22,5 +21,5 @@ export function Files() {
 function FilesComponent() {
   refreshFilesRef.refresh = useRefresh();
 
-  return <File refreshParent={refreshFiles} file={files} name="files" path="files" deep={0} />;
+  return <File refreshParent={refreshFiles} name="files" path="files" deep={0} />;
 }

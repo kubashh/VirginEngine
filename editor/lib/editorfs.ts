@@ -1,7 +1,10 @@
 import { type TFile, type TFileFolder } from "./types";
-import { files } from "./consts";
+import { project } from "./consts";
+
+export const files: TFileFolder = project.files;
 
 export function readFile<T = TFile>(path: string): T | null {
+  if (path === `files`) return files as T;
   return (
     (path
       .split(`.`)

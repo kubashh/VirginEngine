@@ -48,14 +48,7 @@ export function File({ refreshParent, name, deep, path }: FileProps) {
       Object.keys(file).map(
         (key) =>
           key !== `type` && (
-            <File
-              refreshParent={refresh}
-              file={file[key]}
-              name={key}
-              key={key}
-              deep={deep + 1}
-              path={path}
-            />
+            <File refreshParent={refresh} name={key} key={key} deep={deep + 1} path={path} />
           ),
       )
     );
@@ -153,7 +146,6 @@ function getSrcFromFile(file: TFile): string | undefined {
 
 type FileProps = {
   refreshParent: () => void;
-  file: any;
   name: string;
   path: string;
   deep: number;

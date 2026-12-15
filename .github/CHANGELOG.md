@@ -60,7 +60,7 @@
 - **add** auto changing paths for assets when renamed and warning for deletion when used
 - **add** testing js in pseudo page (direct hydration) to html
 - **add** TypeScript support
-- **breaking** change editor file system
+- **breaking** change editor file system + getFile return only file
 - **add** `config.viewportSize` - editor
 - **fixed** editor test width
 
@@ -160,6 +160,7 @@
 - **improve** DragData
 - **improve** LoadData design
 - **add** `config.viewportSize` - editor only
+- **codespace** editor no implicit files usage
 
 ## 0.27.0 (5 Dec 2026) (https://github.com/kubashh/VirginEngine/commit/fb7a51d10e7e6042c0dadf14b490996987a07d4b, compiled 831.587 kB, 831.152 kB (0.439 kB (html) 18.754 kB (css) 776.443 kB (js) 35.516 kB (media)))
 

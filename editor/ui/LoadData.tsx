@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { emptyProject, virginEngineVersion } from "../lib/assets/assets";
-import { type TProject } from "../lib/types";
+import { type TFileFolder, type TProject } from "../lib/types";
 import { idbGetItem, idbGetKeys, idbRemoveItem, idbSetItem } from "../lib/idb";
 import { createSignal, type Signal } from "../lib/signal";
-import { config, files, project } from "../lib/consts";
+import { config, project } from "../lib/consts";
+import { readFile } from "../lib/editorfs";
 import { downloadFile } from "../lib/util";
 import { setHierarchy } from "../hierarchy/Hierarchy";
 import { refreshFiles } from "../files/Files";
@@ -313,6 +314,7 @@ async function openProject(data: TProject): Promise<void> {
     });
     return;
   }
+  const files: TFileFolder = readFile(`files`)!;
   for (const key in files) delete files[key];
   Object.assign(files, data.files);
   // for (const key in data.files) files[key] = data.files[key];
@@ -331,9 +333,10 @@ async function openProject(data: TProject): Promise<void> {
 function openMainScene(): void {
   setSetUp(true);
 
+  const Scenes: TFileFolder = readFile(`files.Scenes`)!;
+
   const scene =
-    files.Scenes[config.startingSceneName] ||
-    Object.values(files.Scenes).find((s) => typeof s !== `string`);
+    Scenes[config.startingSceneName] || Object.values(Scenes).find((s) => typeof s !== `string`);
 
   setHierarchy(scene);
 }
