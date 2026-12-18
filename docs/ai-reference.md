@@ -1,10 +1,10 @@
 # VirginEngine — AI project reference
 
-Target **0.28.0-dev.12**, source commit `69fd2d8f98cbe5eaa297e4d91c5c481d9f336ff7` plus subsequent maintainer-confirmed activation fixes. For coding agents that generate or modify importable projects. Runtime and exporter source take precedence over older declarations and documentation. See [developer guide](docs.md) for human-facing explanations.
+Target **0.28.0**, implementation baseline [commit d6f694e](https://github.com/kubashh/VirginEngine/commit/d6f694ee44e2ec708befc36a75afffe0120a10ee) from the final development snapshot with the maintainer-confirmed audio fix. For coding agents that generate or modify importable projects. Runtime and exporter source take precedence over older declarations and documentation. See [developer guide](docs.md) for human-facing explanations.
 
 ## 1. Output contract
 
-Deliver a UTF-8 JSON file named `*.virginengine`, not HTML renamed to that extension. Use a proper JSON encoder. No comments, trailing commas, functions outside script strings, `undefined`, NaN or Infinity. Store assets inside the project, with actual data URLs. Use meaningful node/file names and organize assets and prefabs into folders. Preserve the user's game version separately from `metadata.editorVersion`, which must be `0.28.0-dev.12` for this target. Set `modifiedDate` to `Date.now()` when generating a real file.
+Deliver a UTF-8 JSON file named `*.virginengine`, not HTML renamed to that extension. Use a proper JSON encoder. No comments, trailing commas, functions outside script strings, `undefined`, NaN or Infinity. Store assets inside the project, with actual data URLs. Use meaningful node/file names and organize assets and prefabs into folders. Preserve the user's game version separately from `metadata.editorVersion`, which must be `0.28.0` for this target. Set `modifiedDate` to `Date.now()` when generating a real file.
 
 Do not invent engine APIs or rely on Unity-style APIs. JavaScript scripts are embedded named classes, not TypeScript, modules, separate HTML or standalone files. Prefer Scene, Node, Sprite, Text, Audio and Timer features over recreating the entire engine in a custom canvas script. Custom canvas drawing is supported when necessary.
 
@@ -73,7 +73,7 @@ Save this valid JSON as `Counter.virginengine`. Import, test, focus the game and
   },
   "metadata": {
     "modifiedDate": 0,
-    "editorVersion": "0.28.0-dev.12"
+    "editorVersion": "0.28.0"
   }
 }
 ```
@@ -129,11 +129,19 @@ Reference images through the editable component:
 { "sprite": { "path": "files.Assets.Images.Token" } }
 ```
 
-The compiler converts this path to a numeric-string image ID. At runtime `sprite.path` is that ID, and `sprite.reload()` reloads the shared image. Do not hardcode numeric IDs in generated scripts. Use prefabs with preconfigured sprites, or copy a known runtime Sprite path from another node. Runtime image loading happens before scene startup; any failed image rejects startup.
+The compiler converts this path to a numeric-string image ID. At runtime `sprite.path` is that ID, and `sprite.reload()` reloads the shared image. Do not hardcode numeric IDs in generated scripts. Use prefabs with preconfigured sprites, or copy a known runtime Sprite path from another node. The image must be referenced by an editable component to survive asset pruning. Runtime image loading happens before scene startup; any failed image rejects startup.
 
 ### Audio
 
-`files.Assets.Audio.Pickup` must be an object with `type: "audio"`, `src` and numeric `quality`. Prefer editor-imported audio. The non-Firefox runtime decodes the base64 payload as raw signed 16-bit little-endian PCM, then wraps it in a WAV header assuming 32 kHz, stereo. Do not place an ordinary MP3, WAV-with-header or Ogg payload into this custom raw PCM path. Match the editor's source MIME convention (Firefox uses `src` directly); test both browser families if generating audio yourself.
+`files.Assets.Audio.Pickup` must be an object with `type: "audio"`, `src` and numeric `quality`. Store the complete encoded audio file as a Base64 data URL using its actual MIME type. For MP3, use `data:audio/mpeg;base64,...`; for WAV, use `data:audio/wav;base64,...`. The browser's native audio element decodes the encoded payload.
+
+Example audio file entry (replace the illustrative placeholder with actual Base64-encoded MP3 bytes):
+
+```json
+{ "type": "audio", "src": "data:audio/mpeg;base64,BASE64_ENCODED_MP3_BYTES", "quality": 1 }
+```
+
+Include the entire encoded file, including any format headers. Use a valid browser-supported codec and a matching MIME type. For older projects, correct duplicated MIME prefixes such as `data:audio/audio/mpeg;base64,` while preserving the original payload.
 
 Editable component:
 
@@ -153,13 +161,33 @@ const token = Node.create(file("files.Prefabs.Token"), this.node);
 
 The compiler recognizes exact single-quoted, double-quoted and backtick literal calls, with no extra whitespace. `file ("...")`, `file( "..." )`, variable paths, concatenations and template interpolation are not supported. `file()` is replaced with a generated variable; no runtime `files` tree is exposed. Only prefab nodes are supported by this replacement. Do not use it to read image/audio files directly.
 
-To customize a prefab, shallow-copy the top-level object and any nested structures you modify. The compiler shares prefab properties across instances, and `rect` is assigned by reference at runtime; avoid mutating shared properties in place. Use explicit `parent` as second argument. `Node.create()` starts active runtime nodes automatically; never manually invoke `start()` again.
+To customize a prefab, shallow-copy the top-level object and any nested structures you modify. The compiler shares prefab properties across instances, and `rect` is assigned by reference at runtime; avoid mutating shared properties in place. Replace the whole Rect or copy it when overriding. Use explicit `parent` as second argument. `Node.create()` starts active runtime nodes automatically; never manually invoke `start()` again.
+
+Example prefab entry, stored directly in `files.Prefabs` beside its `type: "folder"` marker:
+
+```json
+{
+  "Token": {
+    "type": "node",
+    "name": "Token",
+    "active": true,
+    "visible": true,
+    "zIndex": 1,
+    "transform": { "position": { "x": 0, "y": 0 }, "rotation": 0, "scale": { "x": 1, "y": 1 } },
+    "sprite": { "color": "", "path": "files.Assets.Images.Token" },
+    "script": "class TokenScript { start() { this.life = Timer.create(() => this.node.destroy(), 2, false, this.node); } }",
+    "children": []
+  }
+}
+```
+
+Supply a corresponding image asset at `files.Assets.Images.Token`. In a scene controller, use `Node.create(file("files.Prefabs.Token"), this.node)` to spawn a token that removes itself after two simulated seconds. Runtime-created active instances receive their own script object and startup hook automatically.
 
 ## 5. Scripts and exporter semantics
 
 Each script source must begin at character zero with a named class (`class EnemyController { ... }`). Use simple valid JavaScript identifiers, globally unique class names for distinct definitions, and no imports/exports or TypeScript syntax. Identical classes with the same name are deduplicated; differing definitions with the same name are rejected. Avoid eager static initializers referencing engine, prefab or later class bindings, because declarations precede the core. Put runtime initialization inside hooks.
 
-The build scans scene and prefab node trees, resolves sprite/audio paths, replaces literal prefab calls, moves scripts into class declarations and serializes scenes and used prefabs with `serializeNode()`. Generated declarations are ordered audio sources, classes, prefabs, core. Only `children` arrays are accepted by the serializer. Do not add arbitrary arrays to node properties; keep arrays and game data in scripts instead. A `script` field becomes a class reference, `audio.path` becomes a source reference and Sprite path becomes a string. Unused-prefab elimination is not fully transitive; do not assume unused scripts or their assets will be stripped.
+The build scans scene and prefab node trees, resolves sprite/audio paths, replaces literal prefab calls, moves scripts into class declarations and serializes scenes and used prefabs with `serializeNode()`. Generated declarations are ordered audio sources, classes, prefabs, core. Object keys are JSON-quoted by the serializer. Only `children` arrays are accepted by the serializer. Do not add arbitrary arrays to node properties; keep arrays and game data in scripts instead. A `script` field becomes a class reference, `audio.path` becomes a source reference and Sprite path becomes a string. Unused-prefab elimination is not fully transitive; do not assume unused scripts or their assets will be stripped.
 
 The generated game is a JavaScript module, optionally minified with Terser. Do not rely on reflection over class names, source text or minified identifiers. Production removes console calls and debugging code. Avoid literal `</script>` sequences and unsafe names/metadata in standalone HTML, since the current HTML/template generation does not fully escape arbitrary inputs. Treat imported scripts as executable code and use trusted projects only.
 
@@ -219,7 +247,7 @@ Runtime NodeProps omit the editor `type` marker; `script` is a class, `audio` us
 - `setActive(false)` invokes `onDeactivate()` once per active-to-inactive transition. Avoid recursive lifecycle setter calls. Initial creation does not invoke `onActivate()`.
 - Activation and visibility are per node, not inherited. A hidden active node updates, an inactive node is absent from both lists. Owned timers and audio are independent of activation. Never attach children to destroyed parents, even if a production check is absent.
 - Update takes a snapshot of active nodes and checks scene identity and active/destroyed flags around script updates. Timers run first, then each script update and its Physics. Render iterates a live visible array. Avoid structural mutation or scene switching inside render callbacks. Queue such actions for a controlled update.
-- Scene changes close the old scene immediately. Node destruction unregisters before recursively destroying children; exceptions in descendant callbacks can still interrupt later cleanup. Do not throw from teardown hooks. Async work may outlive its node; check `destroyed` before accessing it.
+- Scene changes close the old scene immediately. Scene names and hydration IDs are interpolated into core string literals, so use simple identifiers. Node destruction unregisters before recursively destroying children; exceptions in descendant callbacks can still interrupt later cleanup. Do not throw from teardown hooks. Async work may outlive its node; check `destroyed` before accessing it.
 
 A normal initialization pattern:
 
@@ -266,7 +294,7 @@ bun package/virginengine.ts build Counter.virginengine Counter.html
 bun package/virginengine.ts build Counter.virginengine Counter.html --dev
 ```
 
-Use a `.js` path with hydration enabled for production. The CLI accepts extensions but does not infer output mode from them. Build both development and production and check the browser console. The installed npm/hosted editor version may lag the target source.
+Use a `.js` path with hydration enabled for production. The CLI accepts extensions but does not infer output mode from them. Build both development and production and check the browser console. After publication, use the pinned CLI `bun x virginengine@0.28.0 build Counter.virginengine Counter.html`. Until then, the matching development checkout can be used to verify exports.
 
 ## 8. Migration checklist
 
@@ -277,14 +305,14 @@ When upgrading an older project:
 - Change `node.position.x += ...` and scale-field mutations to whole-vector assignment. Read getters as snapshots.
 - Migrate to world X right/Y up for both Sprite and Text; review old movement, anchors and rotation signs. `zIndex` now orders all three render types together.
 - Remove manually invoked `start()` after create/clone. Initially inactive nodes now start automatically on first activation. Use `timer.destroy()`, not `destory()`. Convert timing to constant delta and simulation seconds.
-- Use `Input.isMousePressed()`, not `mouseButtonsPressed()`, and `setFullScreen(boolean)` with promise handling. Update editorVersion independently from the game version.
+- Use `Input.isMousePressed()`, not `mouseButtonsPressed()`, and `setFullScreen(boolean)` with promise handling. Update editorVersion to `"0.28.0"` independently from the game version. The version prompt alone does not migrate the project. The final development snapshot uses the same schema as this release.
 
 ## 9. Validation before delivery
 
 1. Parse JSON, ensure all folder/node tags and required properties are valid, verify scene names and complete transforms. Use finite values, numeric zIndex/fontSize, positive scale and scalar alignment.
 2. Resolve every asset path to the correct file type, every literal prefab path to a node outside Scenes, and optional icon path to an image. Verify real media data and audio encoding. Validate script syntax and class conflicts; check every class lookup references an emitted class.
 3. Check startup dependencies for complete scene trees versus runtime prefab trees, safe inactive activation, owner timers, and scene transitions. Avoid calling hooks manually, mutating child arrays or using nonexistent engine APIs.
-4. Export both development and production; open the game in a browser and exercise menu, scene switching, spawn/clone/destroy, input, resize, audio, pause, timers, render ordering and fullscreen. Test browser-specific media paths. A valid JSON file alone does not guarantee a playable build.
+4. Export both development and production; open the game in a browser and exercise menu, scene switching, spawn/clone/destroy, input, resize, audio, pause, timers, render ordering and fullscreen. Test audio playback and codec compatibility in the target browsers. A valid JSON file alone does not guarantee a playable build.
 5. Report any untested or incomplete features honestly. For a project file, include the actual `.virginengine` artifact, not only code or a screenshot.
 
 ## 10. Authoritative source map

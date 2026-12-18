@@ -1,8 +1,8 @@
 # VirginEngine — developer guide
 
-Target version: **0.28.0-dev.12**. Source reviewed at commit `69fd2d8f98cbe5eaa297e4d91c5c481d9f336ff7`, with subsequent maintainer-confirmed activation fixes included.
+Target version: **0.28.0**. Implementation baseline: [commit d6f694e](https://github.com/kubashh/VirginEngine/commit/d6f694ee44e2ec708befc36a75afffe0120a10ee), prepared from the final development snapshot with the maintainer-confirmed audio fix.
 
-This guide describes the implemented runtime, not planned features. For the editable JSON format, exporter constraints and complete project example, see [AI reference](ai-reference.md).
+This guide covers the editor, runtime API, and production exporter. For the editable JSON format, exporter constraints and complete project example, see [AI reference](ai-reference.md).
 
 ## 1. Getting started
 
@@ -27,7 +27,7 @@ class SpaceCounter {
 }
 ```
 
-Use the editor's save-to-file command to download the editable project, import from disk to reopen it, and Build to export it. Image and audio folders may be empty in text-only games.
+Use **File → SaveToFile** to download the editable project, **Add project from disk** to reopen it, and **File → Build** to export it. **File → Save** stores the project in browser IndexedDB. Image and audio folders may be empty in text-only games.
 
 ## 2. Scenes, nodes and scripts
 
@@ -123,7 +123,7 @@ const label = Node.create(
 
 `Node.create(props, parent?)` uses the current scene root by default; pass an explicit parent when convenient. Supply complete node properties, not a script instance. Runtime script properties contain class references rather than source strings. New active nodes normally start automatically; do not call their `start()` manually. Cloning copies component configuration, not arbitrary script state, timer state, playback position or current physics velocity. Animation cloning is incomplete.
 
-Use `setVisible(false)` to hide a node while continuing its updates. `setActive(false)` removes the node from update and render lists. Neither operation automatically changes its children's active/visible flags; handle descendants explicitly when needed. Audio and timers are not automatically paused by deactivation.
+Use `setVisible(false)` to hide a node while continuing its updates. Initial values of `active`, `visible` and `zIndex` are applied when creating nodes. `setActive(false)` removes the node from update and render lists. Neither operation automatically changes its children's active/visible flags; handle descendants explicitly when needed. Audio and timers are not automatically paused by deactivation.
 
 ## 3. Coordinates and transforms
 
@@ -158,7 +158,33 @@ const world = {
 };
 ```
 
-This conversion assumes the standard full-window canvas, not an offset or CSS-scaled host canvas.
+For an offset or CSS-scaled host canvas, first convert client coordinates using its bounding rectangle and the ratio of backing-store dimensions to CSS dimensions:
+
+```js
+const canvas = Enbeded.ctx.canvas;
+const bounds = canvas.getBoundingClientRect();
+const x = (Input.mousePosition.x - bounds.left) * (canvas.width / bounds.width);
+const y = (Input.mousePosition.y - bounds.top) * (canvas.height / bounds.height);
+const world = { x: x - Camera.xOffset, y: Camera.yOffset - y };
+```
+
+For example, attach the following script to a Sprite node to move it at 200 world units per simulated second using the arrow keys. Normalizing the direction keeps diagonal movement at the same speed.
+
+```js
+class PlayerMovement {
+  update() {
+    const dx = Number(Input.isKeyPressed("ArrowRight")) - Number(Input.isKeyPressed("ArrowLeft"));
+    const dy = Number(Input.isKeyPressed("ArrowUp")) - Number(Input.isKeyPressed("ArrowDown"));
+    const length = Math.hypot(dx, dy);
+
+    if (length === 0) return;
+
+    const { x, y } = this.node.position;
+    const distance = 200 * VirginEngine.updateDelta;
+    this.node.position = { x: x + (dx / length) * distance, y: y + (dy / length) * distance };
+  }
+}
+```
 
 ## 4. Rendering and components
 
@@ -191,7 +217,9 @@ Attach an image asset in the editor. Sprite uses a shared loaded source image, d
 
 ### Audio
 
-Attach an audio asset through the editor. The runtime exposes `play(currentTime)`, `pause()`, `currentTime` (seconds, getter) and a writable `loop` setter. `play(0)` starts at the beginning. Requests made before the first mouse press are queued, with at most one pending request per component. `pause()` cancels the queued request. Node destruction releases audio and revokes generated blob URLs. Browser autoplay restrictions can still reject playback.
+Attach an audio asset through the editor. Audio is stored as a Base64 data URL containing the original encoded audio bytes, for example `data:audio/mpeg;base64,...` for MP3 or `data:audio/wav;base64,...` for WAV. Use the correct MIME type for the encoded file. The runtime passes the source to the browser's native audio playback.
+
+The runtime exposes `play(currentTime)`, `pause()`, `currentTime` (seconds, getter) and a writable `loop` setter. `play(0)` starts at the beginning. Requests made before the first mouse press are queued, with at most one pending request per component. `pause()` cancels the queued request. Node destruction releases audio. Browser autoplay restrictions and codec support still apply.
 
 ```js
 this.node.audio.loop = true;
@@ -281,7 +309,7 @@ const token = Node.create(file("files.Prefabs.Token"), this.node);
 token.position = { x: 40, y: 20 };
 ```
 
-The exporter recognizes exact calls such as `file("files.Prefabs.Token")`, including single quotes or backticks, but not variable paths or whitespace inside the call. `file()` is not a runtime filesystem API. Do not modify the prefab object itself; use a copy when overriding properties. Nested prefab scripts and audio are serialized through the same serializer as scenes. Keep scripts as named classes; identical class definitions may be deduplicated and conflicting class names fail the build.
+The exporter recognizes exact calls such as `file("files.Prefabs.Token")`, including single quotes or backticks, but not variable paths or whitespace inside the call. `file()` is not a runtime filesystem API. Do not modify the prefab object itself; use a copy when overriding properties. Nested prefab scripts and audio are serialized through the same serializer as scenes. When changing a template instance’s Rect anchor, assign a new object (for example `token.rect = { x: -1, y: 0 }`) so the shared template is preserved. Keep scripts as named classes; identical class definitions may be deduplicated and conflicting class names fail the build.
 
 ## 7. Configuration and exporting
 
@@ -303,14 +331,28 @@ bun package/virginengine.ts build MyGame.virginengine MyGame.html
 bun package/virginengine.ts build MyGame.virginengine MyGame.html --dev
 ```
 
-Use `.js` output and a configured `hydrateCanvasId` for a production hydrated build. The output mode is selected by config, not solely by the extension. The published CLI can also be invoked using `bun x virginengine build ...`, but verify its version matches the project. Build only trusted project scripts: exported games execute their JavaScript directly.
+Use `.js` output and a configured `hydrateCanvasId` for a production hydrated build. The output mode is selected by config, not solely by the extension. After version 0.28.0 is published to npm, the corresponding pinned CLI command is `bun x virginengine@0.28.0 build MyGame.virginengine MyGame.html`. Use a matching release of the editor and CLI. Build only trusted project scripts: exported games execute their JavaScript directly.
 
-## 8. Current limitations and troubleshooting
+## 8. Upgrading to 0.28.0
+
+- Store children in arrays and look them up through `children` or the class lookup methods.
+- Store Rect and Text alignment values directly as scalars.
+- Move the node name into its properties and use `Node.create(props, parent?)`.
+- Assign whole position and scale vectors. Update movement signs for world X right and Y up.
+- Remove manual calls to startup after create/clone. Initially inactive nodes start on first activation.
+- Use `setActive()`, `setVisible()`, and `timer.destroy()`. Timer durations use seconds; `wait()` uses milliseconds.
+- `updateDelta` remains fixed when changing `timeScale`. A higher scale increases the number of simulation ticks.
+- Correct legacy audio data URL prefixes such as `data:audio/audio/mpeg;base64,` to `data:audio/mpeg;base64,`. Preserve the original encoded file bytes.
+- Set `metadata.editorVersion` to `"0.28.0"` when the project is compatible. The editor version prompt changes the metadata but does not migrate old hierarchy formats or scripts.
+
+Projects generated for the final development snapshot of 0.28.0 can use the same schema with the stable editor version.
+
+## 9. Current limitations and troubleshooting
 
 - **Initialization:** Runtime prefab children start before later siblings exist. Avoid dependencies on later siblings and recursive lifecycle changes.
 - **Destruction and rendering:** a throwing descendant teardown can interrupt sibling cleanup. Render callbacks must not mutate the live render list. Never create a node under a destroyed parent.
 - **Assets and exporter:** failed image loads stop game startup. Use valid asset paths and data URLs. Keep names simple and scripts free of literal closing script tags when exporting HTML. A compile-time prefab call is exact string substitution, not parsing.
-- **Declarations:** [core/api.d.ts](../core/api.d.ts) still has mismatches with runtime (including NodeProps audio, parent and missing types). Prefer the actual runtime implementation when they disagree.
+- **Declarations:** [core/api.d.ts](../core/api.d.ts) still has mismatches with runtime (including NodeProps audio and parent, missing component declarations and script types). Prefer the actual runtime implementation when they disagree.
 - **Unfinished components:** Collider and Animation are not complete. The engine has no general rigid-body collision system, automatic animation player, or runtime asset loader.
 
 If a game is blank, check the browser console, starting scene key, script class names and asset paths. Test both development and production, because production minification and development-only validation can behave differently.

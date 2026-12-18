@@ -66,7 +66,9 @@
 
 <br />
 
-## 0.28.0 (in development)
+## 0.28.1 (in development)
+
+## 0.28.0 (18 Dec 2026) (, compiled 834.894 kB, 834.339 kB (0.439 kB (html) 15.684 kB (css) 792.706 kB (js) 35.510 kB (media)))
 
 - **optimize** optimize project build
 - **add** `Node.rotation` works for Sprite and Text
@@ -161,6 +163,7 @@
 - **improve** LoadData design
 - **add** `config.viewportSize` - editor only
 - **codespace** editor no implicit files usage
+- **fixed** audio
 
 ## 0.27.0 (5 Dec 2026) (https://github.com/kubashh/VirginEngine/commit/fb7a51d10e7e6042c0dadf14b490996987a07d4b, compiled 831.587 kB, 831.152 kB (0.439 kB (html) 18.754 kB (css) 776.443 kB (js) 35.516 kB (media)))
 

@@ -1,6 +1,6 @@
 {
   "name": "virgin-engine",
-  "version": "0.28.0-dev.15",
+  "version": "0.28.0",
   "license": "MIT",
   "scripts": {
     "dev": "bun --watch scripts/scripts.ts dev",
@@ -19,7 +19,7 @@
     "bun-plugin-tailwind": "^0.1.2",
     "tailwindcss": "^4.3.5",
     "terser": "^5.51.4",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "prettier": {
     "printWidth": 108
