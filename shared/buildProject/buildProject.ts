@@ -1,3 +1,4 @@
+import { buildJs } from "./jsCode";
 import {
   type TConfig,
   type TFileAudio,
@@ -6,8 +7,7 @@ import {
   type TFileScene,
   type TObj,
   type TProject,
-} from "../lib/types";
-import { buildJs } from "./jsCode";
+} from "../../editor/lib/types";
 
 // build project
 

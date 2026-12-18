@@ -1,11 +1,18 @@
 import fs from "fs";
-import { version as virginEngineVersion } from "../../package.json";
-import { minifyCss } from "./minifyCss";
-import { minifyJs } from "./minifyJs";
+import { version as virginEngineVersion } from "../package.json";
+import { minifyHtml } from "../shared/minify/minifyHtml";
+import { minifyCss } from "../shared/minify/minifyCss";
+import { minifyJs, type MinifyJsOptions } from "../shared/minify/minifyJs";
+
+const minifyJsOptions: MinifyJsOptions = {
+  dropConsole: false,
+  inline: true,
+  api: [],
+};
 
 export async function buildEditor(): Promise<void> {
   const twPlugin = (await import("bun-plugin-tailwind")).default;
-  const mdStylesPlugin = (await import("../plugins/mdStylesPlugin")).default;
+  const mdStylesPlugin = (await import("./plugins/mdStylesPlugin")).default;
 
   const config: Bun.BuildConfig = {
     entrypoints: [`./editor/app/indexUpdated.html`],
@@ -65,12 +72,12 @@ export async function buildEditor(): Promise<void> {
   if (indexJs > `<script type="module">`.length) {
     const indexEnd = html.indexOf(`</script>`, indexJs);
     let jsText = html.slice(indexJs, indexEnd);
-    jsText = await minifyJs(jsText);
+    jsText = await minifyJs(jsText, minifyJsOptions);
     html = html.slice(0, indexJs) + jsText + html.slice(indexEnd);
   } else {
     const jsFile = outputs.find((a) => a.path.endsWith(`.js`))!;
     let jsCode = await jsFile.text();
-    jsCode = await minifyJs(jsCode);
+    jsCode = await minifyJs(jsCode, minifyJsOptions);
     await Bun.write(jsFile.path, jsCode);
   }
 
@@ -78,62 +85,6 @@ export async function buildEditor(): Promise<void> {
 
   const printPaths: string[] = outputs.map((a) => a.path).filter((path) => !path.endsWith(`.css`));
   printSize(printPaths);
-}
-
-function minifyHtml(html: string): string {
-  // bun makes empty script tag and left comments, so it can be removed to reduce the size of the output file
-  html = removeScriptsAndComments(html);
-
-  // bun add crossorigin attribute
-  html = removeCrossorgin(html);
-
-  // bun minify css and js but not html, so we need to minify it manually
-  html = minifyHtmlSyntax(html);
-  return html;
-}
-
-function removeScriptsAndComments(text: string): string {
-  return text
-    .replaceAll(`<script></script>`, ``) // remove empty script
-    .replaceAll(`<script type="module"></script>`, ``) // remove empty script
-    .replaceAll(/<!--[\s\S]*?-->/g, ``);
-}
-
-// function minified html skipping <script> tag content
-function minifyHtmlSyntax(text: string): string {
-  const scripts: string[] = [];
-  const token = (i: number) => `__SCRIPT_BLOCK_${i}__`;
-
-  // extract all script blocks (handles attributes too)
-  const withoutScripts = text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (m) => {
-    const i = scripts.length;
-    scripts.push(m); // keep original
-    return token(i);
-  });
-
-  // minify html
-  const minified = withoutScripts
-    .replaceAll(`\n`, ` `)
-    .replaceAll(/\s{2,}/g, ` `)
-    .replaceAll(/ > | >|> /g, `>`)
-    .replaceAll(/ < | <|< /g, `<`)
-    .replaceAll(/ ; | ;|; /g, `;`)
-    .replaceAll(/ { | {|{ /g, `{`)
-    .replaceAll(/ } | }|} /g, `}`)
-    .replaceAll(/ " | "|" /g, `"`)
-    .replaceAll(/ , | ,|, /g, `,`);
-  // .replaceAll(`: `, `:`); // color: red; => color:red;
-
-  // restore script blocks
-  return minified
-    .replace(/__SCRIPT_BLOCK_(\d+)__/g, (_, n) => scripts[n])
-    .replace(/;\n<\/script|;<\/script|\n<\/script/, `</script`); // remove ';' if exists and '\n'
-}
-
-// it may brake scripts
-// TODO make it works only in <tag art1 crossorigin />
-function removeCrossorgin(text: string): string {
-  return text.replaceAll(/\s+crossorigin/g, ``);
 }
 
 async function printSize(paths: string[]): Promise<void> {

@@ -1,6 +1,6 @@
-import { type TObj } from "../lib/types";
 import { type BuildObject } from "./buildProject";
 import { serializeNode } from "./serialize";
+import { type TObj } from "../../editor/lib/types";
 
 let assetsPathsI: number;
 let build!: BuildObject;

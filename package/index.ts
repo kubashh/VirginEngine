@@ -1,4 +1,4 @@
-import { buildProject } from "../editor/build/buildProject";
+import { buildProject } from "../shared/buildProject/buildProject";
 
 export async function build(inputPath: string, outPath: string, production: boolean): Promise<void> {
   const project = await Bun.file(inputPath).json();

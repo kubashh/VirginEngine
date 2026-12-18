@@ -1,6 +1,12 @@
+# dependencies
 /node_modules
 /bun.lock
+
+# dist
 /dist
 /editor/app/indexUpdated.html
-/editor/build/core.js
+/shared/buildProject/core.js
 /package/virginengine.js
+
+# tmp
+/tmp

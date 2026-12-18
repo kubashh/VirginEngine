@@ -1,7 +1,7 @@
 import fs from "fs";
 import { version as virginEngineVersion } from "../package.json";
-import { buildCore } from "./buildCore/buildCore";
-import { buildEditor } from "./buildEditor/buildEditor";
+import { buildCore } from "./buildCore";
+import { buildEditor } from "./buildEditor";
 
 await Bun.$`bun check core editor package scripts`;
 await Bun.$`bun fmt **/*.md .github/CHANGELOG.md core editor package package/package.json scripts package.json`;

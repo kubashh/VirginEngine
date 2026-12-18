@@ -1,4 +1,4 @@
-import { buildProject } from "../build/buildProject";
+import { buildProject } from "../../shared/buildProject/buildProject";
 import { createSignal, type Signal } from "../lib/signal";
 import { project } from "../lib/consts";
 import { Window } from "../lib/components/Window";

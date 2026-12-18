@@ -1,6 +1,6 @@
 import { minify, type MinifyOptions } from "terser";
 
-export async function minifyJs(code: string): Promise<string> {
+export async function minifyJs(code: string, options: MinifyJsOptions): Promise<string> {
   code = removeReactDevtoolsThings(code);
 
   // minify with terser. this is another optimalization (first was bun)
@@ -13,13 +13,13 @@ export async function minifyJs(code: string): Promise<string> {
       toplevel: true,
 
       // remove debugging code
-      drop_console: false,
+      drop_console: options.dropConsole,
       drop_debugger: true,
 
       // more aggressive transformations
       unsafe: true,
       unsafe_arrows: true,
-      unsafe_comps: true,
+      unsafe_comps: false,
       pure_getters: true,
 
       // optional extra optimizations
@@ -27,9 +27,9 @@ export async function minifyJs(code: string): Promise<string> {
       reduce_funcs: true,
       reduce_vars: true,
       collapse_vars: true,
-      inline: 3,
+      inline: options.inline ? 3 : false,
     },
-    mangle: true,
+    mangle: options.api.length === 0 ? true : { reserved: options.api },
     format: {
       comments: false,
     },
@@ -49,3 +49,9 @@ function removeReactDevtoolsThings(code: string): string {
     .replaceAll(`typeof __REACT_DEVTOOLS_GLOBAL_HOOK__`, `undefined`)
     .replaceAll(`"__REACT_DEVTOOLS_GLOBAL_HOOK__",`, ``);
 }
+
+export type MinifyJsOptions = {
+  dropConsole: boolean;
+  inline: boolean;
+  api: string[];
+};

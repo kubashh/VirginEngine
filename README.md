@@ -44,26 +44,28 @@ For VirginEngine games you can use AI, but you must link them documentation and 
 
 ### Project Structure
 
-- /.github/CHANGELOG.md - changelog, devlog and todo
-- /core - engine core
-- /editor - editor
-- /package - npm package for building with runtime (no browser)
-- /scripts - build core, build editor (with core), custom plugins, scripts (dev, build, deploy)
+- **/.github/CHANGELOG.md** - changelog, devlog and todo
+- **/core/** - engine core (with API's)
+- **/editor/** - editor
+- **/package/** - npm package for building with runtime (no browser)
+- **/scripts/** - build core, build editor (with core), custom plugins, scripts (dev, build, deploy)
+- **/shared/** - shared code and types. `core api declarations` `minify html/css/js` `apiList`
 
 ### `editor` Import Order
 
 1. external libs like `react`
 2. enbeded files like `img.png` `package.json`
-3. code from `editor/build/`
-4. code from `editor/lib/assets/`
-5. code from `editor/lib/` - `types` `idb` `signal` `consts` `editorfs` `util` `hooks`
-6. code from `editor/lib/typeInput/`
-7. code from `editor/lib/components/`
-8. code from `editor/lib/docs/`
-9. code from `editor/hierarchy/`
-10. code from `editor/files/`
-11. code from `editor/inspector/`
-12. code from `editor/ui/`
+3. code from `shared/`
+4. code from `editor/build/`
+5. code from `editor/lib/assets/`
+6. code from `editor/lib/` - `types` `idb` `signal` `consts` `editorfs` `util` `hooks`
+7. code from `editor/lib/typeInput/`
+8. code from `editor/lib/components/`
+9. code from `editor/lib/docs/`
+10. code from `editor/hierarchy/`
+11. code from `editor/files/`
+12. code from `editor/inspector/`
+13. code from `editor/ui/`
 
 ### Used Html Tags
 
