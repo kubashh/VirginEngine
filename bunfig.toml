@@ -8,3 +8,14 @@ sortPackageJson = true
 [fmt.sortTailwindcss]
 stylesheet = "./editor/app/styles/index.css"
 functions = []
+
+[lint]
+typeAware = false # true
+plugins = []
+
+[lint.rules]
+# "no-console" = "warn"
+"eqeqeq" = ["error", "smart"]
+"@typescript-eslint/no-empty-object-type" = "off"
+"@typescript-eslint/no-explicit-any" = "off"
+"@typescript-eslint/ban-ts-comment" = "off"

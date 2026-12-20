@@ -5,9 +5,10 @@ export async function idbGetItem<T>(key: string): Promise<T | null> {
 }
 
 export function idbGetKeys(): Promise<string[]> {
-  return new Promise(async (resolve) => {
-    const keys = await run(`readonly`, (store) => requestToPromise(store.getAllKeys()));
-    resolve(keys.map((key) => key.toString()));
+  return new Promise((resolve) => {
+    run(`readonly`, (store) => requestToPromise(store.getAllKeys())).then((keys) => {
+      resolve(keys.map((key) => key.toString()));
+    });
   });
 }
 

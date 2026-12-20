@@ -3,12 +3,12 @@ import { development } from "../values/consts";
 let canPlayAudio: boolean = false;
 const playAudioQueue: Map<AudioVE, number> = new Map();
 
-function onMouseDown(): void {
+async function onMouseDown(): Promise<void> {
   canPlayAudio = true;
-  for (const [audio, currentTime] of playAudioQueue) {
-    audio.play(currentTime);
-  }
+  const playQueueArr: [AudioVE, number][] = [...playAudioQueue];
   playAudioQueue.clear();
+
+  await Promise.all(playQueueArr.map(([audio, currentTime]) => audio.play(currentTime)));
 
   window.removeEventListener(`mousedown`, onMouseDown);
 }
@@ -24,7 +24,7 @@ export class AudioVE {
     this.audio.loop = props.loop;
   }
 
-  play(currentTime: number): void {
+  async play(currentTime: number): Promise<void> {
     // in development peoples may use play without passing currentTime value
     if (development && typeof currentTime !== `number`)
       throw new Error(`To play audio pass number as first argument! In 90% cases 0`);
@@ -35,7 +35,7 @@ export class AudioVE {
     }
 
     this.audio.currentTime = currentTime;
-    this.audio.play();
+    await this.audio.play();
   }
 
   pause(): void {

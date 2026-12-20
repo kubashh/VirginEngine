@@ -20,9 +20,9 @@ export function File({ refreshParent, name, deep, path }: FileProps) {
   if (!isMain) path += `.${name}`;
 
   const file: TFile | TFileFolder | any | null = readFile(path);
-  if (!file) return null;
   const isFolder = file.type === `folder`;
   const arrowSignal = useArrow(isMain, isFolder, getSrcFromFile(file));
+  if (!file) return null;
 
   const onMouseUp = () => {
     if (!isFolder) return;

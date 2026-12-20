@@ -301,7 +301,7 @@ function loadProjectFromDisk(): Promise<TProject | null> {
 }
 
 async function openProject(data: TProject): Promise<void> {
-  if (data.metadata.editorVersion != virginEngineVersion) {
+  if (data.metadata.editorVersion !== virginEngineVersion) {
     setPopupMenu({
       label: `Change project version from ${data.metadata.editorVersion} to ${virginEngineVersion}?`,
       description: `This project use different editor version. Changing project version may break project`,

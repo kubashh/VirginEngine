@@ -9,7 +9,7 @@ const { outputs } = await Bun.build({
 });
 
 // await Bun.$`bun build package/virginengine.ts --outdir=package --minify`;
-let code = await outputs[0].text();
+const code = await outputs[0].text();
 const minCode = await minifyJs(code, {
   dropConsole: !process.argv.includes(`--dev`),
   inline: true,

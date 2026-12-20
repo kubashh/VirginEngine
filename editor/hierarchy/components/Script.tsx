@@ -23,7 +23,7 @@ function ScriptInput({ object, access }: StringInputProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const refresh = useRefresh();
 
-  useEffect(refresh, [ref]);
+  useEffect(refresh, [ref, refresh]);
 
   return (
     <textarea

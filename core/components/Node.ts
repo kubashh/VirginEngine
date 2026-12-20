@@ -252,7 +252,7 @@ export class Node implements TNode {
 
   getChildByClass<T>(childClass: abstract new (...args: any[]) => T): T | null {
     for (const child of this.children) {
-      if (child.scriptInstance instanceof childClass) return child.scriptInstance as T;
+      if (child.scriptInstance instanceof childClass) return child.scriptInstance;
     }
     return null;
   }

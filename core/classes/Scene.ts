@@ -19,7 +19,7 @@ export class Scene {
     creatingScene = true;
     try {
       // @ts-ignore
-      this.root = Node.create(props, {} as Node as any);
+      this.root = Node.create(props, {} as Node);
     } finally {
       creatingScene = false;
     }

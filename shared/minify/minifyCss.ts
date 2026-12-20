@@ -102,9 +102,9 @@ function exeCalc(css: string): string {
     for (let i: number = 0; i < ops.length && opI < 0; i++) {
       opI = slice.indexOf(ops[i]);
     }
-    let aSlice: string = slice.slice(0, opI).trim();
-    let op: string = slice[opI];
-    let bSlice: string = slice.slice(opI + 1).trim();
+    const aSlice: string = slice.slice(0, opI).trim();
+    const op: string = slice[opI];
+    const bSlice: string = slice.slice(opI + 1).trim();
     let unit: string = ``;
     let a: number = Number(aSlice);
     let b: number = Number(bSlice);
@@ -144,7 +144,7 @@ function exeCalc(css: string): string {
   css = css
     .replaceAll(/var\(--tw-leading,(.+?)\)/g, `$1`) // simplify var(--tw-leading,1.333) like
     .replaceAll(`var(--tw-border-style)`, `solid`) // --tw-border-style is always solid
-    .replaceAll(/\@property \-\-tw\-border\-style\{.+?\}|--tw-border-style:.+?;/g, ``); // remove --tw-border-style declarations
+    .replaceAll(/@property --tw-border-style\{.+?\}|--tw-border-style:.+?;/g, ``); // remove --tw-border-style declarations
 
   return css;
 }

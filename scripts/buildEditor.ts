@@ -48,7 +48,7 @@ export async function buildEditor(): Promise<void> {
     // bundle css, because with html is steel small. in 2G (EDGE) is theoretically under one second
     const cssArtefacts = outputs.filter((a) => a.path.endsWith(`.css`));
     for (const cssArtefact of cssArtefacts) {
-      let cssText = await cssArtefact.text();
+      const cssText = await cssArtefact.text();
 
       const cssPath = `./${cssArtefact.path.split(`/`).at(-1)}`;
       const regex = new RegExp(`<link rel="stylesheet"href="${cssPath}"\\/?>`);
@@ -110,7 +110,7 @@ async function printSize(paths: string[]): Promise<void> {
       }
 
       // count css size, always one element
-      let index = html.indexOf(`<style>`) + `<style>`.length;
+      const index = html.indexOf(`<style>`) + `<style>`.length;
       if (index >= 0) {
         const indexEnd = html.indexOf(`</style>`, index);
         const cssText = html.slice(index, indexEnd);
@@ -121,11 +121,9 @@ async function printSize(paths: string[]): Promise<void> {
 
       // count script size, always module and one element
       let newSizeJs = 0;
-      let indexJs = html.indexOf(`<script type="module">`) + `<script type="module">`.length;
+      const indexJs = html.indexOf(`<script type="module">`) + `<script type="module">`.length;
       if (compile && indexJs >= 0) {
-        const slice = html.slice(indexJs, html.indexOf(`</script>`));
-        newSizeJs += stringBytesLength(slice);
-        const jsCode = slice;
+        const jsCode = html.slice(indexJs, html.indexOf(`</script>`));
         const jsSizes = countJsSizes(jsCode);
         newSizeJs = jsSizes[0];
         newSizeMedia += jsSizes[1];
