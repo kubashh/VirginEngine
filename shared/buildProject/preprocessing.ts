@@ -133,9 +133,9 @@ function moveUsedAssets(file: TObj<any>, path: string): string[] {
     if (!mp) throw new Error(`BuildError: can't find path when optimizing nodes!`);
     if (mp.isUsed) {
       if (file.type === `img`) {
-        build.images[mp.newI] = mp.file;
+        build.images.set(String(mp.newI), mp.file);
       } else if (file.type === `audio`) {
-        build.audio[mp.newI] = mp.file;
+        build.audio.set(String(mp.newI), mp.file);
       } else {
         // don't stringify script reference
         const serializedFile = serializeNode(mp.file);

@@ -40,7 +40,7 @@ class LDProject {
     this.editorVersion = props.editorVersion || ``;
     this.timeoutId = null;
 
-    this.setUp();
+    this.setUp().catch(() => {});
   }
 
   async setUp(): Promise<void> {
@@ -94,7 +94,7 @@ export function setSetUp(setUp: boolean): void {
   if (!setUp) {
     document.title = `VirgineEngine v${virginEngineVersion}`;
     setInspector(null); // close Inspector
-    getSetProjects();
+    getSetProjects().catch(() => {});
   } else {
     for (const project of projectsSignal.get()) {
       if (project.timeoutId) clearTimeout(project.timeoutId);
@@ -104,7 +104,7 @@ export function setSetUp(setUp: boolean): void {
   const loadDataElement = document.getElementById(`load-data`);
   if (loadDataElement) loadDataElement.style.display = !setUp ? `` : `none`;
 }
-getSetProjects();
+await getSetProjects();
 
 export function LoadData() {
   return (
@@ -121,7 +121,7 @@ export function LoadData() {
             label="Add project from disk"
             onClick={async () => {
               const projectFromDisk = await loadProjectFromDisk();
-              if (projectFromDisk) openProject(projectFromDisk);
+              if (projectFromDisk) await openProject(projectFromDisk);
             }}
           />
           <LoadDataButton
@@ -132,7 +132,6 @@ export function LoadData() {
                   const now = Date.now();
                   const project = emptyProject();
                   project.config.gameName = projectName;
-                  openProject(project);
                   projectsSignal.set((prev) => [
                     ...prev,
                     new LDProject({
@@ -141,6 +140,7 @@ export function LoadData() {
                       editorVersion: virginEngineVersion,
                     }),
                   ]);
+                  await openProject(project);
                 },
               });
             }}
@@ -165,13 +165,13 @@ async function onDrop(e: React.DragEvent<HTMLElement>): Promise<void> {
     setPopupMenu({
       label: `Do you want to replace existing project named '${project.config.gameName}'`,
       options: {
-        Yes: () => {
-          openProject(project);
+        Yes: async () => {
+          await openProject(project);
         },
       },
     });
   } else {
-    openProject(project);
+    await openProject(project);
   }
 }
 
@@ -187,7 +187,7 @@ function Project({ project }: { project: LDProject }) {
       className="mb-2 flex cursor-pointer justify-between rounded-xl bg-black px-3 py-1.5 text-base hover:bg-zinc-800"
       onClick={async () => {
         const data = await idbGetItem<string>(name);
-        if (data) openProject(JSON.parse(data));
+        if (data) await openProject(JSON.parse(data));
       }}
       onContextMenu={(e) =>
         setContextMenu({
@@ -195,8 +195,8 @@ function Project({ project }: { project: LDProject }) {
           y: e.clientY,
           Rename: () =>
             setNameInput({
-              cb: (newName) => {
-                project.rename(newName);
+              cb: async (newName) => {
+                await project.rename(newName);
                 setName(newName);
               },
               value: name,
@@ -205,11 +205,10 @@ function Project({ project }: { project: LDProject }) {
             setPopupMenu({
               label: `Delete ${name}?`,
               options: {
-                Yes: () => {
-                  idbRemoveItem(name).then(() => {
-                    addNotification(`Successfully deleted '${name}'.`);
-                    projectsSignal.set((prev) => prev.filter((p) => p.name !== name));
-                  });
+                Yes: async () => {
+                  await idbRemoveItem(name);
+                  addNotification(`Successfully deleted '${name}'.`);
+                  projectsSignal.set((prev) => prev.filter((p) => p.name !== name));
                 },
               },
             }),
@@ -306,9 +305,9 @@ async function openProject(data: TProject): Promise<void> {
       label: `Change project version from ${data.metadata.editorVersion} to ${virginEngineVersion}?`,
       description: `This project use different editor version. Changing project version may break project`,
       options: {
-        Yes: () => {
+        Yes: async () => {
           data.metadata.editorVersion = virginEngineVersion;
-          openProject(data);
+          await openProject(data);
         },
       },
     });
@@ -357,9 +356,9 @@ function getProjectJsonString(): string {
   return JSON.stringify(project);
 }
 
-window.addEventListener(`keydown`, (e) => {
+window.addEventListener(`keydown`, async (e) => {
   if (e.ctrlKey && e.key === `s`) {
     e.preventDefault();
-    if (config.gameName !== ``) saveProject();
+    if (config.gameName !== ``) await saveProject();
   }
 });

@@ -21,8 +21,8 @@ export async function buildProject(project: TProject, production: boolean): Prom
 
     files: JSON.parse(JSON.stringify(project.files)),
     scenes: {},
-    images: {},
-    audio: {},
+    images: new Map<string, TFileImg>(),
+    audio: new Map<string, TFileAudio>(),
   };
 
   const jsCode = await buildJs(object);
@@ -86,6 +86,6 @@ export type BuildObject = {
   hydrate: string;
   files: TObj<any>;
   scenes: TObj<TFileScene>;
-  images: TObj<TFileImg>;
-  audio: TObj<TFileAudio>;
+  images: Map<string, TFileImg>;
+  audio: Map<string, TFileAudio>;
 };

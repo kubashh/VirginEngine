@@ -61,4 +61,4 @@ export class Scene {
   }
 }
 
-type SceneProps = { name: string; [key: string]: any };
+export type SceneProps = { name: string; [key: string]: any };

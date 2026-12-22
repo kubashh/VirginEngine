@@ -1,4 +1,6 @@
 import { type Vector2 } from "../values/consts";
+import { Scene, type SceneProps } from "../classes/Scene";
+import { VirginEngine } from "../classes/VirginEngine";
 
 // time
 export async function wait(ms: number): Promise<void> {
@@ -18,4 +20,15 @@ export function lerp(a: Vector2, b: Vector2, t: number): Vector2 {
     x: a.x + (b.x - a.x) * t,
     y: a.y + (b.y - a.y) * t,
   };
+}
+
+// low-level api that is for buildProject function only and increases performance
+// TODO this allow engine to check in comptime is scene exists
+export function __loadSceneLowLevel(scene: SceneProps) {
+  Scene.current?.close();
+
+  Scene.current = new Scene(scene);
+  Scene.current.start();
+
+  VirginEngine.timeScale = 1;
 }

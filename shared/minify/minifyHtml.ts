@@ -44,7 +44,7 @@ function minifyHtmlSyntax(text: string): string {
 
   // restore script blocks
   return minified
-    .replace(/__SCRIPT_BLOCK_(\d+)__/g, (_, n) => scripts[n])
+    .replace(/__SCRIPT_BLOCK_(\d+)__/g, (_, n: number) => scripts[n])
     .replace(/;\n<\/script|;<\/script|\n<\/script/, `</script`); // remove ';' if exists and '\n'
 }
 

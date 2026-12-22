@@ -1,4 +1,5 @@
 export const apiList: string[] = [
+  `__loadSceneLowLevel`, // this is for buildProject function only!
   `wait`,
   `random`,
   `randomInt`,

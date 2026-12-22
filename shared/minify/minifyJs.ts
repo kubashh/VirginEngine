@@ -38,7 +38,7 @@ export async function minifyJs(code: string, options: MinifyJsOptions): Promise<
   const newCode = (await minify(code, minifyOptions)).code;
   if (!newCode) throw new Error(`Error minifing js with terser!`);
   if (code.length < newCode.length) throw new Error(`Minified code is larger!`);
-  return (await minify(newCode)).code!;
+  return newCode;
 }
 
 // remove stupid __REACT_DEVTOOLS_GLOBAL_HOOK__

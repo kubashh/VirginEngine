@@ -48,3 +48,12 @@ function identifier(value: string): string {
 
   return value;
 }
+
+// async function optimizeScenes(scriptsDeclarations: string[], scenes: TObj<TFileScene>): Promise<string[]> {
+//   return [];
+
+// const loadSceneCalls = [...validCore.matchAll(/VirginEngine.loadScene\(("|'|`).*("|'|`)\)/g)].map(
+//   (m) => m[0],
+// );
+// console.log(loadSceneCalls);
+// }

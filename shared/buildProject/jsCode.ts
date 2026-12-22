@@ -4,7 +4,7 @@ import { minifyImageSrc } from "./util";
 import { type BuildObject } from "./buildProject";
 import { serializeNode } from "./serialize";
 import { preprocessing } from "./preprocessing";
-import { type TFileImg, type TObj } from "../../editor/lib/types";
+import { type TFileImg } from "../../editor/lib/types";
 
 const minifyJsOptions: MinifyJsOptions = { dropConsole: true, inline: true, api: [] };
 
@@ -18,10 +18,11 @@ async function buildValidCore(options: BuildObject): Promise<string> {
   const preprocessingDeclarations = preprocessing(options);
 
   const images: string = await imagesToString(options.images);
-  const audioDeclarations: string[] = Object.keys(options.audio).map(
-    (key) => `const ___${key} = ${JSON.stringify(options.audio[key].src)};`,
+  const audioDeclarations: string[] = [...options.audio].map(
+    ([key, file]) => `const ___${key} = ${JSON.stringify(file.src)};`,
   );
   const scenes: string = serializeNode(options.scenes);
+  console.log(scenes);
 
   const replacements: Record<string, string> = {
     REPLACE_DEVELOPMENT: String(!options.production),
@@ -43,9 +44,9 @@ async function buildValidCore(options: BuildObject): Promise<string> {
   ].join("\n");
 }
 
-async function imagesToString(files: TObj<TFileImg>): Promise<string> {
+async function imagesToString(files: Map<string, TFileImg>): Promise<string> {
   const entries = await Promise.all(
-    Object.entries(files).map(async ([key, file]) => {
+    [...files].map(async ([key, file]) => {
       return [key, await minifyImageSrc(file.src, file.quality)];
     }),
   );

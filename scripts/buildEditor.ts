@@ -84,7 +84,7 @@ export async function buildEditor(): Promise<void> {
   await Bun.write(htmlArtifact.path, html);
 
   const printPaths: string[] = outputs.map((a) => a.path).filter((path) => !path.endsWith(`.css`));
-  printSize(printPaths);
+  await printSize(printPaths);
 }
 
 async function printSize(paths: string[]): Promise<void> {

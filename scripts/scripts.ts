@@ -38,10 +38,10 @@ async function dev(): Promise<void> {
 
   const scriptsListener = fs.watch(`scripts`, { recursive: true }, async () => {
     await Bun.$`bun fmt scripts`;
-    server.stop(true);
+    await server.stop(true);
     scriptsListener.close();
     coreListener.close();
-    dev();
+    await dev();
   });
 
   const server = Bun.serve({
