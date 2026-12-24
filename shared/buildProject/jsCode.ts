@@ -22,7 +22,6 @@ async function buildValidCore(options: BuildObject): Promise<string> {
     ([key, file]) => `const ___${key} = ${JSON.stringify(file.src)};`,
   );
   const scenes: string = serializeNode(options.scenes);
-  console.log(scenes);
 
   const replacements: Record<string, string> = {
     REPLACE_DEVELOPMENT: String(!options.production),

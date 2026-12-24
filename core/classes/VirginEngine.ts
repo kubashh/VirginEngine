@@ -1,4 +1,3 @@
-import { PerformanceInfo } from "./PerformanceInfo";
 import {
   ctx,
   Log,
@@ -9,6 +8,7 @@ import {
   development,
   scenes,
 } from "../values/consts";
+import { PerformanceInfo } from "./PerformanceInfo";
 import { Scene } from "./Scene";
 import { keysDown, keysUp, mouseButtonsDown, mouseButtonsUp } from "./Input";
 import { updateTimers } from "./Timer";

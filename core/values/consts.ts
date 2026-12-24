@@ -1,3 +1,4 @@
+import { type SceneProps } from "../classes/Scene";
 import { type Node } from "../components/Node";
 
 declare const REPLACE_DEVELOPMENT: boolean;
@@ -15,7 +16,7 @@ export const development: boolean = REPLACE_DEVELOPMENT;
 export const performanceInfo: boolean = REPLACE_PERFORMANCE_INFO;
 
 // files
-export const scenes: TObj<any> = REPLACE_SCENES;
+export const scenes: TObj<SceneProps> = REPLACE_SCENES;
 export const images: TObj<any> = REPLACE_IMAGES;
 
 // nodes

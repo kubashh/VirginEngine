@@ -18,7 +18,8 @@ function imgToSrc(image: File): Promise<string> {
     const reader = new FileReader();
 
     reader.onload = () => {
-      resolve(String(reader.result));
+      if (typeof reader.result !== `string`) throw new Error(`result is image when reading file!`);
+      resolve(reader.result);
     };
 
     reader.readAsDataURL(image);

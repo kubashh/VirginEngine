@@ -10,7 +10,7 @@ stylesheet = "./editor/app/styles/index.css"
 functions = []
 
 [lint]
-typeAware = false # true
+typeAware = true # (133 (from 146) warnings)
 plugins = []
 
 [lint.rules]

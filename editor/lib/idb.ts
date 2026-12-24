@@ -4,14 +4,10 @@ export async function idbGetItem<T>(key: string): Promise<T | null> {
   return (await run(`readonly`, (store) => requestToPromise(store.get(key)))) ?? null;
 }
 
-export function idbGetKeys(): Promise<string[]> {
-  return new Promise((resolve, reject) => {
-    run(`readonly`, (store) => requestToPromise(store.getAllKeys()))
-      .then((keys) => {
-        resolve(keys.map((key) => key.toString()));
-      })
-      .catch(() => reject());
-  });
+export async function idbGetKeys(): Promise<string[]> {
+  const keys = await run(`readonly`, (store) => requestToPromise(store.getAllKeys()));
+
+  return keys.filter((key) => typeof key === `string`);
 }
 
 export async function idbSetItem<T>(key: string, value: T): Promise<void> {
@@ -63,7 +59,7 @@ async function run<T>(
 
 // init idb
 export function openIDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const request = indexedDB.open(STORAGE_NAME);
 
     request.onupgradeneeded = () => {
@@ -82,15 +78,14 @@ export function openIDB(): Promise<IDBDatabase> {
       resolve(db);
     };
 
-    request.onerror = () => reject(request.error);
-
+    request.onerror = () => request.error;
     request.onblocked = () => console.warn(`Database upgrade blocked by another connection.`);
   });
 }
 
 export function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onerror = () => request.error;
   });
 }

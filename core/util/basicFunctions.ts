@@ -72,6 +72,6 @@ type TdrawTextProps = {
   fontSize: number;
   font?: string;
   rect?: Vector2;
-  textAlign?: `left` | `center` | `right` | string;
-  textBaseline?: `bottom` | `middle` | `top` | string;
+  textAlign?: `left` | `center` | `right`;
+  textBaseline?: `bottom` | `middle` | `top`;
 };
