@@ -3,7 +3,7 @@ import { version as virginEngineVersion } from "../package.json";
 import { buildCore } from "./buildCore";
 import { buildEditor } from "./buildEditor";
 
-await Bun.$`bun check core editor package scripts`;
+await Bun.$`bun lint core editor package scripts`;
 await Bun.$`bun fmt **/*.md .github/CHANGELOG.md core editor package package/package.json scripts package.json`;
 await buildCore();
 await updateVEVersionHtml();
@@ -57,7 +57,7 @@ async function deploy(commitRange: string | undefined, commitMessage: string | u
   if (!commitMessage) throw new Error(`provide commit message for 'git commit -m <MESSAGE>'`);
 
   await Bun.$`bun fmt core editor package package/package.json scripts package.json`;
-  await Bun.$`bun check core editor package scripts`;
+  await Bun.$`bun lint core editor package scripts`;
   await Bun.$`bun run build`;
 
   if (process.argv.includes(`--publish`)) {

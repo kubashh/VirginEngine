@@ -11,7 +11,18 @@ functions = []
 
 [lint]
 typeAware = true # (133 (from 146) warnings)
+typeCheck = true
 plugins = []
+
+[lint.categories]
+# correctness = "error"
+# suspicious = "error"
+# pedantic = "error"
+# perf = "error"
+# style = "error"
+# restriction = "error"
+# nursery = "error"
+# all = "error"
 
 [lint.rules]
 # "no-console" = "warn"
