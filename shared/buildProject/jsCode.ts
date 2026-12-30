@@ -1,4 +1,4 @@
-import { minifyJs, type MinifyJsOptions } from "../minify/minifyJs";
+import { minifyJs, type MinifyJsOptions } from "@kubashh/minify";
 import { core } from "./core";
 import { minifyImageSrc } from "./util";
 import { type BuildObject } from "./buildProject";

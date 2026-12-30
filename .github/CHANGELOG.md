@@ -74,6 +74,7 @@
 - **codespace** add `bun lint` as linter
 - **fixed** some lint errors/warnings
 - **fixed** lint 18 errors and 13 warning
+- **codespace** move `minifyHtml` `minifyCss` `minifyJs` into package `@kubashh/minify`
 
 ## 0.28.0 (18 Dec 2026) (https://github.com/kubashh/VirginEngine/commit/953c0431444a35e5d306c61d1f589ab10081260e, compiled 834.894 kB, 834.339 kB (0.439 kB (html) 15.684 kB (css) 792.706 kB (js) 35.510 kB (media)))
 

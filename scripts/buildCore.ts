@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 
+import { minifyJs } from "@kubashh/minify";
 import { apiList } from "../shared/apiList";
-import { minifyJs } from "../shared/minify/minifyJs";
 
 export async function buildCore(): Promise<void> {
   const { outputs } = await Bun.build({

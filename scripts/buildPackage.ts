@@ -1,6 +1,6 @@
+import { minifyJs } from "@kubashh/minify";
 import { version } from "../package.json";
 import { apiList } from "../shared/apiList";
-import { minifyJs } from "../shared/minify/minifyJs";
 
 const { outputs } = await Bun.build({
   entrypoints: [`./package/virginengine.ts`],

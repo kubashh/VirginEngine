@@ -1,8 +1,6 @@
 import fs from "fs";
 import { version as virginEngineVersion } from "../package.json";
-import { minifyHtml } from "../shared/minify/minifyHtml";
-import { minifyCss } from "../shared/minify/minifyCss";
-import { minifyJs, type MinifyJsOptions } from "../shared/minify/minifyJs";
+import { minifyHtml, minifyCss, minifyJs, type MinifyJsOptions } from "@kubashh/minify";
 
 const minifyJsOptions: MinifyJsOptions = {
   dropConsole: false,
@@ -42,7 +40,7 @@ export async function buildEditor(): Promise<void> {
   const htmlArtifact = outputs.find((a) => a.path.endsWith(`.html`))!;
 
   let html = await htmlArtifact.text();
-  html = minifyHtml(html);
+  html = minifyHtml(html, { dropCrossorigin: true });
 
   if (config.compile !== true) {
     // bundle css, because with html is steel small. in 2G (EDGE) is theoretically under one second
