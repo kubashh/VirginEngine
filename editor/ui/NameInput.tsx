@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createSignal } from "../lib/signal";
-import { capitalize, decapitalize, isValidName } from "../lib/util";
+import { capitalize, decapitalize } from "../lib/util";
 
 const nameInputSignal = createSignal<TNameInput | null>(null);
 
@@ -25,7 +25,7 @@ export function NameInput() {
 
 function useNameInput(ref: React.RefObject<HTMLInputElement | null>): TInputProps | null {
   const nameInput = nameInputSignal.use();
-  const { cb, value, lowerCase } = getPropsSave(nameInput);
+  const { cb, value, allow, lowerCase } = getPropsSave(nameInput);
 
   useEffect(() => {
     if (!ref) return;
@@ -45,7 +45,7 @@ function useNameInput(ref: React.RefObject<HTMLInputElement | null>): TInputProp
       onChange: ({ target }: { target: { value: string } }) => {
         const newValue = lowerCase ? decapitalize(target.value) : capitalize(target.value);
 
-        setNameInput({ cb, value: newValue, lowerCase });
+        setNameInput({ cb, value: newValue, allow, lowerCase });
       },
       onKeyDown: ({ key }: React.KeyboardEvent<HTMLInputElement>) => key === `Enter` && onReturn(nameInput),
     }
@@ -53,27 +53,35 @@ function useNameInput(ref: React.RefObject<HTMLInputElement | null>): TInputProp
 }
 
 function onReturn(nameInput: TNameInput | null): void {
-  const { cb, value } = getPropsSave(nameInput);
-  if (cb && isValidName(value) && /[a-zA-Z]/i.test(value[0])) {
+  const { cb, value, allow } = getPropsSave(nameInput);
+  if (cb && allow.test(value) && /[a-zA-Z]/.test(value[0])) {
     cb(value);
   }
   setNameInput(null);
 }
 
 function getPropsSave(nameInput: TNameInput | null): TSafeProps {
+  console.log(nameInput?.allow);
   return {
     cb: nameInput && nameInput.cb,
-    value: (nameInput && nameInput.value) || ``,
-    lowerCase: (nameInput && nameInput.lowerCase) || false,
+    value: (nameInput && nameInput.value) ?? ``,
+    allow: (nameInput && nameInput.allow) ?? /^[a-zA-Z0-9_]+$/g,
+    lowerCase: (nameInput && nameInput.lowerCase) ?? false,
   };
 }
 
-type TNameInput = { cb: (arg: string) => void; value?: string; lowerCase?: boolean };
+type TNameInput = {
+  cb: (arg: string) => void;
+  value: string;
+  allow?: RegExp;
+  lowerCase?: boolean;
+};
 
 type TSafeProps = {
   cb: ((arg: string) => void) | null;
   value: string;
-  lowerCase?: boolean;
+  allow: RegExp;
+  lowerCase: boolean;
 };
 
 type TInputProps = {

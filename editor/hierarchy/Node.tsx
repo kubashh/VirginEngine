@@ -72,6 +72,7 @@ export function Node({ parent, name, object, deep }: NodeProps) {
               arrowSignal.set(true);
               refreshHierarchy();
             },
+            value: ``,
           });
         },
         Rename:

@@ -25,7 +25,7 @@ For VirginEngine games you can use AI, but you must link them documentation and 
 [AI Reference](https://github.com/kubashh/VirginEngine/blob/main/docs/ai-reference.md)
 ```
 
-## Scripting Stardants
+## Code Stardants
 
 ### Before Every Commit
 

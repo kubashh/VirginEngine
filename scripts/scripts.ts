@@ -62,7 +62,10 @@ async function deploy(commitRange: string | undefined, commitMessage: string | u
 
   if (process.argv.includes(`--publish`)) {
     await Bun.$`bun run build-package`;
-    await Bun.$`cd package && bun publish --tag latest`;
+    Bun.spawnSync({
+      cmd: [`bun`, `publish`, `--tag`, `latest`],
+      cwd: `package`,
+    });
   }
 
   await Bun.$`git add ${commitRange}`;

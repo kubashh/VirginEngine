@@ -64,6 +64,7 @@ export function File({ refreshParent, name, deep, path }: FileProps) {
           arrowSignal.set(true);
           refresh();
         },
+        value: ``,
       }));
 
   // this is JSX
@@ -102,6 +103,7 @@ export function File({ refreshParent, name, deep, path }: FileProps) {
                 arrowSignal.set(true);
                 refresh();
               },
+              value: ``,
             })),
         "Copy Path": file.type !== `folder` && (() => navigator.clipboard.writeText(path)),
         Rename:

@@ -142,6 +142,8 @@ export function LoadData() {
                   ]);
                   await openProject(project);
                 },
+                value: ``,
+                allow: /^[a-zA-Z0-9_\s]+$/g,
               });
             }}
           />
@@ -196,10 +198,12 @@ function Project({ project }: { project: LDProject }) {
           Rename: () =>
             setNameInput({
               cb: async (newName) => {
+                console.log(newName);
                 await project.rename(newName);
                 setName(newName);
               },
               value: name,
+              allow: /^[a-zA-Z0-9_\s]+$/g,
             }),
           Delete: () =>
             setPopupMenu({

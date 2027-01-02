@@ -15,8 +15,8 @@ export function downloadFile(name: string, text: string): void {
   elemnet.click();
 }
 
-export function isValidName(name: string): boolean {
-  return /^[a-z0-9_]+$/i.test(name);
+export function isValidName(name: string, allowSpace?: boolean): boolean {
+  return (allowSpace ? /^[a-zA-Z0-9_\s]+$/ : /^[a-zA-Z0-9_]+$/).test(name);
 }
 
 export function camelToTitleCase(text: string): string {
